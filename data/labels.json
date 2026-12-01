@@ -1,0 +1,5 @@
+{
+  "cascade":{"clusters":[["z5060","s120","swork","sbook"],["zreview"]],"unresolved":["zadvice"],"basis":"三篇工作流报道点名知乎长测，其 5060 Ti 描述均为转述。另一个知乎评测为不同模型的自述实测。"},
+  "mirror":{"clusters":[["z5070","s5070","sin5070"],["zbuy"],["zlaptop"]],"unresolved":[],"basis":"同一篇内容的三次发布共享测试问题和 37 GB 系统内存值；其余两篇是不同工作负载和平台。"},
+  "rdma":{"clusters":[["jeff","ithome","giga","exo"],["tinker"]],"unresolved":[],"basis":"三篇媒体／产品文档明确归因 Jeff Geerling；Tinker 自述测试用不同框架，不能算同组复测。"}
+}
