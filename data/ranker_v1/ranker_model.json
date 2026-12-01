@@ -1,0 +1,36 @@
+{
+  "features": [
+    "lexical",
+    "title",
+    "containment",
+    "words",
+    "named",
+    "named_count",
+    "concept",
+    "number",
+    "typed",
+    "typed_disagreement",
+    "version",
+    "cross",
+    "rare_shape"
+  ],
+  "weights": [
+    0.35733171281304,
+    -0.05445581328135932,
+    0.41910741467058626,
+    0.12392978959718698,
+    1.4380037951764277,
+    0.7812212534736206,
+    0.6547983576706717,
+    2.346085690507961,
+    1.1514460530304929,
+    -1.3331172487290879,
+    2.092261914846064,
+    -0.893600188650596,
+    -0.688016155991156
+  ],
+  "bias": -2.1172211005253,
+  "threshold": 0.419984558281536,
+  "algorithm": "case/class-balanced L2 logistic; uncalibrated ranking score",
+  "corpus_sha256": "9b5c777e68e3df414c40daa63606d438b5b5c30e51e64b70642210bfbb010034"
+}

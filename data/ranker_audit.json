@@ -1,0 +1,16 @@
+{
+ "cases": [
+  {"id":"thor","split":"test","clusters":[["t0","t1","t2"],["t3"]],"documents":[
+   {"id":"t0","title":"Speculative Decoding on Jetson: MTP, DFlash, and DSpark","url":"https://www.jetson-ai-lab.com/tutorials/speculative-decoding/","summary":"On Jetson AGX Thor, Nemotron 3.5 Lightning 30B-A3B NVFP4 using vLLM and DSpark at depth 4 reached 115 tokens/s."},
+   {"id":"t1","title":"Jetson AGX Thor measurements for Qwen and Nemotron","url":"https://getrigbase.com/builds/jetson-agx-thor-qwen38-27b-mtp-nemotron-lightning-dspark-jetson-ai-lab/","summary":"Jetson AI Lab's Nemotron 3.5 Lightning NVFP4 benchmark on Thor reported 115 tok/s with a DSpark drafter and four speculative tokens."},
+   {"id":"t2","title":"Nemotron 3.5 Lightning model profile","url":"https://aiwiki.ai/wiki/nemotron_3_5_lightning","summary":"The Jetson AI Lab values for Nemotron 3.5 Lightning include 115 tokens/s on Jetson AGX Thor using vLLM with DSpark. This excerpt excludes the Orin row."},
+   {"id":"t3","title":"RTX 5090 LLM Speed Tests","url":"https://www.localmaxxing.com/en/hardware/rtx-5090","summary":"Nemotron-3.5-Lightning-30B-A3B-NVFP4 on RTX 5090, vLLM 0.28, DSpark. Scope is the RTX 5090 DSpark row."}
+  ]},
+  {"id":"lilicorr","split":"test","clusters":[["j0","j1","j2"],["j3"]],"documents":[
+   {"id":"j0","title":"Nemotron 3.5 Bolt on GB10 with LiLiCorr","url":"https://github.com/sxuff/nemotron-3.5-bolt-gb10","summary":"On one DGX Spark with a 24 GB IQ2 Nemotron 3.5 Bolt 74B-A9B GGUF, LiLiCorr at seven drafts yielded mean greedy decode 80.4 tok/s compared with 38.3 tok/s without speculation."},
+   {"id":"j1","title":"DGX Spark benchmarks: 74B-A9B with NVIDIA LiLiCorr","url":"https://getrigbase.com/builds/dgx-spark-nemotron-35-bolt-iq2-lilicorr-7-drafts-llamacpp-sxuff/","summary":"The DGX Spark GB10 run of Nemotron 3.5 Bolt 74B-A9B was 80.4 tokens/s greedy and 38.3 tokens/s without the LiLiCorr drafter."},
+   {"id":"j2","title":"Awesome DGX Spark resource catalogue","url":"https://github.com/bidual/awesome-dgx-spark","summary":"One listed configuration runs Nemotron 3.5 Bolt 74B-A9B 24GB IQ2 under llama.cpp and raises decode from 38.3 to 80.4 tok/s with a 7-draft LiLiCorr drafter."},
+   {"id":"j3","title":"hibana: Nemotron Bolt single GB10 configuration","url":"https://github.com/sharar-project/hibana/blob/main/docs/bolt.md","summary":"Separate runtime setup for the text backbone of NVIDIA Nemotron 3.5 Bolt 74B-A9B 24GB on Spark. Uses the hibana engine."}
+  ]}
+ ]
+}

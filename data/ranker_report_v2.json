@@ -1,0 +1,651 @@
+{
+  "corpus_sha256": "832fbca78569d4ca83408f88cac1c28b359a05985089e769eb57801a2780f9f2",
+  "threshold": 0.5773404488367218,
+  "baseline_threshold": 0.36363636363636365,
+  "calibration_policy": "precision >= .90, then maximum true positives, then fewer false positives; otherwise abstain",
+  "splits": {
+    "train": {
+      "ranker": {
+        "tp": 32,
+        "fp": 3,
+        "tn": 40,
+        "fn": 10,
+        "precision": 0.9142857142857143,
+        "recall": 0.7619047619047619,
+        "f1": 0.8311688311688312,
+        "coverage": 0.4117647058823529,
+        "errors": [
+          {
+            "case": "cascade",
+            "a": "z5060",
+            "b": "swork",
+            "label": 1,
+            "error": "FN",
+            "score": 0.47585367598786676
+          },
+          {
+            "case": "cascade",
+            "a": "z5060",
+            "b": "sbook",
+            "label": 1,
+            "error": "FN",
+            "score": 0.5461847496841741
+          },
+          {
+            "case": "cascade",
+            "a": "s120",
+            "b": "swork",
+            "label": 1,
+            "error": "FN",
+            "score": 0.46416644219977765
+          },
+          {
+            "case": "cascade",
+            "a": "s120",
+            "b": "sbook",
+            "label": 1,
+            "error": "FN",
+            "score": 0.5416901132473231
+          },
+          {
+            "case": "cloudrift",
+            "a": "r0",
+            "b": "r4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.6355630169115821
+          },
+          {
+            "case": "cloudrift",
+            "a": "r0",
+            "b": "r5",
+            "label": 0,
+            "error": "FP",
+            "score": 0.7296312276195247
+          },
+          {
+            "case": "cloudrift",
+            "a": "r1",
+            "b": "r3",
+            "label": 1,
+            "error": "FN",
+            "score": 0.391418974543402
+          },
+          {
+            "case": "cloudrift",
+            "a": "r1",
+            "b": "r5",
+            "label": 0,
+            "error": "FP",
+            "score": 0.6416802582442839
+          },
+          {
+            "case": "cloudrift",
+            "a": "r2",
+            "b": "r3",
+            "label": 1,
+            "error": "FN",
+            "score": 0.38389413339823875
+          },
+          {
+            "case": "llmspeed",
+            "a": "l2",
+            "b": "l3",
+            "label": 1,
+            "error": "FN",
+            "score": 0.5174447508241697
+          },
+          {
+            "case": "llmspeed",
+            "a": "l3",
+            "b": "l4",
+            "label": 1,
+            "error": "FN",
+            "score": 0.38637418846747906
+          },
+          {
+            "case": "blackwell",
+            "a": "b0",
+            "b": "b2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.5119410659370202
+          },
+          {
+            "case": "blackwell",
+            "a": "b1",
+            "b": "b2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.40720883022701226
+          }
+        ],
+        "case_labels": {
+          "cascade": {
+            "positive": 6,
+            "negative": 4
+          },
+          "mirror": {
+            "positive": 3,
+            "negative": 7
+          },
+          "rdma": {
+            "positive": 6,
+            "negative": 4
+          },
+          "unsloth": {
+            "positive": 6,
+            "negative": 4
+          },
+          "cloudrift": {
+            "positive": 7,
+            "negative": 8
+          },
+          "llmspeed": {
+            "positive": 10,
+            "negative": 11
+          },
+          "m3review": {
+            "positive": 1,
+            "negative": 5
+          },
+          "blackwell": {
+            "positive": 3,
+            "negative": 0
+          }
+        }
+      },
+      "lexical": {
+        "tp": 23,
+        "fp": 11,
+        "tn": 32,
+        "fn": 19,
+        "precision": 0.6764705882352942,
+        "recall": 0.5476190476190477,
+        "f1": 0.6052631578947368,
+        "coverage": 0.4,
+        "errors": [
+          {
+            "case": "cascade",
+            "a": "z5060",
+            "b": "s120",
+            "label": 1,
+            "error": "FN",
+            "score": 0.1810344827586207
+          },
+          {
+            "case": "cascade",
+            "a": "z5060",
+            "b": "swork",
+            "label": 1,
+            "error": "FN",
+            "score": 0.12307692307692308
+          },
+          {
+            "case": "cascade",
+            "a": "z5060",
+            "b": "sbook",
+            "label": 1,
+            "error": "FN",
+            "score": 0.13559322033898305
+          },
+          {
+            "case": "cascade",
+            "a": "s120",
+            "b": "swork",
+            "label": 1,
+            "error": "FN",
+            "score": 0.09302325581395349
+          },
+          {
+            "case": "cascade",
+            "a": "s120",
+            "b": "sbook",
+            "label": 1,
+            "error": "FN",
+            "score": 0.12173913043478261
+          },
+          {
+            "case": "cascade",
+            "a": "swork",
+            "b": "sbook",
+            "label": 1,
+            "error": "FN",
+            "score": 0.1896551724137931
+          },
+          {
+            "case": "rdma",
+            "a": "jeff",
+            "b": "exo",
+            "label": 1,
+            "error": "FN",
+            "score": 0.31521739130434784
+          },
+          {
+            "case": "rdma",
+            "a": "ithome",
+            "b": "giga",
+            "label": 1,
+            "error": "FN",
+            "score": 0.2857142857142857
+          },
+          {
+            "case": "rdma",
+            "a": "ithome",
+            "b": "exo",
+            "label": 1,
+            "error": "FN",
+            "score": 0.2727272727272727
+          },
+          {
+            "case": "rdma",
+            "a": "giga",
+            "b": "exo",
+            "label": 1,
+            "error": "FN",
+            "score": 0.2845528455284553
+          },
+          {
+            "case": "unsloth",
+            "a": "u0",
+            "b": "u2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.2079207920792079
+          },
+          {
+            "case": "unsloth",
+            "a": "u0",
+            "b": "u3",
+            "label": 1,
+            "error": "FN",
+            "score": 0.2542372881355932
+          },
+          {
+            "case": "unsloth",
+            "a": "u0",
+            "b": "u4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.36538461538461536
+          },
+          {
+            "case": "unsloth",
+            "a": "u1",
+            "b": "u2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.24509803921568626
+          },
+          {
+            "case": "unsloth",
+            "a": "u1",
+            "b": "u3",
+            "label": 1,
+            "error": "FN",
+            "score": 0.31896551724137934
+          },
+          {
+            "case": "unsloth",
+            "a": "u2",
+            "b": "u3",
+            "label": 1,
+            "error": "FN",
+            "score": 0.20754716981132076
+          },
+          {
+            "case": "cloudrift",
+            "a": "r0",
+            "b": "r4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.4144144144144144
+          },
+          {
+            "case": "cloudrift",
+            "a": "r0",
+            "b": "r5",
+            "label": 0,
+            "error": "FP",
+            "score": 0.42727272727272725
+          },
+          {
+            "case": "cloudrift",
+            "a": "r1",
+            "b": "r4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.36936936936936937
+          },
+          {
+            "case": "cloudrift",
+            "a": "r1",
+            "b": "r5",
+            "label": 0,
+            "error": "FP",
+            "score": 0.36936936936936937
+          },
+          {
+            "case": "cloudrift",
+            "a": "r2",
+            "b": "r3",
+            "label": 1,
+            "error": "FN",
+            "score": 0.34265734265734266
+          },
+          {
+            "case": "cloudrift",
+            "a": "r2",
+            "b": "r5",
+            "label": 0,
+            "error": "FP",
+            "score": 0.3669064748201439
+          },
+          {
+            "case": "llmspeed",
+            "a": "l0",
+            "b": "l4",
+            "label": 1,
+            "error": "FN",
+            "score": 0.32608695652173914
+          },
+          {
+            "case": "llmspeed",
+            "a": "l1",
+            "b": "l6",
+            "label": 0,
+            "error": "FP",
+            "score": 0.4017094017094017
+          },
+          {
+            "case": "llmspeed",
+            "a": "l3",
+            "b": "l4",
+            "label": 1,
+            "error": "FN",
+            "score": 0.27350427350427353
+          },
+          {
+            "case": "llmspeed",
+            "a": "l3",
+            "b": "l5",
+            "label": 0,
+            "error": "FP",
+            "score": 0.46153846153846156
+          },
+          {
+            "case": "llmspeed",
+            "a": "l3",
+            "b": "l6",
+            "label": 0,
+            "error": "FP",
+            "score": 0.452991452991453
+          },
+          {
+            "case": "llmspeed",
+            "a": "l5",
+            "b": "l6",
+            "label": 0,
+            "error": "FP",
+            "score": 0.42276422764227645
+          },
+          {
+            "case": "m3review",
+            "a": "h0",
+            "b": "h2",
+            "label": 0,
+            "error": "FP",
+            "score": 0.44155844155844154
+          },
+          {
+            "case": "blackwell",
+            "a": "b1",
+            "b": "b2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.3178294573643411
+          }
+        ],
+        "case_labels": {
+          "cascade": {
+            "positive": 6,
+            "negative": 4
+          },
+          "mirror": {
+            "positive": 3,
+            "negative": 7
+          },
+          "rdma": {
+            "positive": 6,
+            "negative": 4
+          },
+          "unsloth": {
+            "positive": 6,
+            "negative": 4
+          },
+          "cloudrift": {
+            "positive": 7,
+            "negative": 8
+          },
+          "llmspeed": {
+            "positive": 10,
+            "negative": 11
+          },
+          "m3review": {
+            "positive": 1,
+            "negative": 5
+          },
+          "blackwell": {
+            "positive": 3,
+            "negative": 0
+          }
+        }
+      }
+    },
+    "calibration": {
+      "ranker": {
+        "tp": 8,
+        "fp": 0,
+        "tn": 13,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "coverage": 0.34782608695652173,
+        "errors": [
+          {
+            "case": "puget",
+            "a": "p0",
+            "b": "p2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.25737160385523977
+          },
+          {
+            "case": "puget",
+            "a": "p1",
+            "b": "p2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.3719557703570186
+          }
+        ],
+        "case_labels": {
+          "puget": {
+            "positive": 3,
+            "negative": 7
+          },
+          "nemotron": {
+            "positive": 6,
+            "negative": 4
+          },
+          "desktop-contention": {
+            "positive": 1,
+            "negative": 2
+          }
+        }
+      },
+      "lexical": {
+        "tp": 9,
+        "fp": 0,
+        "tn": 13,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.9473684210526315,
+        "coverage": 0.391304347826087,
+        "errors": [
+          {
+            "case": "puget",
+            "a": "p0",
+            "b": "p2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.31666666666666665
+          }
+        ],
+        "case_labels": {
+          "puget": {
+            "positive": 3,
+            "negative": 7
+          },
+          "nemotron": {
+            "positive": 6,
+            "negative": 4
+          },
+          "desktop-contention": {
+            "positive": 1,
+            "negative": 2
+          }
+        }
+      }
+    },
+    "test": {
+      "ranker": {
+        "tp": 6,
+        "fp": 7,
+        "tn": 7,
+        "fn": 0,
+        "precision": 0.46153846153846156,
+        "recall": 1.0,
+        "f1": 0.631578947368421,
+        "coverage": 0.65,
+        "errors": [
+          {
+            "case": "gemma-spark",
+            "a": "g0",
+            "b": "g3",
+            "label": 0,
+            "error": "FP",
+            "score": 0.6908684070932396
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g0",
+            "b": "g4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.7056046703175557
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g1",
+            "b": "g3",
+            "label": 0,
+            "error": "FP",
+            "score": 0.7527219787538133
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g1",
+            "b": "g4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.7464174525655252
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g2",
+            "b": "g3",
+            "label": 0,
+            "error": "FP",
+            "score": 0.7066828612771356
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g2",
+            "b": "g4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.7086182060948697
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g3",
+            "b": "g4",
+            "label": 0,
+            "error": "FP",
+            "score": 0.9480799663158066
+          }
+        ],
+        "case_labels": {
+          "strix-flash": {
+            "positive": 3,
+            "negative": 7
+          },
+          "gemma-spark": {
+            "positive": 3,
+            "negative": 7
+          }
+        }
+      },
+      "lexical": {
+        "tp": 4,
+        "fp": 1,
+        "tn": 13,
+        "fn": 2,
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "f1": 0.7272727272727273,
+        "coverage": 0.25,
+        "errors": [
+          {
+            "case": "strix-flash",
+            "a": "s0",
+            "b": "s3",
+            "label": 0,
+            "error": "FP",
+            "score": 0.36633663366336633
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g0",
+            "b": "g1",
+            "label": 1,
+            "error": "FN",
+            "score": 0.3543307086614173
+          },
+          {
+            "case": "gemma-spark",
+            "a": "g1",
+            "b": "g2",
+            "label": 1,
+            "error": "FN",
+            "score": 0.312
+          }
+        ],
+        "case_labels": {
+          "strix-flash": {
+            "positive": 3,
+            "negative": 7
+          },
+          "gemma-spark": {
+            "positive": 3,
+            "negative": 7
+          }
+        }
+      }
+    }
+  },
+  "limits": "Small curated within-case pairs are not independent; candidate means human review, never a proven source relationship. No generalization or advantage established."
+}

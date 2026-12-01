@@ -1,0 +1,506 @@
+{
+  "cases": [
+    {
+      "id": "cascade",
+      "split": "train",
+      "clusters": [
+        [
+          "z5060",
+          "s120",
+          "swork",
+          "sbook"
+        ],
+        [
+          "zreview"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "z5060",
+          "title": "我测了本地大模型的三个用途，两个行不通",
+          "url": "https://zhuanlan.zhihu.com/p/2083688996069286520",
+          "summary": "花 2800 元买 RTX 5060 Ti 16GB，用 Ollama 跑 Qwen2.5-Coder 14B 和 32B。32B 部分层落到系统内存，编码等待很长；出图能用，视频不实用。"
+        },
+        {
+          "id": "s120",
+          "title": "AI小主机集体刷屏“支持120B”：装得下的那个B，不是给你干活的那个B",
+          "url": "https://post.smzdm.com/p/ad7mqxgz/",
+          "summary": "9 月 16 日记下的消费级试用：2800 元的 RTX 5060 Ti 16GB 跑 32B 编码模型时，层搬到系统内存，解码只到每秒几个词。"
+        },
+        {
+          "id": "swork",
+          "title": "WorkBuddy把本地模型的口子开了：省下的显存，Agent的账本会连本带利收回去",
+          "url": "https://post.smzdm.com/p/az86rzwr/",
+          "summary": "社区长测里，RTX 5060 Ti 16GB 做生成图像较顺，编码和视频的工作流很难日用。三类用途只有一类留下。"
+        },
+        {
+          "id": "sbook",
+          "title": "WorkBuddy本地模型Beta灰度中：12G显存标红、A卡没进名单，入口说没就没",
+          "url": "https://post.smzdm.com/p/az86k75r/",
+          "summary": "一位用户用 2800 元买的 5060 Ti 16GB 折腾本地 AI，跑了编码、视频和出图，最后只有出图常用。"
+        },
+        {
+          "id": "zreview",
+          "title": "英伟达 RTX 5060 Ti 正式开售，国行售价 3199 元起，这代 60Ti 值得升级入手吗？",
+          "url": "https://www.zhihu.com/question/1896149871578281604/answer/1896506076540694548",
+          "summary": "测试影驰 RTX 5060 Ti 16GB，DeepSeek 14B 一次回答的生成速度 37.44 tok/s，显存约 10GB。"
+        },
+        {
+          "id": "zadvice",
+          "title": "最新Qwen3.6-27B模型，需要什么配置？怎么部署？",
+          "url": "https://zhuanlan.zhihu.com/p/2030409010533381005",
+          "summary": "Qwen3.6-27B 的设备建议和 Ollama、LM Studio 安装方法。"
+        }
+      ],
+      "unresolved": [
+        "zadvice"
+      ]
+    },
+    {
+      "id": "mirror",
+      "split": "train",
+      "clusters": [
+        [
+          "z5070",
+          "s5070",
+          "sin5070"
+        ],
+        [
+          "zbuy"
+        ],
+        [
+          "zlaptop"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "z5070",
+          "title": "想本地部署AI，64G内存加5070TI以上显卡少不了",
+          "url": "https://www.zhihu.com/tardis/zm/art/1892676350743131263",
+          "summary": "在微星 5070 Ti 16GB 上用 Ollama 运行蒸馏版 70B，问丁真是谁，系统内存占用 37GB。"
+        },
+        {
+          "id": "s5070",
+          "title": "想本地部署AI，64G内存加5070TI以上显卡少不了",
+          "url": "https://post.smzdm.com/p/ard69dm7/",
+          "summary": "海盗船 64GB 内存配微星 RTX 5070 Ti 16GB。加载 70B 蒸馏模型询问丁真，监测到 37GB 系统内存。"
+        },
+        {
+          "id": "sin5070",
+          "title": "想本地部署AI64G内存加5070TI以上显卡少不了",
+          "url": "https://zhongce.sina.com.cn/article/view/189616",
+          "summary": "测试 70B 蒸馏版的反应速度，用微星 5070 Ti 16GB，题目是丁真是谁，系统内存达到 37GB。"
+        },
+        {
+          "id": "zbuy",
+          "title": "AI上手电脑选购记（配置篇）",
+          "url": "https://zhuanlan.zhihu.com/p/2004280186208798709",
+          "summary": "台式 RTX 5070 Ti 16GB 对比此前 GTX 1070 8GB；本机 DeepSeek-R1 从 8B 换为 14B，生成流畅不少。"
+        },
+        {
+          "id": "zlaptop",
+          "title": "RTX 5070 Ti Laptop评测报告：核心规格越级 历史最强70系？",
+          "url": "https://zhuanlan.zhihu.com/p/1900159509562889578",
+          "summary": "RTX 5070 Ti Laptop 12GB 上测 Flux.1 文生图，比较 FP8 与 FP4 的生成耗时。"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "rdma",
+      "split": "train",
+      "clusters": [
+        [
+          "jeff",
+          "ithome",
+          "giga",
+          "exo"
+        ],
+        [
+          "tinker"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "jeff",
+          "title": "1.5 TB of VRAM on Mac Studio - RDMA over Thunderbolt 5",
+          "url": "https://www.jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5/",
+          "summary": "四台 M3 Ultra Mac Studio 通过 Thunderbolt 5 RDMA 跑 DeepSeek V3.1 671B。Exo 单节点 21.1 tok/s，四节点 32.5 tok/s；llama.cpp 四节点 14.6 tok/s。"
+        },
+        {
+          "id": "ithome",
+          "title": "4 台苹果 Mac Studio 池化 1.5TB 内存，DeepSeek V3.1 AI 推理速度提高 122.6%",
+          "url": "https://www.ithome.com/0/907/113.htm",
+          "summary": "借来的四台 M3 Ultra Mac Studio 用雷雳 5 组网。运行 DeepSeek V3.1 671B，Exo 最终 32.5 tokens/s，llama.cpp 是 14.6 tokens/s。"
+        },
+        {
+          "id": "giga",
+          "title": "This is what happens when you create a 1.5TB VRAM AI cluster with 4 Mac Studios and RDMA over Thunderbolt 5",
+          "url": "https://gigazine.net/gsc_news/en/20251222-mac-rdma-over-thunderbolt-5",
+          "summary": "A four-node M3 Ultra Mac Studio cluster connected via Thunderbolt 5 combines 1.5 TB of memory. Exo generation for DeepSeek V3.1 is 32.5 tokens/s at four nodes."
+        },
+        {
+          "id": "exo",
+          "title": "How fast is local AI?",
+          "url": "https://exolabs.net/faq/how-fast-is-local-ai/",
+          "summary": "Exo RDMA benchmark table: DeepSeek V3.1 671B on M3 Ultra, 21.1 tok/s at one node, 27.8 tok/s at two, 32.5 tok/s at four."
+        },
+        {
+          "id": "tinker",
+          "title": "Apple Mac Studio M3 Ultra Benchmark: Running Full DeepSeek & Qwen with MLX vs llama.cpp",
+          "url": "https://tinker-ai.com/guides/mac-studio-m3-ultra-512gb-deepseek-r1-671b-qwen3-235b-mlx-benchmark/",
+          "summary": "单台 M3 Ultra Mac Studio 测 DeepSeek-R1 671B 4-bit 以及 Qwen3-235B；分 MLX 和 llama.cpp 两组路径。"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "unsloth",
+      "split": "train",
+      "clusters": [
+        [
+          "u0",
+          "u1",
+          "u2",
+          "u3"
+        ],
+        [
+          "u4"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "u0",
+          "title": "Run DeepSeek R1 Dynamic 1.58-bit",
+          "url": "https://unsloth.ai/blog/deepseekr1-dynamic",
+          "summary": "DeepSeek R1 671B dynamic 1.58-bit compresses weights to 131GB; a two-H100 system gives about 14 tokens/s single-user."
+        },
+        {
+          "id": "u1",
+          "title": "DeepSeek R1 Dynamic",
+          "url": "https://docs.openwebui.com/tutorials/integrations/llm-providers/deepseekr1-dynamic/",
+          "summary": "The Unsloth quant of DeepSeek R1 671B stores weights in 131GB at 1.58-bit. This excerpt only covers model release parameters."
+        },
+        {
+          "id": "u2",
+          "title": "DeepSeek R1 671B 完整版本地部署教程来了",
+          "url": "https://www.53ai.com/news/finetuning/2025020469705.html",
+          "summary": "Unsloth 动态量化有四档，最小 1.58-bit、131GB，可用单台 Mac Studio。"
+        },
+        {
+          "id": "u3",
+          "title": "Unsloth Shrinks DeepSeek-R1 by 80% so You Can Run It at Home",
+          "url": "https://alphasignal.ai/news/unsloth-shrinks-deepseek-r1-by-80-so-you-can-run-it-at-home",
+          "summary": "The 131GB file fits in 160GB of GPU memory. At 1.58-bit generation can use as little as 20GB of CPU RAM with a lower speed."
+        },
+        {
+          "id": "u4",
+          "title": "How to Run Deepseek-R1-0528 Locally",
+          "url": "https://unsloth.ai/blog/deepseek-r1-0528",
+          "summary": "The DeepSeek-R1-0528 dynamic 1.78-bit release expects about 4 tokens/s single-user with one 24GB GPU setup."
+        },
+        {
+          "id": "u5",
+          "title": "20GB 内存，本地运行 DeepSeek-R1-0528",
+          "url": "https://developer.cloud.tencent.com/article/2534775",
+          "summary": "DeepSeek-R1-0528 动态量化至 168GB；文中汇总多款设备与社区测试，给出 20GB 内存的最低运行条件。"
+        }
+      ],
+      "unresolved": [
+        "u5"
+      ]
+    },
+    {
+      "id": "cloudrift",
+      "split": "train",
+      "clusters": [
+        [
+          "r0",
+          "r1",
+          "r2",
+          "r3"
+        ],
+        [
+          "r4",
+          "r5"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "r0",
+          "title": "RTX 4090 vs 5090 vs PRO 6000: LLM Inference Benchmark",
+          "url": "https://labs.cloudrift.ai/research/benchmarking-rtx-gpus-for-llm-inference",
+          "summary": "vLLM running Qwen3-Coder-30B-A3B AWQ on one RTX 4090 measures 2259 tokens/s and one RTX 5090 4570 tokens/s under concurrency."
+        },
+        {
+          "id": "r1",
+          "title": "GPU Benchmarks for LLM Inference",
+          "url": "https://www.cloudrift.ai/gpu-benchmarks",
+          "summary": "For Qwen3-Coder-30B AWQ on vLLM, a single RTX 5090 reaches 4570 tokens/s versus 2259 tokens/s on an RTX 4090."
+        },
+        {
+          "id": "r2",
+          "title": "RTX5090 versus4090 for local LLMs: what two serving studies measured",
+          "url": "https://retrivium.ai/journal/rtx-5090-4090-blackwell-llm-serving-benchmarks/",
+          "summary": "For Qwen3-Coder-30B-A3B-Instruct-AWQ a single 5090 delivers vLLM throughput of 4570 tokens/sec and 4090 2259 tokens/sec. This excerpt is the AWQ serving result."
+        },
+        {
+          "id": "r3",
+          "title": "vLLM on RTX 5090 (sm_120): versions, quants, flags, fixes",
+          "url": "https://gpuwerk.com/blog/vllm-on-rtx-5090/",
+          "summary": "The Qwen3-Coder-30B-A3B AWQ run on the RTX 5090 was 4570 tokens/s in aggregate at 400 concurrent requests; it does not describe single-chat decode."
+        },
+        {
+          "id": "r4",
+          "title": "Benchmarking LLM Inference on RTX 4090, RTX 5090, and RTX PRO 6000",
+          "url": "https://labs.cloudrift.ai/research/benchmarking-gpu-servers-for-llm-inference",
+          "summary": "Qwen3-Coder-30B-A3B-Instruct vLLM runs across multiple rental providers. The 1x PRO 6000 outpaces 4x RTX 4090 and 4x RTX 5090 in this particular server comparison."
+        },
+        {
+          "id": "r5",
+          "title": "Benchmarking LLM Inference on RTX 4090, RTX 5090, and RTX PRO 6000",
+          "url": "https://levelup.gitconnected.com/benchmarking-llm-inference-on-rtx-4090-rtx-5090-and-rtx-pro-6000-76b63b3b50a2",
+          "summary": "Provider comparison on cloud servers, including Llama and Qwen via vLLM. Testing Qwen3-Coder-30B-A3B-Instruct with one PRO 6000 beats the four-4090 and four-5090 configurations."
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "puget",
+      "split": "calibration",
+      "clusters": [
+        [
+          "p0",
+          "p1",
+          "p2"
+        ],
+        [
+          "p3"
+        ],
+        [
+          "p4"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "p0",
+          "title": "NVIDIA GeForce RTX 5090 & 5080 AI Review",
+          "url": "https://www.pugetsystems.com/labs/articles/NVIDIA-GeForce-RTX-5090-amp-5080-AI-Review/",
+          "summary": "The llama.cpp b4493 Phi-3-mini-4k-instruct Q4_K_M token generation chart shows 316 tok/s for RTX 5090 and 245 tok/s for RTX 4090."
+        },
+        {
+          "id": "p1",
+          "title": "RTX 5090 cloud GPU benchmark: how it compares with the RTX 4090 for AI",
+          "url": "https://cloudgpu.app/guides/rtx-5090-cloud-gpu-benchmark",
+          "summary": "At 245 vs 316 tokens/s, the 5090 gains about 29% over the 4090 on llama.cpp b4493 running Phi-3-mini-4k-instruct Q4_K_M."
+        },
+        {
+          "id": "p2",
+          "title": "RTX 4090 vs RTX 5090 for Local LLM Inference",
+          "url": "https://specpicks.com/reviews/rtx-4090-vs-rtx-5090-local-llm-inference-2026",
+          "summary": "Phi-3 Mini in llama.cpp generated tokens about 29% faster on the RTX 5090; prompt processing could be slower with the early drivers."
+        },
+        {
+          "id": "p3",
+          "title": "RTX 5090実測：次世代GPUでローカルLLMはどれだけ速くなる？",
+          "url": "https://note.com/localllmlab/n/n66192a9756ec",
+          "summary": "Llama-3-ELYZA-JP-8B in Ollama: RTX 4090 161.8 tok/s and RTX 5090 247.0 tok/s."
+        },
+        {
+          "id": "p4",
+          "title": "RTX 5090 AI Benchmarks",
+          "url": "https://insiderllm.com/pdfs/rtx-5090-local-ai-benchmarks.pdf",
+          "summary": "For Llama 3.1 70B Q4_K_M at 2K, the RTX 4090 and RTX 5090 report 28.3 tok/s and 36.7 tok/s."
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "nemotron",
+      "split": "calibration",
+      "clusters": [
+        [
+          "n0",
+          "n1",
+          "n2",
+          "n3"
+        ],
+        [
+          "n4"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "n0",
+          "title": "RTX PRO 6000 Blackwell: Nemotron 3.5 Bolt mixed NVFP4/FP8",
+          "url": "https://getrigbase.com/builds/rtx-pro-6000-blackwell-nemotron-35-bolt-nvfp4-fp8-vllm-understand-tech/",
+          "summary": "Understand Tech 测试记录汇编：RTX PRO 6000 Blackwell，Nemotron 3.5 Bolt 74B-A9B，vLLM 0.32.0，NVFP4/FP8，单卡 121.7 tok/s，双卡 150.9 tok/s。"
+        },
+        {
+          "id": "n1",
+          "title": "Can RTX Pro 6000 run Nemotron 3.5 Bolt?",
+          "url": "https://getrigbase.com/can-i-run/nemotron-3-5-bolt-74b-a9b-on-rtx-pro-6000-blackwell-96-gb/",
+          "summary": "Nemotron 3.5 Bolt 74B-A9B runs at 121.7 tokens/s on RTX PRO 6000 Blackwell at TP1, using vLLM 0.32 and mixed NVFP4/FP8."
+        },
+        {
+          "id": "n2",
+          "title": "How much VRAM do you need for Nemotron 3.5 Bolt 74B-A9B?",
+          "url": "https://getrigbase.com/vram/nemotron-3-5-bolt-74b-a9b/",
+          "summary": "Mixed NVFP4 and FP8 on RTX PRO 6000 Blackwell 96GB shows 121.7 tok/s; the theoretical file capacity calculation is separate."
+        },
+        {
+          "id": "n3",
+          "title": "Best local LLM for 96 GB VRAM (measured tok/s)",
+          "url": "https://getrigbase.com/best/96gb-vram/",
+          "summary": "On the 96 GB card the Nemotron 3.5 Bolt 74B-A9B mixed NVFP4 and FP8 row is 121.7 tok/s."
+        },
+        {
+          "id": "n4",
+          "title": "Nemotron-3.5-Lightning on TensorFold native CUDA",
+          "url": "https://github.com/evanwtf/local-llm/issues/1066",
+          "summary": "Nemotron-3.5-Lightning-30B-A3B-NVFP4 on TensorFold native and vLLM. DGX Spark 配置卡注明每节点 121.7 GiB 可用内存。"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "llmspeed",
+      "split": "test",
+      "clusters": [
+        [
+          "l0",
+          "l1",
+          "l2",
+          "l3",
+          "l4"
+        ],
+        [
+          "l5"
+        ],
+        [
+          "l6"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "l0",
+          "title": "RTX 4090 vs RTX 5090 for local LLMs",
+          "url": "https://llm-speed.com/showdown/rtx-5090-vs-rtx-4090",
+          "summary": "Qwen3.8-27B Q4_K_M short chat, 4K context, llama.cpp b12158: RTX 5090 71.3 tok/s and RTX 4090 43.8 tok/s."
+        },
+        {
+          "id": "l1",
+          "title": "3090 vs 4090 vs 5090 on one local LLM, same file and same llama.cpp build",
+          "url": "https://www.reddit.com/r/nvidia/comments/1y7mxqc/3090_vs_4090_vs_5090_on_one_local_llm_same_file/",
+          "summary": "On a 114-token prompt Qwen3.8-27B Q4_K_M on llama.cpp b12158 decodes 39.0, 43.8 and 71.3 tok/s on RTX 3090, 4090 and 5090 respectively."
+        },
+        {
+          "id": "l2",
+          "title": "Qwen3.8-27B: bandwidth ceiling vs measured",
+          "url": "https://llm-speed.com/blog/qwen3-8-27b-bandwidth-vs-measured",
+          "summary": "Observed decode rate for one 5090 was 71.3 tokens/s, using Qwen3.8-27B Q4_K_M at 4K and llama.cpp build 12158."
+        },
+        {
+          "id": "l3",
+          "title": "Best GPU for local LLMs (2026): measured tok/s",
+          "url": "https://llm-speed.com/buying-guide/best-gpu-2026",
+          "summary": "The November RTX 5090 row for Qwen3.8-27B Q4_K_M at 4K short chat, llama.cpp b12158, is 71.27 tok/s. This excerpt uses that selected row."
+        },
+        {
+          "id": "l4",
+          "title": "Memory bandwidth, not VRAM size, sets your tokens/sec",
+          "url": "https://www.reddit.com/r/ollama/comments/1vb1r1h/memory_bandwidth_not_vram_size_sets_your/",
+          "summary": "Same build and short prompt: Qwen3.8-27B Q4_K_M, 71.3 tok/s on RTX 5090 vs 43.8 tok/s on RTX 4090."
+        },
+        {
+          "id": "l5",
+          "title": "Why Qwen3.8-27B tok/s claims differ",
+          "url": "https://llm-speed.com/blog/headline-vs-single-chat-tok-s",
+          "summary": "September measurement uses llama.cpp commit 9725a31, Qwen3.8-27B Q4_K_M short chat, same RTX 5090, with 65.66 tok/s median. Selected detail is the September run."
+        },
+        {
+          "id": "l6",
+          "title": "Local rig database & buyer’s guide: Report 08",
+          "url": "https://www.rblocklabs.com/local-inference-benchmarks",
+          "summary": "On the RTX 5090, Qwen3.8-27B Q4_K_M 59.0 tok/s via LM Studio (llama.cpp CUDA 12) on a 6K prompt. Selected measurement is Report 08 T1/T9."
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "m3review",
+      "split": "test",
+      "clusters": [
+        [
+          "h0",
+          "h1"
+        ],
+        [
+          "h2"
+        ],
+        [
+          "h3"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "h0",
+          "title": "M3 Ultra Mac Studio Review",
+          "url": "https://www.youtube.com/watch?v=J4qwuCXyAcU",
+          "summary": "Dave2D reviews M3 Ultra Mac Studio 512GB. DeepSeek R1 671B Q4 test: around 18.11 tok/s in MLX."
+        },
+        {
+          "id": "h1",
+          "title": "HKT - M3 Ultra Mac Studio",
+          "url": "https://www1.smartlab.gov.hk/image-file/smartlab/prod/assets/ai_solutions/20250627172038714812_HKT%20-%20M3%20Ultra%20Mac%20Studio.pdf#page=6",
+          "summary": "Product deck reproduces Dave2D M3 Ultra review comparison. DeepSeek R1 671B Q4 via MLX is listed at 18.11 tokens/s."
+        },
+        {
+          "id": "h2",
+          "title": "Independent tests | HWBench",
+          "url": "https://www.gethwbench.com/independent",
+          "summary": "M3 Ultra Mac Studio 512GB, Geerling DeepSeek R1 671B generation result: 19.89 tok/s at 262 W."
+        },
+        {
+          "id": "h3",
+          "title": "Mac Studio M3 Ultra 512GB DeepSeek V3-0324 performance",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1jq13ik",
+          "summary": "M3 Ultra 512GB tested DeepSeek V3-0324 IQ2_XXS with llama.cpp and Metal. Uses 2.0625 bits per weight and output length 2048."
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "blackwell",
+      "split": "test",
+      "clusters": [
+        [
+          "b0",
+          "b1",
+          "b2"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "b0",
+          "title": "Private LLM Inference on Consumer Blackwell GPUs",
+          "url": "https://arxiv.org/abs/2601.09527",
+          "summary": "Knoop and Holtmann evaluate consumer RTX 5060 Ti, 5070 Ti and 5090, 79 configurations, 8K–64K contexts and RAG, API and agentic workloads. NVFP4 reached 1.6x throughput and 41% energy reduction."
+        },
+        {
+          "id": "b1",
+          "title": "Knoop J in cs | SciRate",
+          "url": "https://scirate.com/search?q=au%3AKnoop_J+in%3Acs",
+          "summary": "Study spans 79 configurations on Blackwell RTX 5060 Ti, 5070 Ti and 5090 and four open models. NVFP4 gives up to 1.6x throughput for 41% less energy."
+        },
+        {
+          "id": "b2",
+          "title": "Cross-GPU comparison summary | Scientific Diagram",
+          "url": "https://www.researchgate.net/figure/Cross-GPU-comparison-summary-Best-config-per-work-load-in-bold_tbl1_399776363",
+          "summary": "Cross-GPU diagram for consumer LLM inference. Experimental design covered 79 configurations across RAG, API and agentic tasks on RTX 5060 Ti, 5070 Ti and 5090."
+        }
+      ],
+      "unresolved": []
+    }
+  ]
+}

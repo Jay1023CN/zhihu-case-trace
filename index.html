@@ -24,7 +24,12 @@
 </div>
 <details id="boundary" class="boundary"><summary>这组案例能说明什么？</summary><p id="case-note"></p></details>
 </section>
-<section id="evaluation" class="eval" aria-labelledby="eval-heading"><div class="section-tag"><span class="dot"></span>方法核对</div><h2 id="eval-heading">算法有没有把证据数错？</h2><p class="lead">用同一批带标注的文章对，比较基线与溯源算法。小样本只说明这批材料，不代表全站效果。</p><div id="metrics"></div></section>
+<section id="evaluation" class="eval" aria-labelledby="eval-heading"><div class="section-tag"><span class="dot"></span>方法核对</div><h2 id="eval-heading">算法有没有把证据数错？</h2><p class="lead">用同一批带标注的文章对，比较基线与溯源算法。小样本只说明这批材料，不代表全站效果。</p><div id="metrics"></div><section id="ranker-eval" class="ranker-lab" hidden aria-labelledby="ranker-heading">
+<h3 id="ranker-heading">模型复核实验</h3>
+<p class="note">不给刊载网址和人工提取字段，只比较标题与片段。模型线索必须核对来源，不参与自动归组。</p>
+<div id="ranker-metrics"></div>
+</section>
+</section>
 </div></main>
 <dialog id="import-dialog" aria-labelledby="import-heading"><div class="dialog-head"><h3 id="import-heading">分析自己的材料</h3><button id="close-import" type="button" aria-label="关闭材料录入">关闭</button></div><p class="note">输入两篇以上公开文章。只分析你粘贴的标题和摘录，不抓取网页。摘录中保留引用网址，方便核对出处。</p><form id="import-form"><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：几篇帖子是不是同一次跑分？"></label><div id="official-search" class="input-source" hidden>
 <div class="fields"><label class="field wide">从知乎查找候选<input id="official-query" type="search" maxlength="120" placeholder="例如：5060 Ti 本地跑 Qwen 32B"></label></div>
