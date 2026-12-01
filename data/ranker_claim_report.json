@@ -1,0 +1,468 @@
+{
+  "calibration": {
+    "challenger": {
+      "tp": 10,
+      "fp": 0,
+      "tn": 13,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "coverage": 0.43478260869565216,
+      "errors": [],
+      "case_labels": {
+        "puget": {
+          "positive": 3,
+          "negative": 7
+        },
+        "nemotron": {
+          "positive": 6,
+          "negative": 4
+        },
+        "desktop-contention": {
+          "positive": 1,
+          "negative": 2
+        }
+      }
+    },
+    "lexical": {
+      "tp": 9,
+      "fp": 0,
+      "tn": 13,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9473684210526315,
+      "coverage": 0.391304347826087,
+      "errors": [
+        {
+          "case": "puget",
+          "a": "p0",
+          "b": "p2",
+          "label": 1,
+          "error": "FN",
+          "score": 0.31666666666666665
+        }
+      ],
+      "case_labels": {
+        "puget": {
+          "positive": 3,
+          "negative": 7
+        },
+        "nemotron": {
+          "positive": 6,
+          "negative": 4
+        },
+        "desktop-contention": {
+          "positive": 1,
+          "negative": 2
+        }
+      }
+    },
+    "current": {
+      "tp": 8,
+      "fp": 0,
+      "tn": 13,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8888888888888888,
+      "coverage": 0.34782608695652173,
+      "errors": [
+        {
+          "case": "puget",
+          "a": "p0",
+          "b": "p2",
+          "label": 1,
+          "error": "FN",
+          "score": -1
+        },
+        {
+          "case": "puget",
+          "a": "p1",
+          "b": "p2",
+          "label": 1,
+          "error": "FN",
+          "score": -1
+        }
+      ],
+      "case_labels": {
+        "puget": {
+          "positive": 3,
+          "negative": 7
+        },
+        "nemotron": {
+          "positive": 6,
+          "negative": 4
+        },
+        "desktop-contention": {
+          "positive": 1,
+          "negative": 2
+        }
+      }
+    }
+  },
+  "previous_test": {
+    "challenger": {
+      "tp": 6,
+      "fp": 3,
+      "tn": 11,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "coverage": 0.45,
+      "errors": [
+        {
+          "case": "strix-flash",
+          "a": "s0",
+          "b": "s3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.4487064468546823
+        },
+        {
+          "case": "strix-flash",
+          "a": "s1",
+          "b": "s3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.3794781186753621
+        },
+        {
+          "case": "strix-flash",
+          "a": "s2",
+          "b": "s3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.5584234879448907
+        }
+      ],
+      "case_labels": {
+        "strix-flash": {
+          "positive": 3,
+          "negative": 7
+        },
+        "gemma-spark": {
+          "positive": 3,
+          "negative": 7
+        }
+      }
+    },
+    "lexical": {
+      "tp": 4,
+      "fp": 1,
+      "tn": 13,
+      "fn": 2,
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1": 0.7272727272727273,
+      "coverage": 0.25,
+      "errors": [
+        {
+          "case": "strix-flash",
+          "a": "s0",
+          "b": "s3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.36633663366336633
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g0",
+          "b": "g1",
+          "label": 1,
+          "error": "FN",
+          "score": 0.3543307086614173
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g1",
+          "b": "g2",
+          "label": 1,
+          "error": "FN",
+          "score": 0.312
+        }
+      ],
+      "case_labels": {
+        "strix-flash": {
+          "positive": 3,
+          "negative": 7
+        },
+        "gemma-spark": {
+          "positive": 3,
+          "negative": 7
+        }
+      }
+    },
+    "current": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 14,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "coverage": 0.3,
+      "errors": [],
+      "case_labels": {
+        "strix-flash": {
+          "positive": 3,
+          "negative": 7
+        },
+        "gemma-spark": {
+          "positive": 3,
+          "negative": 7
+        }
+      }
+    }
+  },
+  "previous_audit": {
+    "challenger": {
+      "tp": 6,
+      "fp": 2,
+      "tn": 4,
+      "fn": 0,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571428571428571,
+      "coverage": 0.6666666666666666,
+      "errors": [
+        {
+          "case": "lilicorr",
+          "a": "j0",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8043830653382312
+        },
+        {
+          "case": "lilicorr",
+          "a": "j1",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8211705687161248
+        }
+      ],
+      "case_labels": {
+        "thor": {
+          "positive": 3,
+          "negative": 3
+        },
+        "lilicorr": {
+          "positive": 3,
+          "negative": 3
+        }
+      }
+    },
+    "lexical": {
+      "tp": 6,
+      "fp": 1,
+      "tn": 5,
+      "fn": 0,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1": 0.9230769230769231,
+      "coverage": 0.5833333333333334,
+      "errors": [
+        {
+          "case": "thor",
+          "a": "t0",
+          "b": "t3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.4020618556701031
+        }
+      ],
+      "case_labels": {
+        "thor": {
+          "positive": 3,
+          "negative": 3
+        },
+        "lilicorr": {
+          "positive": 3,
+          "negative": 3
+        }
+      }
+    },
+    "current": {
+      "tp": 6,
+      "fp": 2,
+      "tn": 4,
+      "fn": 0,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571428571428571,
+      "coverage": 0.6666666666666666,
+      "errors": [
+        {
+          "case": "lilicorr",
+          "a": "j0",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8668669430190391
+        },
+        {
+          "case": "lilicorr",
+          "a": "j1",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8993763038982877
+        }
+      ],
+      "case_labels": {
+        "thor": {
+          "positive": 3,
+          "negative": 3
+        },
+        "lilicorr": {
+          "positive": 3,
+          "negative": 3
+        }
+      }
+    }
+  },
+  "new_astronomy": {
+    "challenger": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 8,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571,
+      "coverage": 0.25,
+      "errors": [
+        {
+          "case": "image",
+          "a": "i3",
+          "b": "i4",
+          "label": 1,
+          "error": "FN",
+          "score": 0.14145199224078764
+        }
+      ],
+      "case_labels": {
+        "wave": {
+          "positive": 2,
+          "negative": 4
+        },
+        "image": {
+          "positive": 2,
+          "negative": 4
+        }
+      }
+    },
+    "lexical": {
+      "tp": 0,
+      "fp": 2,
+      "tn": 6,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "coverage": 0.16666666666666666,
+      "errors": [
+        {
+          "case": "wave",
+          "a": "w1",
+          "b": "w2",
+          "label": 1,
+          "error": "FN",
+          "score": 0.13043478260869565
+        },
+        {
+          "case": "wave",
+          "a": "w1",
+          "b": "w3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.375
+        },
+        {
+          "case": "wave",
+          "a": "w3",
+          "b": "w4",
+          "label": 1,
+          "error": "FN",
+          "score": 0.10465116279069768
+        },
+        {
+          "case": "image",
+          "a": "i1",
+          "b": "i2",
+          "label": 1,
+          "error": "FN",
+          "score": 0.038834951456310676
+        },
+        {
+          "case": "image",
+          "a": "i1",
+          "b": "i3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.4270833333333333
+        },
+        {
+          "case": "image",
+          "a": "i3",
+          "b": "i4",
+          "label": 1,
+          "error": "FN",
+          "score": 0.02857142857142857
+        }
+      ],
+      "case_labels": {
+        "wave": {
+          "positive": 2,
+          "negative": 4
+        },
+        "image": {
+          "positive": 2,
+          "negative": 4
+        }
+      }
+    },
+    "current": {
+      "tp": 2,
+      "fp": 0,
+      "tn": 8,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "coverage": 0.16666666666666666,
+      "errors": [
+        {
+          "case": "image",
+          "a": "i1",
+          "b": "i2",
+          "label": 1,
+          "error": "FN",
+          "score": -1
+        },
+        {
+          "case": "image",
+          "a": "i3",
+          "b": "i4",
+          "label": 1,
+          "error": "FN",
+          "score": -1
+        }
+      ],
+      "case_labels": {
+        "wave": {
+          "positive": 2,
+          "negative": 4
+        },
+        "image": {
+          "positive": 2,
+          "negative": 4
+        }
+      }
+    }
+  }
+}

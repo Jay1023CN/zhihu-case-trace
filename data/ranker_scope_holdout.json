@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "id": "cpu-power-scope",
+      "split": "test",
+      "documents": [
+        {
+          "id": "p1",
+          "title": "Ryzen 9 9950X kernel compile test",
+          "summary": "On the default x86_64 Linux 6.8 LTS kernel compilation, the 9950X finished in 47 seconds. Its CPU draw averaged 154 watts and peaked at 200 watts."
+        },
+        {
+          "id": "p2",
+          "title": "9950X 编译默认配置的时间和功耗",
+          "summary": "Linux 6.8 LTS 采用 defconfig 编译，Ryzen 9 9950X 用时47秒，CPU 平均功耗154瓦，峰值200瓦。"
+        },
+        {
+          "id": "p3",
+          "title": "Framework Desktop CPU benchmark composite",
+          "summary": "Over 200+ Ubuntu 25.04 CPU tests, Ryzen 9 9950X had average CPU draw of 154 watts and a 205 watt peak; Ryzen AI Max+ 395 achieved 95% of its composite performance."
+        },
+        {
+          "id": "p4",
+          "title": "两百余项 Ubuntu 测试的桌面 CPU 对比",
+          "summary": "Ubuntu 25.04 的两百余项 CPU 工作负载里，Ryzen 9 9950X 平均154瓦、峰值205瓦；Ryzen AI Max+ 395 的综合性能相当于它的95%。"
+        }
+      ],
+      "clusters": [
+        [
+          "p1",
+          "p2"
+        ],
+        [
+          "p3",
+          "p4"
+        ]
+      ],
+      "sources": [
+        "https://www.phoronix.com/review/amd-ryzen-9950x-9900x/2",
+        "https://www.phoronix.com/review/ryzen-ai-max-395-9950x-9950x3d/11"
+      ]
+    },
+    {
+      "id": "lightroom-operation-scope",
+      "split": "test",
+      "documents": [
+        {
+          "id": "l1",
+          "title": "Lightroom Classic 15.2 GPU export test",
+          "summary": "On Ryzen 9950X3D platforms, JPEG export on RTX 5060 took 36 seconds on average, 58 percent longer than RTX 5080."
+        },
+        {
+          "id": "l2",
+          "title": "摄影工作流旧测试：入门卡导出耗时",
+          "summary": "在 Lightroom Classic 15.2、Ryzen 9950X3D 平台上，RTX 5060 导出 JPG 平均36秒，比 RTX 5080 多58%。"
+        },
+        {
+          "id": "l3",
+          "title": "Puget Bench community results: backdrop for JPEG exports",
+          "summary": "In version 20 of the public results comparison, the 50 JPEG export using 45MP NEF takes 19.38 seconds on RTX 5080 and 23.3 seconds on RTX 5070."
+        },
+        {
+          "id": "l4",
+          "title": "45MP 尼康素材导出比较",
+          "summary": "Puget Bench Lightroom Classic 公开结果的 50 张 JPEG 导出，45MP NEF 场景 RTX 5080 用19.38秒，RTX 5070 用23.3秒。"
+        }
+      ],
+      "clusters": [
+        [
+          "l1",
+          "l2"
+        ],
+        [
+          "l3",
+          "l4"
+        ]
+      ],
+      "sources": [
+        "https://www.pugetsystems.com/labs/articles/lightroom-classic-15-2-performance-analysis/",
+        "https://www.pugetsystems.com/pugetbench/results/compare/Puget%20Bench%20for%20Lightroom%20Classic/20/GPU/NVIDIA%20GeForce%20RTX%205080/NVIDIA%20GeForce%20RTX%205070/"
+      ]
+    }
+  ],
+  "description": "Manually written Chinese and English paraphrases of published tests; not independent live search results. Source arrays correspond to the two ground-truth clusters. Do not use these examples for training or threshold tuning."
+}

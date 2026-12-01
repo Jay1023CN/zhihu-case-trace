@@ -1,6 +1,7 @@
 import re
 
 from learned import RATE, clean
+from claim_ranker import extract, conflict
 
 
 ACCURACY_TASKS = {
@@ -34,11 +35,19 @@ def incompatible(left, right):
     if (a["accuracy"] and b["accuracy"] and not (a["throughput"] or b["throughput"])
             and len(a["tasks"]) == len(b["tasks"]) == 1 and a["tasks"].isdisjoint(b["tasks"])):
         return "两份材料的准确率来自不同且明确标注的基准任务"
+    va, ma, engines_a, devices_a = extract(left)
+    vb, mb, engines_b, devices_b = extract(right)
+    if conflict(devices_a, devices_b):
+        return "材料各自只标明了一种不同的测试设备，不据此推荐为同一次实测"
+    if conflict(engines_a, engines_b):
+        return "材料各自只标明了一种不同的运行框架，不据此推荐为同一次实测"
     return ""
 
 
 def review_prediction(model, left, right):
     original = model.predict_details(left, right)
+    if "版本号重合" in original["signals"] and not (extract(left)[0] & extract(right)[0]):
+        original = {**original, "signals": [s for s in original["signals"] if s != "版本号重合"]}
     conflict = incompatible(left, right)
     if conflict and original["decision"] == "candidate":
         return {**original, "decision": "abstain", "signals": [*original["signals"], conflict]}

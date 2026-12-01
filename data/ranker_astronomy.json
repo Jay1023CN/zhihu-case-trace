@@ -1,0 +1,85 @@
+{
+  "note": "Manually paraphrased bilingual extracts from linked primary sources; labels are same observed event/result, not authorship or verbatim reuse. Curated challenge, not a representative sample.",
+  "cases": [
+    {
+      "id": "wave",
+      "split": "test",
+      "clusters": [
+        [
+          "w1",
+          "w2"
+        ],
+        [
+          "w3",
+          "w4"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "w1",
+          "title": "GW150914: two LIGO detectors recorded the September merger",
+          "summary": "Signal on 14 September 2015 came from a binary with estimated masses of 36 and 29 solar masses.",
+          "url": "https://arxiv.org/abs/1602.03837"
+        },
+        {
+          "id": "w2",
+          "title": "LIGO 首次探测：两个黑洞合并",
+          "summary": "GW150914：这对天体的质量约为太阳的 29 倍和 36 倍。",
+          "url": "https://www.ligo.caltech.edu/page/press-release-gw150914"
+        },
+        {
+          "id": "w3",
+          "title": "The December merger seen by LIGO",
+          "summary": "GW151226 involved approximate component masses of 14 and 8 Suns.",
+          "url": "https://www.ligo.caltech.edu/page/press-release-gw151226"
+        },
+        {
+          "id": "w4",
+          "title": "第二次探测：质量比首次事件小",
+          "summary": "仅摘录 GW151226 一行：两颗黑洞分别相当于 14 和 8 个太阳。",
+          "url": "https://www.ligo.caltech.edu/LA/news/ligo20160615"
+        }
+      ]
+    },
+    {
+      "id": "image",
+      "split": "test",
+      "clusters": [
+        [
+          "i1",
+          "i2"
+        ],
+        [
+          "i3",
+          "i4"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "i1",
+          "title": "EHT first picture of the hole in Messier 87",
+          "summary": "The EHT collaboration imaged M87 at a distance of 55 million light years. Estimated mass: 6.5 billion Suns.",
+          "url": "https://eventhorizontelescope.org/press-release-april-10-2019-astronomers-capture-first-image-black-hole"
+        },
+        {
+          "id": "i2",
+          "title": "全球射电望远镜公布的第一张黑洞照片",
+          "summary": "回顾 EHT 对 M87 的成像，这是 2019 年报道的同一张照片，并非一次新观测。",
+          "url": "https://eventhorizontelescope.org/blog/award-winning-first-image-supermassive-black-hole-m87"
+        },
+        {
+          "id": "i3",
+          "title": "First image of the black hole at the heart of our galaxy",
+          "summary": "EHT resolved Sagittarius A* at the centre of the Milky Way; its mass is about four million Suns.",
+          "url": "https://eventhorizontelescope.org/blog/astronomers-reveal-first-image-black-hole-heart-our-galaxy"
+        },
+        {
+          "id": "i4",
+          "title": "银心黑洞的明亮环像",
+          "summary": "EHT 的人马座 A* 成像分析给出约 50 微角秒的环直径，对应四百万个太阳质量的银心黑洞。",
+          "url": "https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-iii-imaging-galactic-center"
+        }
+      ]
+    }
+  ]
+}

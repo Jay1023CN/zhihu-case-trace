@@ -87,22 +87,14 @@
     },
     "guarded": {
       "tp": 6,
-      "fp": 4,
-      "tn": 2,
+      "fp": 2,
+      "tn": 4,
       "fn": 0,
-      "precision": 0.6,
+      "precision": 0.75,
       "recall": 1.0,
-      "f1": 0.75,
-      "coverage": 0.8333333333333334,
+      "f1": 0.8571428571428571,
+      "coverage": 0.6666666666666666,
       "errors": [
-        {
-          "case": "thor",
-          "a": "t0",
-          "b": "t3",
-          "label": 0,
-          "error": "FP",
-          "score": 0.702672009498295
-        },
         {
           "case": "lilicorr",
           "a": "j0",
@@ -118,14 +110,6 @@
           "label": 0,
           "error": "FP",
           "score": 0.8993763038982877
-        },
-        {
-          "case": "lilicorr",
-          "a": "j2",
-          "b": "j3",
-          "label": 0,
-          "error": "FP",
-          "score": 0.645438756423908
         }
       ],
       "case_labels": {

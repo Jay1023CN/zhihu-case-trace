@@ -26,20 +26,36 @@ def parse_response(payload):
             for row in rows if row.get("Title") and row.get("Url") and row.get("ContentText")]
 
 
-def search(query, secret):
-    request = Request(ENDPOINT + "?" + urlencode({"Query": query, "Count": 10}),
+def _get(endpoint, params, secret):
+    request = Request(endpoint + "?" + urlencode(params),
                       headers={"Authorization": "Bearer " + secret,
                                "X-Request-Timestamp": str(int(time.time())),
                                "Content-Type": "application/json"})
     with build_opener(NoRedirect()).open(request, timeout=10) as response:
-        return parse_response(json.load(response))
+        return json.load(response)
+
+
+def search(query, secret):
+    return parse_response(_get(ENDPOINT, {"Query": query, "Count": 10}, secret))
+
+
+def check_quota(secret):
+    requested = ("zhihu_search", "zhida_openai")
+    payload = _get("https://developer.zhihu.com/api/v1/quota", {"APIIDs": ",".join(requested)}, secret)
+    if payload["Code"] not in (0, "0"):
+        raise ValueError("知乎额度查询失败，错误码：" + str(payload["Code"]))
+    remaining = {row["APIID"]: row["RemainingQuota"] for row in payload["Data"]}
+    return {key: remaining.get(key) for key in requested}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="通过官方只读 API 获取知乎候选材料")
-    parser.add_argument("query")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("query", nargs="?")
+    mode.add_argument("--quota", action="store_true", help="仅查询当日限免额度，不消耗业务额度；null 表示未返回配置")
     args = parser.parse_args()
     secret = os.environ.get("ZHIHU_ACCESS_SECRET")
     if not secret:
         sys.exit("未设置 ZHIHU_ACCESS_SECRET；可继续使用已标注案例和手动导入。")
-    print(json.dumps({"title": args.query, "documents": search(args.query, secret)}, ensure_ascii=False, indent=2))
+    result = check_quota(secret) if args.quota else {"title": args.query, "documents": search(args.query, secret)}
+    print(json.dumps(result, ensure_ascii=False, indent=2))
