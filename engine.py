@@ -5,7 +5,7 @@ from collections import Counter
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -47,7 +47,10 @@ def url_key(url):
             return ("zhihu.com", "/p/" + article[1])
         if answer:
             return ("zhihu.com", "/answer/" + answer[1])
-    return host, path
+    tracking = {"fbclid", "gclid", "spm", "referrer", "source", "from"}
+    parameters = sorted((k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
+                        if not k.lower().startswith("utm_") and k.lower() not in tracking)
+    return host, path + (("?" + urlencode(parameters)) if parameters else "")
 
 
 def split_signals(values):
@@ -194,7 +197,6 @@ def workbench():
         universe = component_pairs([known_ids])
         algorithm = component_pairs([g["documents"] for g in solved["groups"]])
         simple = baseline_pairs([d["id"] for d in case["documents"]], baseline)
-        solved["stats"]["textClusters"] = len(known_ids) - len({x[0] for x in simple & universe})
         cases.append(solved)
         reports.append((case["id"], gold, algorithm, simple, universe))
         counts.update(pairs=len(universe), positive=len(gold), negative=len(universe) - len(gold))

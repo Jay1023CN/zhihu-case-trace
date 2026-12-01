@@ -1,0 +1,37 @@
+{
+  "title": "DeepSeek R1 动态量化：只给片段时还能找到来源吗？",
+  "documents": [
+    {
+      "title": "Run DeepSeek R1 Dynamic 1.58-bit",
+      "url": "https://unsloth.ai/blog/deepseekr1-dynamic",
+      "kind": "original",
+      "author": "Daniel & Michael",
+      "summary": "Unsloth 报告 DeepSeek R1 671B 量化后 131GB、两张 H100 上约 14 tokens/s 单用户速度。"
+    },
+    {
+      "title": "Run DeepSeek R1 Dynamic 1.58-bit | Hacker News",
+      "url": "https://news.ycombinator.com/item?id=42850222",
+      "kind": "report",
+      "summary": "Hacker News 链接帖把读者导向 Unsloth 报告 https://unsloth.ai/blog/deepseekr1-dynamic 。帖子本身不是新的测量。"
+    },
+    {
+      "title": "Unsloth Shrinks DeepSeek-R1 by 80% so You Can Run It at Home",
+      "url": "https://alphasignal.ai/news/unsloth-shrinks-deepseek-r1-by-80-so-you-can-run-it-at-home",
+      "kind": "report",
+      "summary": "AlphaSignal 报道把权重缩到 131GB，设备条件为 160GB 显存或最低 20GB 机器内存；该片段不保留引用链接。"
+    },
+    {
+      "title": "How to Run Deepseek-R1-0528 Locally",
+      "url": "https://unsloth.ai/blog/deepseek-r1-0528",
+      "kind": "original",
+      "author": "Unsloth",
+      "summary": "团队报告另一版 DeepSeek R1 0528，动态 1.78-bit，24GB GPU 组合的单用户速度约 4 tokens/s。这不是 1 月的 1.58-bit 测试。"
+    },
+    {
+      "title": "DeepSeek R1 Dynamic",
+      "url": "https://docs.openwebui.com/tutorials/integrations/llm-providers/deepseekr1-dynamic/",
+      "kind": "unknown",
+      "summary": "Open WebUI 感谢 Unsloth 的 131GB 量化方法，也提出自己的 M4 Max + 128GB 演示环境；同一页同时包含归因和新的演示。"
+    }
+  ]
+}

@@ -1,11 +1,14 @@
 import argparse
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs, urlsplit
 
 from engine import workbench
 from intake import analyze
+from zhihu_search import search
 
 
 ROOT = Path(__file__).resolve().parent
@@ -31,9 +34,28 @@ class Handler(BaseHTTPRequestHandler):
         self.send(status, "application/json", json.dumps(payload, ensure_ascii=False).encode())
 
     def do_GET(self):
-        path = urlsplit(self.path).path
+        request_url = urlsplit(self.path)
+        path = request_url.path
         if path == "/api/workbench":
             self.json(200, workbench())
+        elif path == "/api/search/status":
+            self.json(200, {"enabled": bool(os.environ.get("ZHIHU_ACCESS_SECRET"))})
+        elif path == "/api/search":
+            secret = os.environ.get("ZHIHU_ACCESS_SECRET")
+            if not secret:
+                self.json(503, {"error": "本机未配置知乎访问密钥，请使用已整理案例或手动导入。"})
+                return
+            query = parse_qs(request_url.query).get("q", [""])[0].strip()
+            if not 2 <= len(query) <= 120:
+                self.json(400, {"error": "搜索词长度需为 2 至 120 字。"})
+                return
+            try:
+                rows = search(query, secret)
+                self.json(200, {"documents": rows})
+            except HTTPError as exc:
+                self.json(502, {"error": f"知乎搜索返回 HTTP {exc.code}。"})
+            except (URLError, TimeoutError, KeyError, ValueError):
+                self.json(502, {"error": "知乎搜索暂不可用或返回的格式不完整。"})
         elif path in ASSETS:
             filename, typ = ASSETS[path]
             self.send(200, typ, (ROOT / filename).read_bytes())
@@ -60,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="知乎案例溯源本地预览")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=8766)
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
     with ThreadingHTTPServer((args.host, args.port), Handler) as server:
