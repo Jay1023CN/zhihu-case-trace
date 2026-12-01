@@ -11,7 +11,7 @@ const textValue = v => Array.isArray(v) ? v.map(textValue).join("、") : v && ty
 const safeURL = raw => {try {const u = new URL(raw); return ["https:","http:"].includes(u.protocol) ? u.href : null;} catch {return null;}};
 const percent = v => Number.isFinite(v) ? new Intl.NumberFormat("zh-CN",{style:"percent",maximumFractionDigits:1}).format(v) : "—";
 const state = {data:null,case:null,doc:null,view:"groups"};
-const labels = {firsthand:"第一手自述",primary:"原始记录",original:"原始记录",secondary:"二手材料",report:"报道",repost:"转载",reference:"引用",unknown:"未确认",derived:"转述",duplicate:"同稿",similar:"相似话题",independent:"独立记录", independent_claim:"自述实测",excerpt:"摘录"};
+const labels = {firsthand:"第一手自述",primary:"原始记录",original:"第一手自述",mirror:"同稿重发",secondary:"二手材料",report:"报道",repost:"转载",reference:"引用",unknown:"未确认",derived:"转述",duplicate:"同稿",similar:"相似话题",independent:"独立记录", independent_claim:"自述实测",excerpt:"摘录"};
 const factLabels = {hardware:"设备",gpu:"显卡",model:"模型",models:"模型",device:"设备",memory:"内存",ram:"内存",vram:"显存",version:"版本",tool:"工具",price:"价格",duration:"时长",metric:"指标",result:"观察结果",settings:"条件",task:"任务",prompt:"提问",measurement:"测量",source:"来源",method:"方法",benchmark:"基准",software:"软件",context:"上下文",sourceTitle:"引用标题"};
 function pickDoc(id,nav=false){
   const d=state.case.documents.find(x=>x.id===id); if(!d)return;
@@ -69,14 +69,26 @@ function sourceForm(initial={}){
  for(const [k,l,t,wide] of [["title","文章标题","input",true],["url","公开来源网址（https）","input",true],["kind","材料性质","select",false],["author","作者（选填）","input",false],["summary","原文摘录或准确摘要","textarea",true]]){
  const label=el("label","field"+(wide?" wide":""),l);const input=el(t);input.name=k;
  if(k==="kind"){for(const [code,val] of [["unknown","暂不确定"],["original","第一手实测自述"],["report","转述或报道"],["repost","同稿转载"]]){const o=el("option","",val);o.value=code;input.append(o);}}
- else if(k==="url"){input.type="url";input.pattern="https://.+";input.placeholder="https://…";input.maxLength=1500;}else input.maxLength=k==="summary"?4000:300;
+ else if(k==="url"){input.type="url";input.pattern="https://.+";input.placeholder="https://…";input.maxLength=1000;}else input.maxLength=k==="summary"?5000:k==="author"?100:200;
  input.required=k!=="author" && k!=="kind";input.value=initial[k]??(k==="kind"?"unknown":"");label.append(input);grid.append(label);}
  card.append(grid);fields.append(card);renumber();
 }
 function renumber(){const rows=[...fields.children];rows.forEach((c,i)=>{c.querySelector("h4").textContent="材料 "+(i+1);c.querySelector("button").hidden=rows.length<=2;});byId("add-source").disabled=rows.length>=8;}
+async function setupSearch(){
+ const box=byId("official-search"), button=byId("official-search-run"), input=byId("official-query"), status=byId("official-search-status");
+ try{const response=await fetch("./api/search/status");if(!response.ok)return;box.hidden=false;
+ const {enabled}=await response.json();
+ if(!enabled){input.disabled=true;button.disabled=true;status.textContent="未配置知乎搜索密钥，仍可手动导入公开材料。";return;}
+ button.onclick=async()=>{const q=input.value.trim();if(q.length<2){status.textContent="至少输入两个字。";return;}button.disabled=true;status.textContent="正在读取知乎公开摘要…";
+ try{const r=await fetch("./api/search?q="+encodeURIComponent(q));const j=await r.json();if(!r.ok)throw new Error(j.error);if(j.documents.length<2){status.textContent="候选不足两条，请换一个更具体的查询。";return;}
+ fields.replaceChildren();j.documents.slice(0,6).forEach(sourceForm);byId("import-title").value=q;
+ status.textContent="已填入 "+fields.children.length+" 条。摘要不是全文，请核对第一手记录和引用。";
+ }catch(err){status.textContent=err.message;}finally{button.disabled=false;}};
+ }catch{}
+}
 function setupImport(){
  if(location.protocol==="file:"||window.__TRACE_DATA__)return;
- const trigger=byId("open-import");trigger.hidden=false;
+ const trigger=byId("open-import");trigger.hidden=false;void setupSearch();
  trigger.onclick=()=>{if(!fields.children.length){sourceForm();sourceForm();}importDialog.showModal();};
  byId("close-import").onclick=()=>importDialog.close();byId("add-source").onclick=()=>{sourceForm();fields.lastChild.querySelector("input").focus();};
  byId("example").onclick=()=>{const chosen=state.data.cases[0];fields.replaceChildren();for(const d of chosen.documents.slice(0,2))sourceForm({...d,summary:d.summary+((d.refs||[]).length?"\n公开来源："+d.refs.map(r=>r.url).join(" "):"")});byId("import-title").value="我导入的公开案例";byId("import-status").textContent="已填入公开材料，可直接分析或替换摘录。";};

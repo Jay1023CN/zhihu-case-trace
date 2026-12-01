@@ -32,6 +32,12 @@ class TraceTest(unittest.TestCase):
         self.assertEqual(url_key("https://www.zhihu.com/tardis/zm/art/123?x=1"),
                          url_key("https://zhuanlan.zhihu.com/p/123"))
 
+    def test_external_query_can_identify_article(self):
+        self.assertNotEqual(url_key("https://news.ycombinator.com/item?id=1"),
+                            url_key("https://news.ycombinator.com/item?id=2"))
+        self.assertEqual(url_key("https://example.com/a?utm_campaign=x"),
+                         url_key("https://example.com/a"))
+
     def test_transitive_report(self):
         docs = [doc("a", "original"), doc("b", "report", ["a"]), doc("c", "report", ["b"])]
         case, _ = solve({"documents": docs})
