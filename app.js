@@ -38,6 +38,21 @@ function renderGraph(){
  cluster("尚未归组",c.documents.filter(d=>!shown.has(d.id)),true);
  if(!root.children.length)line(root,"empty","这组案例暂未收录文章。");
 }
+function renderModelSignals(c,d,root){
+ const offers=(c.suggestions||[]).filter(x=>x.from===d.id||x.to===d.id);
+ if(!offers.length)return;
+ root.append(el("div","subhead","模型线索 · 待人工核对"));
+ line(root,"note","这是待查的候选，不会增加或减少实测次数。");
+ for(const option of offers){
+  const target=c.documents.find(x=>x.id===(option.from===d.id?option.to:option.from));
+  if(!target)continue;
+  const box=el("div","finding model-finding");
+  const jump=el("button","jump",target.title);jump.type="button";jump.onclick=()=>pickDoc(target.id);
+  box.append(jump);
+  if(option.reasons?.length)line(box,"note",option.reasons.join("；"));
+  root.append(box);
+ }
+}
 function renderDetail(){
  const {case:c,doc:d}=state;const root=byId("detail");root.replaceChildren();if(!d){line(root,"note","暂无可查看材料。");return;}
  const m=el("div","detail-meta");meta(m,[d.platform,d.author,d.date]);root.append(m,el("h4","",d.title));line(root,"",d.summary);
@@ -45,9 +60,10 @@ function renderDetail(){
  const facts=Object.entries(d.facts||{}).filter(([,v])=>textValue(v)!=="");if(facts.length){root.append(el("div","subhead","可复核的细节"));const dl=el("dl","facts");for(const [k,v] of facts)dl.append(el("dt","",factLabels[k]||k),el("dd","",textValue(v)));root.append(dl);}
  const related=c.edges.filter(e=>e.from===d.id||e.to===d.id);
  root.append(el("div","subhead","与其他文章的关系"));
- if(!related.length){line(root,"note","没有足够依据与其他文章建立关系。未连线不等于已证实独立。");return;}
+ if(!related.length)line(root,"note","没有足够依据与其他文章建立关系。未连线不等于已证实独立。");
  related.forEach(e=>{const other=c.documents.find(x=>x.id===(e.from===d.id?e.to:e.from));if(!other)return;
  const box=el("div","finding");const relation=e.relation==="derived"?(e.from===d.id?"本文引用了该材料":"该材料引用了本文"):(e.label||labels[e.relation]||"关联材料");box.append(el("strong","",relation));const lst=el("ul");for(const reason of e.reasons||[])lst.append(el("li","",textValue(reason)));box.append(lst);const b=el("button","jump","对照："+other.title);b.type="button";b.addEventListener("click",()=>{pickDoc(other.id);byId("inspector").focus({preventScroll:true});});box.append(b);root.append(box);});
+ renderModelSignals(c,d,root);
 }
 function renderCase(i){
  const c=state.data.cases[i];state.case=c;state.doc=c.documents[0]||null;byId("cases").selectedIndex=i;byId("case-title").textContent=c.title;byId("description").textContent=c.description||"";byId("case-note").textContent=c.caseNote||"来源分组不验证实测报告的真实性，也不证明测试结果可复现。";byId("boundary").open=false;
@@ -62,6 +78,43 @@ function renderEvaluation(v){
  for(const [name,x] of [["基线",v.baseline],["溯源算法",v.engine]]){if(!x)continue;const r=el("tr");const rowhead=el("th","",name);rowhead.scope="row";r.append(rowhead);for(const value of [percent(x.precision),percent(x.recall),percent(x.f1),x.fp,x.fn])r.append(el("td","",value??"—"));body.append(r);}table.append(body);wrap.append(table);p.append(wrap);
  const expl=el("details");expl.append(el("summary","","怎么看这些数字？"));line(expl,"note","查准率：被判成同源的文章对里，多少确实同源。召回率：已标为同源的文章对里，系统找回了多少。F1 综合两者。误合并和漏合并均按文章对计，不是实验组数。");p.append(expl);
  const list=el("ul","method-notes");for(const n of v.notes||[])list.append(el("li","",textValue(n)));p.append(list);
+}
+function renderModelEvaluation(v){
+ if(!v)return;
+ const section=byId("ranker-eval"), panel=byId("ranker-metrics");section.hidden=false;panel.replaceChildren();
+ line(panel,"note",`训练 ${v.sizes.train} 对 · 校准 ${v.sizes.calibration} 对 · 留出 ${v.sizes.test} 对 / ${v.caseCount} 个未参与训练的主题。每个主题内文章对相关，结果仅限小样本。`);
+ const wrap=el("div","table-wrap"),t=el("table","result-table");
+ const h=el("tr");for(const x of ["留出集方法","找回同源","误报","查准率","F1"]){const c=el("th","",x);c.scope="col";h.append(c);}
+ const head=el("thead");head.append(h);t.append(head);
+ const body=el("tbody");
+ const runs=[["同输入词面匹配",v.test.lexical],["溯源候选模型 V2",v.test.ranker]];
+ if(v.audit)runs.push(["V2＋指标口径检查（同题回放）",v.audit.regression.guarded]);
+ for(const [label, r] of runs){
+  const row=el("tr");const labelCell=el("th","",label);labelCell.scope="row";row.append(labelCell);
+  for(const x of [`${r.tp}/${v.positive}`,r.fp,percent(r.precision),percent(r.f1)])row.append(el("td","",x));
+  body.append(row);
+ }
+ t.append(body);wrap.append(t);panel.append(wrap);
+ const past=el("details");past.append(el("summary","","为什么加单位和版本约束？"));
+ line(past,"note",`第一轮模型找回 ${v.priorTest.ranker.tp} 对，但有 ${v.priorTest.ranker.fp} 个误报，集中在同一显卡、同一模型、不同实测的场景。V2 要先识别单位和构建版本的冲突；用不同的留出主题验证，不能把两次分数当成同一试卷。`);
+ panel.append(past);
+ if(v.audit){
+  const details=el("details");details.append(el("summary","","新主题核验：模型还会犯什么错？"));
+  const fresh=v.audit.fresh;const of=fresh.guarded.tp+fresh.guarded.fn;
+  line(details,"note",`在另两组从未参与训练或校准的主题，共 ${fresh.pairs} 对。词面基线找回 ${fresh.lexical.tp}/${of}，误报 ${fresh.lexical.fp}；模型加口径检查找回 ${fresh.guarded.tp}/${of}，误报 ${fresh.guarded.fp}。目前模型只做候选，不能替代引用核查。`);
+  panel.append(details);
+ }
+ const examples=el("details");examples.append(el("summary","","查看留出集原文样例"));
+ for(const item of v.examples){
+  const r=el("div","finding model-finding");const hit=item.model.decision==="candidate";
+  r.append(el("strong","",hit?"模型找到线索":"此对同源，模型漏掉了"));
+  for(const d of [item.a,item.b]){
+   const u=safeURL(d.url);if(!u)continue;
+   const link=el("a","source-link",d.title+" ↗");link.href=u;link.target="_blank";link.rel="noopener noreferrer";r.append(link);
+  }
+  examples.append(r);
+ }
+ panel.append(examples);
 }
 const importDialog=byId("import-dialog"),fields=byId("import-rows");
 function sourceForm(initial={}){
@@ -100,7 +153,7 @@ async function load(){
  const data=window.__TRACE_DATA__??await (async()=>{const res=await fetch("./api/workbench",{headers:{Accept:"application/json"}});if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})();if(!Array.isArray(data.cases)||!data.cases.length)throw new Error("暂无案例");state.data=data;
  data.cases.forEach((c,i)=>{const o=el("option","",c.title);o.value=String(i);byId("cases").append(o);});byId("cases").addEventListener("change",e=>renderCase(Number(e.target.value)));
  for(const [button,view] of [["group-view","groups"],["list-view","list"]])byId(button).addEventListener("click",()=>{state.view=view;renderGraph();});
- setupImport();renderCase(0);renderEvaluation(data.evaluation);status.hidden=true;byId("app").hidden=false;
+ setupImport();renderCase(0);renderEvaluation(data.evaluation);renderModelEvaluation(data.modelEvaluation);status.hidden=true;byId("app").hidden=false;
  }catch(err){status.textContent="案例加载失败："+err.message+"。请从本地服务打开此工作台后刷新。";}
 }
 load();

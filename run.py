@@ -82,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="知乎案例溯源本地预览")
-    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
     with ThreadingHTTPServer((args.host, args.port), Handler) as server:

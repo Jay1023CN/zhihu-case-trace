@@ -7,8 +7,14 @@ from itertools import combinations
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from learned import load_model
+from review_gate import review_prediction
+
 
 DATA = Path(__file__).resolve().parent / "data"
+MODEL_FILE = DATA / "ranker_model_v2.json"
+MODEL_REPORT = "ranker_report_v2.json"
+MODEL_CORPUS = "ranker_corpus_v2.json"
 WEIGHTS = {"gpu": 0.55, "rig": 0.7, "model": 1.0, "cost": 1.2,
            "probe": 2.2, "ram": 1.6, "vram": 1.3, "speed": 1.7, "outcome": 1.1}
 FIELDS = {"gpu": "显卡", "rig": "机器", "model": "模型", "cost": "购卡价",
@@ -105,6 +111,25 @@ def reference(a, b):
     return any(url_key(x["url"]) == url_key(b["url"]) for x in a.get("refs", []))
 
 
+def model_candidates(docs, groups, edges):
+    if not MODEL_FILE.is_file():
+        return []
+    model = load_model(MODEL_FILE)
+    grouped = {key: row["id"] for row in groups for key in row["documents"]}
+    confirmed = {frozenset((edge["from"], edge["to"])) for edge in edges}
+    candidates = []
+    for a, b in combinations(docs, 2):
+        aa, bb = a["id"], b["id"]
+        if (frozenset((aa, bb)) in confirmed or
+            (aa in grouped and bb in grouped) or compare(a, b).relation != "unknown"):
+            continue
+        details = review_prediction(model, a, b)
+        if details["decision"] == "candidate":
+            candidates.append({"from": aa, "to": bb, "score": details["score"],
+                               "reasons": details["signals"]})
+    return sorted(candidates, key=lambda c: (-c["score"], c["from"], c["to"]))[:20]
+
+
 def solve(case, independent_baseline=False):
     docs = case["documents"]
     by_id = {d["id"]: d for d in docs}
@@ -157,6 +182,7 @@ def solve(case, independent_baseline=False):
         else:
             unresolved.extend(ids)
     found = {**case, "groups": groups, "edges": edges, "unresolved": unresolved,
+             "suggestions": model_candidates(docs, groups, edges),
              "stats": {"documents": len(docs), "baseline": len(docs),
                        "experiments": len(groups), "unresolved": len(unresolved)}}
     return found, base_links
@@ -206,7 +232,36 @@ def workbench():
                   "基线：标题或标题＋摘要的字符二元组相似度（Jaccard ≥ 0.62）后做连通归组，不是大模型 API。",
                   "指标评估两篇材料是否沿用同一项测试；来源未确认的建议不计入正负对。",
                   "没有验证真实硬件性能，也没有完成外部评测或模型微调。"]}
-    return {"cases": cases, "evaluation": evaluation}
+    result = {"cases": cases, "evaluation": evaluation}
+    if (DATA / MODEL_REPORT).is_file():
+        report = load(MODEL_REPORT)
+        test = report["splits"]["test"]
+        annotations = test["ranker"]["case_labels"]
+        examples = []
+        corpus = load(MODEL_CORPUS)
+        model = load_model(MODEL_FILE)
+        for row in corpus["cases"]:
+            if row["split"] != "test":
+                continue
+            known = {d: i for i, group in enumerate(row["clusters"]) for d in group}
+            for a, b in combinations(row["documents"], 2):
+                if a["id"] not in known or b["id"] not in known:
+                    continue
+                details = review_prediction(model, a, b)
+                gold = known[a["id"]] == known[b["id"]]
+                if gold:
+                    examples.append({"case": row["id"], "a": a, "b": b, "model": details})
+        chosen = ([x for x in examples if x["model"]["decision"] == "candidate"][:2] +
+                  [x for x in examples if x["model"]["decision"] == "abstain"][:1])
+        previous = load("ranker_v1/ranker_report.json")["splits"]["test"]
+        result["modelEvaluation"] = {"test": test, "priorTest": previous,
+            "sizes": {name: sum(sum(c.values()) for c in split["ranker"]["case_labels"].values())
+                      for name, split in report["splits"].items()},
+            "caseCount": len(annotations),
+            "positive": sum(x["positive"] for x in annotations.values()),
+            "negative": sum(x["negative"] for x in annotations.values()),
+            "examples": chosen, "audit": load("ranker_audit_report.json") if (DATA / "ranker_audit_report.json").is_file() else None}
+    return result
 
 
 if __name__ == "__main__":

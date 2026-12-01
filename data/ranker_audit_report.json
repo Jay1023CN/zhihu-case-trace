@@ -1,0 +1,292 @@
+{
+  "fresh": {
+    "pairs": 12,
+    "lexical": {
+      "tp": 6,
+      "fp": 1,
+      "tn": 5,
+      "fn": 0,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1": 0.9230769230769231,
+      "coverage": 0.5833333333333334,
+      "errors": [
+        {
+          "case": "thor",
+          "a": "t0",
+          "b": "t3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.4020618556701031
+        }
+      ],
+      "case_labels": {
+        "thor": {
+          "positive": 3,
+          "negative": 3
+        },
+        "lilicorr": {
+          "positive": 3,
+          "negative": 3
+        }
+      }
+    },
+    "plain": {
+      "tp": 6,
+      "fp": 4,
+      "tn": 2,
+      "fn": 0,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75,
+      "coverage": 0.8333333333333334,
+      "errors": [
+        {
+          "case": "thor",
+          "a": "t0",
+          "b": "t3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.702672009498295
+        },
+        {
+          "case": "lilicorr",
+          "a": "j0",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8668669430190391
+        },
+        {
+          "case": "lilicorr",
+          "a": "j1",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8993763038982877
+        },
+        {
+          "case": "lilicorr",
+          "a": "j2",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.645438756423908
+        }
+      ],
+      "case_labels": {
+        "thor": {
+          "positive": 3,
+          "negative": 3
+        },
+        "lilicorr": {
+          "positive": 3,
+          "negative": 3
+        }
+      }
+    },
+    "guarded": {
+      "tp": 6,
+      "fp": 4,
+      "tn": 2,
+      "fn": 0,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75,
+      "coverage": 0.8333333333333334,
+      "errors": [
+        {
+          "case": "thor",
+          "a": "t0",
+          "b": "t3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.702672009498295
+        },
+        {
+          "case": "lilicorr",
+          "a": "j0",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8668669430190391
+        },
+        {
+          "case": "lilicorr",
+          "a": "j1",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.8993763038982877
+        },
+        {
+          "case": "lilicorr",
+          "a": "j2",
+          "b": "j3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.645438756423908
+        }
+      ],
+      "case_labels": {
+        "thor": {
+          "positive": 3,
+          "negative": 3
+        },
+        "lilicorr": {
+          "positive": 3,
+          "negative": 3
+        }
+      }
+    }
+  },
+  "regression": {
+    "pairs": 20,
+    "lexical": {
+      "tp": 4,
+      "fp": 1,
+      "tn": 13,
+      "fn": 2,
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1": 0.7272727272727273,
+      "coverage": 0.25,
+      "errors": [
+        {
+          "case": "strix-flash",
+          "a": "s0",
+          "b": "s3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.36633663366336633
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g0",
+          "b": "g1",
+          "label": 1,
+          "error": "FN",
+          "score": 0.3543307086614173
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g1",
+          "b": "g2",
+          "label": 1,
+          "error": "FN",
+          "score": 0.312
+        }
+      ],
+      "case_labels": {
+        "strix-flash": {
+          "positive": 3,
+          "negative": 7
+        },
+        "gemma-spark": {
+          "positive": 3,
+          "negative": 7
+        }
+      }
+    },
+    "plain": {
+      "tp": 6,
+      "fp": 7,
+      "tn": 7,
+      "fn": 0,
+      "precision": 0.46153846153846156,
+      "recall": 1.0,
+      "f1": 0.631578947368421,
+      "coverage": 0.65,
+      "errors": [
+        {
+          "case": "gemma-spark",
+          "a": "g0",
+          "b": "g3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.6908684070932396
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g0",
+          "b": "g4",
+          "label": 0,
+          "error": "FP",
+          "score": 0.7056046703175557
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g1",
+          "b": "g3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.7527219787538133
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g1",
+          "b": "g4",
+          "label": 0,
+          "error": "FP",
+          "score": 0.7464174525655252
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g2",
+          "b": "g3",
+          "label": 0,
+          "error": "FP",
+          "score": 0.7066828612771356
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g2",
+          "b": "g4",
+          "label": 0,
+          "error": "FP",
+          "score": 0.7086182060948697
+        },
+        {
+          "case": "gemma-spark",
+          "a": "g3",
+          "b": "g4",
+          "label": 0,
+          "error": "FP",
+          "score": 0.9480799663158066
+        }
+      ],
+      "case_labels": {
+        "strix-flash": {
+          "positive": 3,
+          "negative": 7
+        },
+        "gemma-spark": {
+          "positive": 3,
+          "negative": 7
+        }
+      }
+    },
+    "guarded": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 14,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "coverage": 0.3,
+      "errors": [],
+      "case_labels": {
+        "strix-flash": {
+          "positive": 3,
+          "negative": 7
+        },
+        "gemma-spark": {
+          "positive": 3,
+          "negative": 7
+        }
+      }
+    }
+  },
+  "limits": "Regression uses the same V2 holdout that motivated the guard; fresh uses two distinct topics and is small."
+}
