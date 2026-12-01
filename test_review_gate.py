@@ -29,3 +29,16 @@ class ReviewGateTest(unittest.TestCase):
         a = self.rec("Winogrande accuracy 79.56")
         b = self.rec("C-MMLU accuracy 79.56")
         self.assertIn("不同", incompatible(a, b))
+
+    def test_single_engines_differ(self):
+        self.assertIn("框架", incompatible(self.rec("30 tokens/s using llama.cpp"), self.rec("30 tokens/s using vLLM")))
+
+    def test_single_devices_differ(self):
+        self.assertIn("设备", incompatible(self.rec("Jetson AGX Thor at 30 tok/s"), self.rec("RTX 5090 at 30 tok/s")))
+
+    def test_multiple_hardware_is_not_a_clash(self):
+        self.assertEqual(incompatible(self.rec("RTX 5090 and Jetson Thor"), self.rec("DGX Spark")), "")
+
+    def test_decimal_measurement_not_explained_as_version(self):
+        a=self.rec("success rate 77.1%")
+        self.assertNotIn("版本号重合", review_prediction(load_model(),a,a)["signals"])
