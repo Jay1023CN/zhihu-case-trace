@@ -552,11 +552,11 @@ function showIntakeResult(result,example=false){
 
 function setupTour(){
  const steps=[
-  {target:()=>byId("open-lead"),title:"第 1 步：打开一个案例",text:"首页这张封面是示例：6 篇“实测”文章。点“带我看”，我替你打开。",go:"带我看",run:()=>{renderCase(0,true);showCaseResult();}},
-  {target:()=>byId("hero-live"),title:"第 2 步：看分组",text:"同一次测试被反复转述的文章会归成一组，原始出处放在最上面。6 篇文章，其实只有 2 份独立实测。"},
-  {target:()=>byId("detail")||byId("hero-live"),title:"第 3 步：点一篇文章",text:"在左侧列表点任意一篇，右边会把它和它引用的出处并排放，原文链接都能点开。"},
-  {target:()=>byId("claim-check"),title:"第 4 步：核对一句话",text:"展开“核对一句话”，选一句，页面会拿它的读数去对照出处：一致、有出入或缺证据。",run:()=>{const d=byId("claim-check");if(d)d.open=true;}},
-  {target:()=>document.querySelector(".cover-page form"),title:"第 5 步：查你自己的话题",text:"回到顶部搜索框，输入“显卡”“苹果”这类词，或点下面的示例词。看完随时可以重新打开引导。",run:()=>window.scrollTo({top:0,behavior:"smooth"})}
+  {target:()=>byId("open-lead"),title:"",text:"先打开这个示例案例：6 篇“实测”文章。",go:"打开",run:()=>{renderCase(0,true);showCaseResult();}},
+  {target:()=>byId("hero-live"),title:"",text:"同一次测试被转述的文章归成一组，所以 6 篇其实只有 2 份独立实测。"},
+  {target:()=>byId("detail")||byId("hero-live"),title:"",text:"点左边任意一篇，右边会把它和引用的出处并排放。"},
+  {target:()=>byId("claim-check"),title:"",text:"展开“核对一句话”，选一句，看它的读数和出处是否一致。",run:()=>{const d=byId("claim-check");if(d)d.open=true;}},
+  {target:()=>document.querySelector(".cover-page form"),title:"",text:"换个话题试试：在搜索框输入“显卡”“苹果”，或点示例词。",run:()=>window.scrollTo({top:0,behavior:"smooth"})}
  ];
  let i=-1,card=null,lit=null;
  function clear(){lit?.classList.remove("tour-lit");lit=null;}
@@ -569,11 +569,11 @@ function setupTour(){
   },n>0?150:0);
   card?.remove();
   card=el("div","tour-card");card.setAttribute("role","dialog");card.setAttribute("aria-label","新手引导");
-  const bar=el("div","tour-bar");const dots=el("span","tour-count",(n+1)+" / "+steps.length);
-  const skip=el("button","tour-skip","跳过");skip.type="button";skip.onclick=stop;bar.append(dots,skip);
+  const dots=el("span","tour-count",(n+1)+" / "+steps.length);
+  const skip=el("button","tour-skip","关闭");skip.type="button";skip.onclick=stop;
   const next=el("button","tour-next",n===steps.length-1?"完成":(s.go||"下一步"));next.type="button";
   next.onclick=()=>{if(s.run&&n===0)s.run();n===steps.length-1?stop():show(n+1);};
-  card.append(bar,el("strong","",s.title),el("p","",s.text),next);
+  card.append(el("p","",s.text),dots,skip,next);
   document.body.append(card);next.focus({preventScroll:true});
  }
  byId("tour-start").onclick=()=>show(0);

@@ -883,17 +883,21 @@ details>summary:not(.cluster-title):hover::after{background:var(--yellow)}
 .claim-comparison mark{text-decoration:none}
 .proof-page mark[data-kind=scope]{text-decoration:none;background:#e6e3fa}
 
-/* 新手引导 */
-#tour-start{min-height:36px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--yellow);color:var(--ink);font-weight:700;cursor:pointer}
-.tour-lit{outline:4px solid var(--yellow);outline-offset:6px;box-shadow:0 0 0 9999px rgba(20,20,20,.35);position:relative;z-index:40;transition:outline-color .2s}
-.tour-card{position:fixed;right:20px;bottom:20px;z-index:100;width:min(340px,calc(100vw - 32px));padding:16px 18px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:6px 6px 0 var(--ink);animation:tourIn .28s ease-out}
-.tour-card strong{display:block;font-size:17px;margin-bottom:6px}
-.tour-card p{margin:0 0 14px;font-size:15px;line-height:1.65}
-.tour-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--muted)}
-.tour-skip{min-height:32px;padding:4px 10px;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
-.tour-next{min-height:40px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
-@keyframes tourIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+/* 新手引导：底部一行提示，不压暗页面 */
+#tour-start{min-height:36px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+#tour-start:hover{background:var(--ink);color:#fff}
+.tour-lit{outline:2px solid var(--ink);outline-offset:8px;transition:outline-offset .3s}
+.tour-card{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:100;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:10px 10px 10px 20px;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:tourIn .3s ease-out}
+.tour-card p{margin:0;font-size:15px;line-height:1.5}
+.tour-count{font-size:12px;opacity:.6;white-space:nowrap}
+.tour-skip{min-height:36px;padding:4px 8px;border:0;background:transparent;color:#fff;opacity:.7;font-size:14px;cursor:pointer}
+.tour-skip:hover{opacity:1}
+.tour-next{min-height:40px;padding:8px 20px;border:0;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+@keyframes tourIn{from{opacity:0;translate:-50% 12px}to{opacity:1;translate:-50% 0}}
+@media (max-width:640px){.tour-card{flex-wrap:wrap;border-radius:20px;padding:14px 16px;justify-content:space-between}.tour-card p{flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){.tour-card{animation:none}}
+.tour-card{width:min(600px,calc(100vw - 24px))}
+.tour-card p{flex:1 1 auto;min-width:0}
 </style>
 </head><body>
 <a class="skip" href="#quick-query">跳到话题搜索</a>
@@ -2662,11 +2666,11 @@ function showIntakeResult(result,example=false){
 
 function setupTour(){
  const steps=[
-  {target:()=>byId("open-lead"),title:"第 1 步：打开一个案例",text:"首页这张封面是示例：6 篇“实测”文章。点“带我看”，我替你打开。",go:"带我看",run:()=>{renderCase(0,true);showCaseResult();}},
-  {target:()=>byId("hero-live"),title:"第 2 步：看分组",text:"同一次测试被反复转述的文章会归成一组，原始出处放在最上面。6 篇文章，其实只有 2 份独立实测。"},
-  {target:()=>byId("detail")||byId("hero-live"),title:"第 3 步：点一篇文章",text:"在左侧列表点任意一篇，右边会把它和它引用的出处并排放，原文链接都能点开。"},
-  {target:()=>byId("claim-check"),title:"第 4 步：核对一句话",text:"展开“核对一句话”，选一句，页面会拿它的读数去对照出处：一致、有出入或缺证据。",run:()=>{const d=byId("claim-check");if(d)d.open=true;}},
-  {target:()=>document.querySelector(".cover-page form"),title:"第 5 步：查你自己的话题",text:"回到顶部搜索框，输入“显卡”“苹果”这类词，或点下面的示例词。看完随时可以重新打开引导。",run:()=>window.scrollTo({top:0,behavior:"smooth"})}
+  {target:()=>byId("open-lead"),title:"",text:"先打开这个示例案例：6 篇“实测”文章。",go:"打开",run:()=>{renderCase(0,true);showCaseResult();}},
+  {target:()=>byId("hero-live"),title:"",text:"同一次测试被转述的文章归成一组，所以 6 篇其实只有 2 份独立实测。"},
+  {target:()=>byId("detail")||byId("hero-live"),title:"",text:"点左边任意一篇，右边会把它和引用的出处并排放。"},
+  {target:()=>byId("claim-check"),title:"",text:"展开“核对一句话”，选一句，看它的读数和出处是否一致。",run:()=>{const d=byId("claim-check");if(d)d.open=true;}},
+  {target:()=>document.querySelector(".cover-page form"),title:"",text:"换个话题试试：在搜索框输入“显卡”“苹果”，或点示例词。",run:()=>window.scrollTo({top:0,behavior:"smooth"})}
  ];
  let i=-1,card=null,lit=null;
  function clear(){lit?.classList.remove("tour-lit");lit=null;}
@@ -2679,11 +2683,11 @@ function setupTour(){
   },n>0?150:0);
   card?.remove();
   card=el("div","tour-card");card.setAttribute("role","dialog");card.setAttribute("aria-label","新手引导");
-  const bar=el("div","tour-bar");const dots=el("span","tour-count",(n+1)+" / "+steps.length);
-  const skip=el("button","tour-skip","跳过");skip.type="button";skip.onclick=stop;bar.append(dots,skip);
+  const dots=el("span","tour-count",(n+1)+" / "+steps.length);
+  const skip=el("button","tour-skip","关闭");skip.type="button";skip.onclick=stop;
   const next=el("button","tour-next",n===steps.length-1?"完成":(s.go||"下一步"));next.type="button";
   next.onclick=()=>{if(s.run&&n===0)s.run();n===steps.length-1?stop():show(n+1);};
-  card.append(bar,el("strong","",s.title),el("p","",s.text),next);
+  card.append(el("p","",s.text),dots,skip,next);
   document.body.append(card);next.focus({preventScroll:true});
  }
  byId("tour-start").onclick=()=>show(0);
