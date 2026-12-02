@@ -50,7 +50,7 @@ export const EvaluationLab: React.FC<EvaluationLabProps> = ({ evaluation }) => {
             实测准确率
           </h2>
           <p className="mt-3 max-w-3xl text-base font-bold leading-relaxed text-[var(--ink)]">
-            公开网页新题复测：找回 {publicTotals.found}/{publicTotals.sameSource} 对同源文章 · 误合并 {publicTotals.falseMerges}/{publicTotals.pairs - publicTotals.sameSource} 对 · {publicTotals.unresolved}/{publicTotals.documents} 篇留待确认（基线 {publicTotals.baselineFound}/{publicTotals.sameSource}）。
+            公开网页新题复测：找回 {publicTotals.found}/{publicTotals.sameSource} 对同源文章 · 误合并 {publicTotals.falseMerges}/{publicTotals.pairs - publicTotals.sameSource} 对 · {publicTotals.unresolved}/{publicTotals.documents} 篇没找到引用，不下结论（基线 {publicTotals.baselineFound}/{publicTotals.sameSource}）。
           </p>
           <details className="mt-3 text-sm">
             <summary className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-[var(--ink)] bg-[var(--surface)] px-3 py-1 font-extrabold text-[var(--ink)] shadow-[2px_2px_0_var(--shadow-ink)]">

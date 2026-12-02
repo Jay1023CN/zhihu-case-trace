@@ -232,7 +232,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
     });
     const rest = activeCase.documents.filter((d) => !used.has(d.id));
     if (rest.length > 0) {
-      sections.push({ title: '待确认 / 未找到引用', docs: rest });
+      sections.push({ title: '没找到引用', docs: rest });
     }
     return sections;
   }, [activeCase, docMap]);
@@ -285,7 +285,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
             </div>
             {counts.unresolved > 0 && (
               <span className="border-2 border-[var(--ink)] bg-[var(--surface)] px-2 py-0.5 font-mono text-xs font-extrabold text-[var(--muted)]">
-                +{counts.unresolved} 待确认
+                +{counts.unresolved} 没找到引用
               </span>
             )}
           </div>

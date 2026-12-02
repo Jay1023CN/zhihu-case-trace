@@ -195,7 +195,7 @@ def find_topic(query, secret=None, *, cli=None):
     else:
         docs = wiki_materials(query)
         description = f"围绕“{query}”检索到的公开材料与引用出处。"
-        note = "先按提问中的内容词搜索，再核对条目正文、摘要或标题。优先摘录同句命中且附具名出处的原句；仅能确认条目级脚注时单独注明。外部正文及独立实测仍待核实。"
+        note = "先按提问中的内容词搜索，再核对条目正文、摘要或标题。优先摘录同句命中且附具名出处的原句；仅能确认条目级脚注时单独注明。外部正文尚未逐篇读过，结论以原文为准。"
         case = solve({"title": query, "documents": docs}, citations_only=True)[0] if docs else None
     if case:
         case.update({"id": "topic-" + sha256((provider + query).encode()).hexdigest()[:16], "title": query,

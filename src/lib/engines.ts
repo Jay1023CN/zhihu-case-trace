@@ -166,7 +166,7 @@ export function kindLabel(kind?: string): string {
     case 'report':
       return '转述 / 报道';
     default:
-      return '待确认材料';
+      return '没找到引用的材料';
   }
 }
 

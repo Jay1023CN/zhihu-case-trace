@@ -225,7 +225,7 @@ export const WorkspaceExplorer: React.FC<WorkspaceExplorerProps> = ({
                   <div>
                     <div className="mb-3 flex flex-wrap items-center gap-2.5">
                       <span className="inline-block h-3 w-3 border-[1.5px] border-dashed border-[var(--ink)] bg-[var(--amber-soft)]" />
-                      <strong className="text-[15px] font-black">待确认 / 未找到引用</strong>
+                      <strong className="text-[15px] font-black">没找到引用</strong>
                       <small className="font-mono text-xs font-bold text-[var(--muted)]">
                         {unresolvedDocs.length} 篇
                       </small>
@@ -246,7 +246,7 @@ export const WorkspaceExplorer: React.FC<WorkspaceExplorerProps> = ({
                             }`}
                           >
                             <div className="font-mono text-[11.5px] opacity-75">
-                              {doc.platform || '待确认'} {doc.date ? `· ${doc.date}` : ''}
+                              {doc.platform || '来源未标注'} {doc.date ? `· ${doc.date}` : ''}
                             </div>
                             <strong className="mt-1 block text-[15px] font-bold leading-snug">
                               {doc.title}
