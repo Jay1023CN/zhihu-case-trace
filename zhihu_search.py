@@ -1,11 +1,15 @@
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from engine import url_key
 from intake import source_url
 
 
@@ -17,13 +21,38 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class ZhihuQuotaExceeded(RuntimeError):
+    def __init__(self):
+        super().__init__("知乎搜索额度已用完。")
+
+
 def parse_response(payload):
-    if payload["Code"] not in (0, "0"):
-        raise ValueError("知乎搜索没有返回成功结果，错误码：" + str(payload["Code"]))
+    code = str(payload["Code"])
+    if code == "30002":
+        raise ZhihuQuotaExceeded()
+    if code != "0":
+        raise ValueError("知乎搜索没有返回成功结果，错误码：" + code)
     rows = payload["Data"]["Items"]
-    return [{"title": row["Title"], "url": source_url(row["Url"]),
-             "summary": (row.get("ContentText") or "").strip()[:5000], "kind": "unknown"}
-            for row in rows if row.get("Title") and row.get("Url") and row.get("ContentText")]
+    if not isinstance(rows, list):
+        raise ValueError("知乎搜索结果 Items 应为数组")
+    documents, seen = [], set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("知乎搜索结果条目应为对象")
+        if not all(isinstance(row.get(key), str) and row[key].strip() for key in ("Title", "Url", "ContentText")):
+            continue
+        url = source_url(row["Url"])
+        key = url_key(url)
+        if key in seen:
+            continue
+        seen.add(key)
+        author = row.get("AuthorName", "")
+        if not isinstance(author, str):
+            raise ValueError("知乎搜索结果的作者字段应为文字")
+        documents.append({"title": row["Title"].strip()[:200], "url": url,
+                          "summary": row["ContentText"].strip()[:5000], "kind": "unknown",
+                          "author": author.strip()[:100]})
+    return documents
 
 
 def _get(endpoint, params, secret):
@@ -35,8 +64,36 @@ def _get(endpoint, params, secret):
         return json.load(response)
 
 
-def search(query, secret):
-    return parse_response(_get(ENDPOINT, {"Query": query, "Count": 10}, secret))
+def cli_command(path, *args):
+    result = subprocess.run([path, *args, "--timeout", "10s"], capture_output=True, text=True, timeout=12)
+    if result.returncode:
+        message = result.stderr.strip() or result.stdout.strip() or "知乎 CLI 请求失败。"
+        try:
+            error = json.loads(message)
+        except json.JSONDecodeError:
+            raise ValueError(message) from None
+        if isinstance(error, dict) and str(error.get("Code")) == "30002":
+            raise ZhihuQuotaExceeded()
+        raise ValueError(message)
+    return json.loads(result.stdout)
+
+
+def authenticated_cli():
+    path = shutil.which("zhihu-cli")
+    if not path and sys.platform == "darwin":
+        installed = Path.home() / "Library/Application Support/zhihu-cli/current/zhihu-cli"
+        if installed.is_file():
+            path = str(installed)
+    if not path:
+        return None
+    status = cli_command(path, "auth", "status")
+    return path if status.get("source") == "keychain" else None
+
+
+def search(query, secret=None, *, cli=None):
+    if secret:
+        return parse_response(_get(ENDPOINT, {"Query": query, "Count": 10}, secret))
+    return parse_response(cli_command(cli, "search", "zhihu", "--query", query, "--count", "10"))
 
 
 def check_quota(secret):

@@ -3,7 +3,7 @@ import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import combinations, groupby
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
@@ -21,7 +21,7 @@ FIELDS = {"gpu": "显卡", "rig": "机器", "model": "模型", "cost": "购卡�
           "probe": "测试问题", "ram": "系统内存", "vram": "显存",
           "speed": "推理读数", "outcome": "运行现象"}
 LABELS = {"duplicate": "同次测试 · 重发", "derived": "引用 · 非独立实测",
-          "independent": "不同测试", "unknown": "未核实"}
+          "reference": "文中提及 · 未据此归组", "independent": "不同测试", "unknown": "未核实"}
 
 
 def load(name):
@@ -44,16 +44,18 @@ def similarity(a, b):
 
 def url_key(url):
     p = urlsplit(url)
-    host = (p.hostname or "").removeprefix("www.")
+    host = p.hostname or ""
+    if p.port is not None and p.port != (443 if p.scheme == "https" else 80):
+        host = f"{host}:{p.port}"
     path = p.path.rstrip("/")
-    if host in {"zhihu.com", "zhuanlan.zhihu.com"}:
+    if host in {"zhihu.com", "www.zhihu.com", "zhuanlan.zhihu.com"}:
         article = re.search(r"/(?:p|art)/(\d+)$", path)
         answer = re.search(r"/(?:answer|ans)/(\d+)$", path)
         if article:
             return ("zhihu.com", "/p/" + article[1])
         if answer:
             return ("zhihu.com", "/answer/" + answer[1])
-    tracking = {"fbclid", "gclid", "spm", "referrer", "source", "from"}
+    tracking = {"fbclid", "gclid", "spm"}
     parameters = sorted((k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
                         if not k.lower().startswith("utm_") and k.lower() not in tracking)
     return host, path + (("?" + urlencode(parameters)) if parameters else "")
@@ -82,8 +84,8 @@ def compare(a, b):
         return Pair("unknown", 0, ("双方互引，不能据此确定方向",))
     if ref_ab or ref_ba:
         dependent = a if ref_ab else b
-        if dependent["kind"] == "original":
-            return Pair("unknown", 0, ("自述实测同时引用了另一篇，引用不等于沿用测试结果",))
+        if dependent["kind"] not in {"report", "mirror", "repost"}:
+            return Pair("unknown", 0, ("片段提及另一篇材料，未证实沿用了该文的测量结果",))
         return Pair("derived", 1.0, tuple(ref_ab or ref_ba))
 
     x, y = split_signals(a.get("signals", [])), split_signals(b.get("signals", []))
@@ -130,12 +132,12 @@ def model_candidates(docs, groups, edges):
     return sorted(candidates, key=lambda c: (-c["score"], c["from"], c["to"]))[:20]
 
 
-def solve(case, independent_baseline=False):
+def solve(case, independent_baseline=False, *, citations_only=False):
     docs = case["documents"]
     by_id = {d["id"]: d for d in docs}
     links = []
     base_links = []
-    for a, b in combinations(docs, 2):
+    for a, b in (() if citations_only else combinations(docs, 2)):
         result = compare(a, b)
         ar, br = a["id"], b["id"]
         if result.relation == "derived" and reference(b, a):
@@ -151,30 +153,44 @@ def solve(case, independent_baseline=False):
         if match.relation == "derived":
             target_map.setdefault(a, set()).add(b)
     ambiguous = {x for x, targets in target_map.items() if len(targets) > 1}
-    parent = {k: k for k in by_id}
-    members = {k: {k} for k in by_id}
-
-    def root(k):
-        while parent[k] != k:
-            k = parent[k]
-        return k
-
+    members = [{k} for k in by_id]
     edges = []
-    for a, b, match in sorted(links, key=lambda x: (-x[2].score, x[0], x[1])):
-        if a in ambiguous or b in ambiguous:
-            continue
-        ra, rb = root(a), root(b)
-        if ra != rb:
-            ma, mb = members[ra], members[rb]
-            if any(compare(by_id[i], by_id[j]).relation == "independent" for i in ma for j in mb):
+    ranked = sorted((link for link in links if not ambiguous.intersection(link[:2])),
+                    key=lambda link: -link[2].score)
+    for _, batch in groupby(ranked, key=lambda link: link[2].score):
+        matches = list(batch)
+        previous = {k: i for i, group in enumerate(members) for k in group}
+        joined = connected_groups(range(len(members)), [(previous[a], previous[b]) for a, b, _ in matches])
+        next_groups = []
+        accepted = set()
+        for indices in joined:
+            block = set().union(*(members[i] for i in indices))
+            originals = [by_id[k] for k in block if by_id[k]["kind"] == "original"]
+            if any(previous[a["id"]] != previous[b["id"]] and compare(a, b).relation != "duplicate"
+                   for a, b in combinations(originals, 2)):
+                next_groups.extend(members[i] for i in indices)
                 continue
-            parent[ra] = rb
-            mb.update(ma)
-            del members[ra]
-        edges.append({"from": a, "to": b, "relation": match.relation, "label": LABELS[match.relation],
-                      "score": match.score, "reasons": list(match.reasons)})
+            next_groups.append(block)
+            accepted.update(indices)
+        for a, b, match in matches:
+            if previous[a] == previous[b] or previous[a] in accepted:
+                edges.append({"from": a, "to": b, "relation": match.relation, "label": LABELS[match.relation],
+                              "score": match.score, "reasons": list(match.reasons)})
+        members = next_groups
+    confirmed_refs = {(edge["from"], edge["to"]) for edge in edges if edge["relation"] == "derived"}
+    sources = {url_key(d["url"]): d["id"] for d in docs}
+    for d in docs:
+        for ref in d.get("refs", []):
+            target = sources.get(url_key(ref["url"]))
+            ids = (d["id"], target)
+            if target is not None and target != d["id"] and ids not in confirmed_refs:
+                edges.append({"from": d["id"], "to": target, "relation": "reference",
+                              "label": LABELS["reference"], "reasons": [ref["evidence"]],
+                              **({"sourceUrl": ref["sourceUrl"]} if ref.get("sourceUrl") else {})})
+                confirmed_refs.add(ids)
     groups, unresolved = [], []
-    for _, member_ids in sorted(members.items(), key=lambda row: min(list(by_id).index(k) for k in row[1])):
+    order = {key: i for i, key in enumerate(by_id)}
+    for member_ids in sorted(members, key=lambda group: min(order[k] for k in group)):
         ids = [d["id"] for d in docs if d["id"] in member_ids]
         originals = [k for k in ids if by_id[k]["kind"] == "original"]
         if originals:
@@ -182,7 +198,7 @@ def solve(case, independent_baseline=False):
         else:
             unresolved.extend(ids)
     found = {**case, "groups": groups, "edges": edges, "unresolved": unresolved,
-             "suggestions": model_candidates(docs, groups, edges),
+             "suggestions": [] if citations_only else model_candidates(docs, groups, edges),
              "stats": {"documents": len(docs), "baseline": len(docs),
                        "experiments": len(groups), "unresolved": len(unresolved)}}
     return found, base_links
@@ -192,7 +208,7 @@ def component_pairs(groups):
     return {tuple(sorted(pair)) for group in groups for pair in combinations(group, 2)}
 
 
-def baseline_pairs(ids, links):
+def connected_groups(ids, links):
     groups = [{k} for k in ids]
     for a, b in links:
         ga = next(g for g in groups if a in g)
@@ -200,7 +216,7 @@ def baseline_pairs(ids, links):
         if ga is not gb:
             ga.update(gb)
             groups.remove(gb)
-    return component_pairs(groups)
+    return groups
 
 
 def metrics(gold, pred, universe):
@@ -216,14 +232,17 @@ def workbench():
     counts = Counter()
     labels = load("labels.json")
     for case in load("cases.json"):
-        solved, baseline = solve(case, True)
+        scored = case.get("evaluation", True)
+        solved, baseline = solve(case, scored)
+        cases.append(solved)
+        if not scored:
+            continue
         annotation = labels[case["id"]]
         gold = component_pairs(annotation["clusters"])
         known_ids = {k for g in annotation["clusters"] for k in g}
         universe = component_pairs([known_ids])
         algorithm = component_pairs([g["documents"] for g in solved["groups"]])
-        simple = baseline_pairs([d["id"] for d in case["documents"]], baseline)
-        cases.append(solved)
+        simple = component_pairs(connected_groups([d["id"] for d in case["documents"]], baseline))
         docs_by_id = {d["id"]: d for d in case["documents"]}
         sweep.append({"known": sorted(known_ids), "gold": [sorted(g) for g in annotation["clusters"]],
             "pairs": [[a, b, round(max(similarity(docs_by_id[a]["title"], docs_by_id[b]["title"]),
@@ -238,7 +257,8 @@ def workbench():
                   "基线：用标题或标题加摘要的字符二元组相似度（Jaccard ≥ 0.62）连通归组，没有调用大模型。",
                   "指标按文章对计算：两篇是否沿用同一项测试。来源未确认的不计入。",
                   "没有用真实硬件复测，也没有做外部评测或模型微调。"]}
-    result = {"cases": cases, "evaluation": evaluation}
+    from local_library import load_library
+    result = {"cases": cases, "evaluation": evaluation, "library": load_library()}
     if (DATA / MODEL_REPORT).is_file():
         report = load(MODEL_REPORT)
         test = report["splits"]["test"]

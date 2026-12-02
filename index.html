@@ -2,49 +2,102 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c1a3a"><title>知乎案例溯源</title>
-<link rel="stylesheet" href="./styles.css"><script defer src="./app.js"></script>
+<meta name="theme-color" content="#141414"><title>知乎案例溯源</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./zine-workspace.css"><script defer src="./local_index.js"></script><script defer src="./claim_alignment.js"></script><script defer src="./paste_import.js"></script><script defer src="./app.js"></script>
 </head><body>
-<a class="skip" href="#main">跳到正文</a>
-<header class="mast"><div class="frame mast-inner">
-<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9v8c0 7 15 7 15 14v8M24 9v30M39 9v8c0 7-15 7-15 14"/></svg><span>知乎案例溯源</span></div>
-<nav aria-label="页面导航"><a href="#workspace">案例</a><a href="#evaluation">评估</a></nav>
+<a class="skip" href="#quick-query">跳到话题搜索</a>
+<header class="zine-bar"><div class="frame">
+<a class="zine-brand" href="#main"><b>知</b> 知乎案例溯源</a>
+<nav aria-label="页面导航"><a href="#editions">案例</a><a href="#evaluation">评估</a><button id="top-compare" type="button" aria-haspopup="dialog" aria-controls="import-dialog" disabled>＋ 对照文章</button></nav>
 </div></header>
-<section class="hero" aria-labelledby="intro-title"><div class="frame hero-inner">
-<div class="hero-head"><h1 id="intro-title">五篇测评，<br>可能只测了一次。</h1>
-<p>知乎上很多测评，其实出自同一次实验，只是被转载、改写、引用。这个工具按引用关系，把它们归到同一个来源，告诉你到底有几次真正独立的实测。</p>
-<div class="cta"><a class="btn primary" href="#try">看示例</a><button id="hero-import" class="btn" type="button" hidden>导入我的文章</button><span id="import-hint" class="hint" hidden>离线预览版不含导入功能；运行 python3 run.py 可导入自己的文章。</span></div></div>
-<p id="status" role="status" class="loading">正在加载案例…</p>
-<div id="hero-live" class="live" hidden><span id="try"></span>
-<div class="live-bar"><div class="tally" id="tally" aria-live="polite"></div><div class="tabs" id="case-tabs" role="tablist" aria-label="切换案例"></div><select id="cases" class="sr" aria-hidden="true" tabindex="-1"></select></div>
-<div class="flow-head" aria-hidden="true"><span>收集到的文章</span><span>归并后的实测来源</span></div>
-<div class="flow" id="flow"></div>
-<p class="flow-hint">几篇文章连到同一个金色来源，就说明它们是同一次实验，只能算一次。点任意一篇，下面会写明理由。</p>
+<div class="print-rule" aria-hidden="true"></div>
+<main id="main">
+<section class="cover-page" aria-labelledby="home-title"><div class="frame cover-grid">
+<div class="cover-name">
+<h1 id="home-title" aria-label="知乎溯源小报"><span class="english-title" aria-hidden="true">S<i>O</i>URCE</span><span class="chinese-title">溯源小报</span><span class="title-imprint" aria-hidden="true">ZHIHU CASE FILES</span></h1>
+<div class="issue-seal" aria-hidden="true"><small>黑客松</small><b>S3</b></div>
+<p class="cover-deck">几篇文章说了同一件事，<br><strong>最初是谁测的？</strong></p>
+</div>
+<div class="cover-tools">
+<button type="button" class="cover-feature" id="open-lead" disabled aria-controls="hero-live">
+<span class="lead-sleeve" aria-hidden="true"></span><span class="lead-type"><small>本期案例</small><strong id="lead-title"></strong><span class="lead-play">▶ 打开案例</span><span class="lead-count" id="lead-count"></span></span>
+</button>
+<search id="topic-search" aria-labelledby="quick-label" hidden>
+<form id="quick-topic"><label id="quick-label" for="quick-query">查自己的话题</label><input id="quick-query" type="search" name="q" minlength="2" maxlength="120" required autocomplete="off" enterkeyhint="search" placeholder="输入说法或关键词"><button id="quick-submit" type="submit">查本地</button></form>
+<div class="hero-actions"><button id="quick-local" type="button" hidden>查本地资料</button><span id="library-size"></span></div><p id="quick-status" role="status"></p></search>
 </div></div></section>
-<main class="frame" id="main">
-<ol class="steps" aria-label="使用方法">
-<li><strong>选案例</strong><span>用上方的下拉框切换，每个案例是一组讲同一件事的文章。</span></li>
-<li><strong>看归并</strong><span>左边是文章，右边是归并出的来源。连到同一块，就是同一次实验。</span></li>
-<li><strong>点文章</strong><span>下方“文章详情”写明为什么这样归，附原文链接可自行核对。</span></li>
-</ol>
-<div id="app" hidden>
+<div class="print-strips" aria-hidden="true"><div class="ink-strip" id="case-strip"></div><div class="blue-strip">ZHIHU CASE FILES　✳　SOURCE TRACE　✳　ZHIHU CASE FILES　✳　SOURCE TRACE　✳　ZHIHU CASE FILES　✳　SOURCE TRACE</div></div>
+<section id="editions" class="frame editions" aria-labelledby="editions-heading">
+<div class="shelf-heading"><h2 id="editions-heading">案例<span>选集</span></h2><span>点封面看出处 ↘</span></div>
+<nav id="sample-links" aria-label="示例案例" hidden><i class="case-indicator" aria-hidden="true" hidden></i></nav>
+</section>
+<div class="frame result-frame"><p id="status" role="status" class="loading">正在加载案例…</p>
+<section id="hero-live" class="live" aria-labelledby="hero-result-title" hidden>
+<header class="result-heading">
+<div><div class="result-tools"><span id="result-provider"></span><a id="change-edition" href="#editions">换案例 ↑</a></div><h2 id="hero-result-title" tabindex="-1" aria-live="polite"></h2></div>
+<div class="tally" id="tally"></div>
+</header>
+<div class="trace-layout">
+<details id="route-index" class="route-index"><summary>选择文章 <span id="route-count"></span></summary><nav id="flow" class="trace-index" aria-label="案例文章"></nav></details>
+<section id="first-proof" class="proof-sheet" aria-label="引用对照" tabindex="-1" hidden>
+<div class="proof-mast"><p id="first-proof-detail" role="status"></p><a id="first-proof-source" target="_blank" rel="noopener noreferrer">打开出处 ↗</a><div id="proof-choices" class="proof-choices" role="group" aria-label="切换出处" hidden></div></div>
+<div id="proof-spread" class="proof-spread">
+<article class="proof-page citing"><p class="proof-kind"></p><h3 id="first-proof-heading"></h3><p class="proof-passage"></p></article>
+<article id="proof-source-page" class="proof-page cited"><p class="proof-kind"></p><h3 class="proof-title"></h3><p class="proof-passage"></p></article>
+</div>
+<p id="first-proof-reason" class="proof-reason"></p>
+<section id="proof-recheck" class="proof-recheck" aria-labelledby="recheck-title" hidden>
+<h3 id="recheck-title">换基准，复算增幅</h3>
+<div id="recheck-choices" class="recheck-choices" role="group" aria-label="对比基准"></div>
+<div id="recheck-output" class="recheck-output"></div>
+</section>
+<div id="proof-claims"></div>
+<div class="proof-actions"><details class="proof-more"><summary>更多操作</summary><div><button data-add-reference="hero" type="button" aria-haspopup="dialog" aria-controls="import-dialog">补充出处</button><button id="first-proof-next" type="button">查看文章详情</button></div></details></div>
+
+</section>
+</div>
+<div class="result-footer"><a id="all-sources" href="#workspace">全部文章和关系 ↓</a><div id="result-trail" hidden></div></div>
+</section></div>
+<div class="frame" id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
-<h2 id="case-title"></h2><p id="description" class="lead"></p>
+<div id="case-tools" class="case-tools" hidden><label class="case-switch">切换案例<select id="cases"></select></label></div>
+<header class="edition-heading"><h2 id="case-title"></h2><p id="description" class="lead"></p></header>
 <div class="workgrid">
-<section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">文章与来源</h3><p>点一篇文章，看它为什么归在这里。</p></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
-<section id="inspector" class="paper inspect" aria-labelledby="inspect-heading" tabindex="-1"><div class="paper-top"><h3 id="inspect-heading">文章详情</h3></div><div id="detail"></div></section>
+<section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">来源列表</h3></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
+<section id="inspector" class="paper inspect" aria-labelledby="inspect-heading" tabindex="-1"><div class="paper-top"><h3 id="inspect-heading">文章详情</h3><button id="back-to-articles" class="jump" type="button" hidden>回到文章</button></div><div id="detail"></div></section>
 </div>
 <details id="boundary" class="boundary"><summary>归组说明了什么</summary><p id="case-note"></p></details>
 </section>
-<section id="evaluation" class="eval" aria-labelledby="eval-heading"><h2 id="eval-heading">算法准不准</h2><p class="lead">用人工标注好的文章对做测试：一边是只比文字相似度的基线，一边是溯源算法。样本只有这几组案例，结果不能直接推广到全站。</p><div id="metrics"></div><section id="ranker-eval" class="ranker-lab" hidden aria-labelledby="ranker-heading">
+<section id="evaluation" class="eval" aria-labelledby="eval-heading"><header class="edition-heading"><h2 id="eval-heading">算法准不准</h2><p class="lead">用人工标注过的文章对，比较文字相似度和引用归组各自找回、漏掉和误合并了多少对。</p></header><div id="metrics"></div><section id="ranker-eval" class="ranker-lab" hidden aria-labelledby="ranker-heading">
 <h3 id="ranker-heading">模型找线索</h3>
-<p class="note">模型只看标题和摘录，不看网址和人工整理的字段。它找出的文章对要人工核对来源，不会改变上面的归组。</p>
+<p class="note">模型按标题和摘录筛出值得对照的文章对。</p>
 <div id="ranker-metrics"></div>
 </section>
 </section>
 </div></main>
-<dialog id="import-dialog" aria-labelledby="import-heading"><div class="dialog-head"><h3 id="import-heading">导入我的材料</h3><button id="close-import" type="button" aria-label="关闭">关闭</button></div><p class="note">粘贴至少两篇公开文章的标题和摘录，系统会判断它们是不是出自同一次实测。不会抓取网页；摘录里带上引用链接，判断更准。</p><form id="import-form"><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：这几篇帖子是不是同一次跑分"></label><div id="official-search" class="input-source" hidden>
+<dialog id="import-dialog" aria-labelledby="import-heading">
+<div class="dialog-head"><h3 id="import-heading">粘贴文章</h3><button id="close-import" type="button" aria-label="关闭">关闭</button></div>
+<form id="paste-form">
+  <p id="reference-context" hidden></p>
+  <p id="paste-help" class="note">每篇第一行放文章网址，下一行贴原文摘录。保留摘录中的引用链接。</p>
+  <div class="paste-pair">
+    <label class="field" for="paste-first">第一篇材料<textarea id="paste-first" required rows="3" aria-describedby="paste-help" placeholder="文章网址&#10;原文摘录"></textarea></label>
+    <label class="field" for="paste-second"><span id="paste-second-label">第二篇材料</span><textarea id="paste-second" required rows="3" aria-describedby="paste-help paste-status" placeholder="文章网址&#10;原文摘录"></textarea></label>
+  </div>
+  <p id="paste-status" class="note" role="status"></p>
+  <div class="paste-actions"><button id="paste-submit" type="submit">分析两篇材料</button><button id="example" class="jump" type="button">先跑两篇示例</button></div>
+</form>
+<div id="import-modes" class="import-modes"><button id="show-fields" type="button" class="jump" aria-controls="import-form">逐项填写或增加文章</button><button id="enter-materials" class="jump" type="button" aria-controls="paste-form">返回两篇粘贴</button></div>
+<details id="file-exchange" class="file-exchange"><summary>JSON 文件</summary><div class="file-tools"><label class="field" for="import-file">从文件填入材料<input id="import-file" type="file" accept=".json,application/json"></label><button id="library-export" type="button">下载本地资料</button></div></details><form id="import-form" hidden><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：这几篇帖子是不是同一次跑分"></label><div id="official-search" class="input-source" hidden>
 <div class="fields"><label class="field wide">在知乎搜索<input id="official-query" type="search" maxlength="120" placeholder="例如：5060 Ti 本地跑 Qwen 32B"></label></div>
 <button type="button" id="official-search-run">搜索</button><p id="official-search-status" class="note" role="status"></p>
-</div><div id="import-rows"></div><div class="form-tools"><button id="add-source" type="button">添加一篇</button><button id="example" type="button">填入示例</button></div><p id="import-status" role="status" class="note"></p><button id="analyze" type="submit">开始分析</button></form></dialog>
-<footer class="frame foot">知乎黑客松参赛作品 · 非知乎官方产品</footer></body></html>
+</div><div id="import-rows"></div><div class="form-tools"><button id="add-source" type="button">添加一篇</button></div><div class="import-submit"><p id="import-status" role="status" class="note"></p><button id="analyze" type="submit">开始分析</button></div></form></dialog>
+<footer class="foot zine-colophon">
+  <div class="frame">
+    <strong class="colophon-name">知乎案例溯源</strong>
+    <div class="colophon-bar">
+      <span>知乎黑客松参赛作品 · 非知乎官方产品</span>
+      <nav aria-label="页脚导航"><a href="#main">回到首页 ↑</a><a href="https://zcnofdpgpxud.feishuapp.com/app/app_17exzr8eka4/#006" target="_blank" rel="noopener noreferrer">设计图鉴 006 ↗</a><a href="./docs/interface-licenses.txt">界面源码许可</a></nav>
+    </div>
+  </div>
+</footer></body></html>

@@ -1,0 +1,17 @@
+[
+  {
+    "title": "观测简报（模拟）",
+    "url": "https://example.org/brief",
+    "summary": "北岸站浮标水深为12米。北岸站浮标响应延迟为0.25秒。记录见 https://example.org/a 和 https://example.org/b"
+  },
+  {
+    "title": "观测记录甲（模拟）",
+    "url": "https://example.org/a",
+    "summary": "北岸站浮标水深为12米。北岸站浮标响应延迟为250毫秒。"
+  },
+  {
+    "title": "观测记录乙（模拟）",
+    "url": "https://example.org/b",
+    "summary": "北岸站浮标水深为15米。"
+  }
+]

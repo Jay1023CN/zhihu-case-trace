@@ -1,0 +1,131 @@
+{
+  "description": "第二批封存评估。三组主题按每组两次报告结果选取，保留目录页、实验论文、官方成绩单、研究团队或厂商发布稿等不同文体。每个网页提供独立撰写的简短中英文摘述，部分标题翻译或缩写。来源 URL 及人工整理的标签仅供核验。全量 18 对，禁止用于训练、阈值选择或挑选方案。",
+  "cases": [
+    {
+      "id": "ridgecrest-sequence",
+      "split": "test",
+      "basis": "只标注开头摘录所描述的那次震动。USGS 给出两个不同目录事件 ci38443183 与 ci38457511。SCEC 的前震页面在表格前明确说明数据取自 USGS ComCat。后一次地震的 USGS 新闻更新与对应目录事件吻合；北京时间与加州时间不可混用，当地 7 月 5 日晚即 UTC 7 月 6 日凌晨。",
+      "clusters": [
+        [
+          "r1",
+          "r3"
+        ],
+        [
+          "r2",
+          "r4"
+        ]
+      ],
+      "unresolved": [],
+      "documents": [
+        {
+          "id": "r1",
+          "title": "M 6.4 - Ridgecrest Earthquake Sequence",
+          "summary": "A magnitude 6.4 earthquake struck southwest of Searles Valley in eastern California on July 4, 2019. The USGS origin is at 17:33 UTC.",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci38443183/executive"
+        },
+        {
+          "id": "r2",
+          "title": "南加州强震更新，震中邻近此前发生地震的位置",
+          "summary": "美国地质调查局更新了 Ridgecrest 一带的强震情况。当地 7 月 5 日晚发生的这次地震为 7.1 级，明显震感和破坏在附近城镇已有报告。",
+          "url": "https://www.usgs.gov/news/featured-story/update-magnitude-71-earthquake-southern-california"
+        },
+        {
+          "id": "r3",
+          "title": "加州地震中心的 Ridgecrest 事件记录",
+          "summary": "SCEC 从 ComCat 调取了 2019 年 7 月 4 日这次 6.4 级地震的目录结果，记录发震时刻为世界时 17:33:49，可查对应的震动图。",
+          "url": "https://central.scec.org/earthquakes/eventpage/ci38443183"
+        },
+        {
+          "id": "r4",
+          "title": "M 7.1 - Ridgecrest Earthquake Sequence",
+          "summary": "The USGS lists an Mw 7.1 shock at 03:19 UTC on July 6, 2019, corresponding to 20:19 on the previous evening in California.",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci38457511/executive"
+        }
+      ]
+    },
+    {
+      "id": "standard-diameter-fiber",
+      "split": "test",
+      "basis": "两次传输都报告约 1.02 Pb/s。NICT 的 2022 年成果介绍列明对应 CLEO 论文及 4 芯、51.7 km；2025 年成果介绍列明对应 OFC 论文及 19 芯、约 1808 km。比较的是同一条实验传输结果。",
+      "clusters": [
+        [
+          "f1",
+          "f4"
+        ],
+        [
+          "f2",
+          "f3"
+        ]
+      ],
+      "unresolved": [],
+      "documents": [
+        {
+          "id": "f1",
+          "title": "标准外径光纤的每秒 1 拍比特长距离传输",
+          "summary": "NICT 介绍团队在标准直径 19 芯光纤中的传输结果。数据速率 1.02 Pb/s，距离约 1808 公里，2025 年的 OFC 会议公布了这项工作。",
+          "url": "https://www.nict.go.jp/en/press/2025/05/29-1.html"
+        },
+        {
+          "id": "f2",
+          "title": "1 Pb/s Transmission in a 125 μm Diameter 4-Core MCF",
+          "summary": "The CLEO 2022 paper describes more than one petabit per second over four fiber cores with standard 125-micron cladding.",
+          "url": "https://opg.optica.org/abstract.cfm?uri=CLEO_AT-2022-JTh6B.1"
+        },
+        {
+          "id": "f3",
+          "title": "日本团队用标准外径四芯光纤跨过 1 Pb/s",
+          "summary": "NICT 在 2022 年的成果介绍中称，团队将 1.02 Pb/s 的数据传了 51.7 公里。实验使用四芯、外径 0.125 毫米的多芯光纤。",
+          "url": "https://www.nict.go.jp/en/press/2022/05/30-1.html"
+        },
+        {
+          "id": "f4",
+          "title": "1.02 Petabit/s Transmission Over 1,808.1 km in a 19-Core Randomly-Coupled Multicore Fiber",
+          "summary": "At OFC 2025 the researchers reported transmitting 1.02 Pb/s in the C and L bands through a recirculating setup with a 19-core fiber.",
+          "url": "https://ieeexplore.ieee.org/abstract/document/11046957"
+        }
+      ]
+    },
+    {
+      "id": "euro-ncap-electric-suv",
+      "split": "test",
+      "basis": "只标注给指定车型进行的 Euro NCAP 评测。两份车厂发布稿明确说明成绩来自 Euro NCAP。一组为 2024 年 EX30 评测，一组为 2025 年 EX90 评测，均获五星。",
+      "clusters": [
+        [
+          "v1",
+          "v2"
+        ],
+        [
+          "v3",
+          "v4"
+        ]
+      ],
+      "unresolved": [],
+      "documents": [
+        {
+          "id": "v1",
+          "title": "Euro NCAP · Volvo EX30 test results",
+          "summary": "In its December 2024 assessment of the EX30 Plus single-motor extended-range SUV, Euro NCAP assigned 88% for adult occupants and 85% for child occupants.",
+          "url": "https://cdn.euroncap.com/media/85377/euroncap-2024-volvo-ex30-datasheet.pdf"
+        },
+        {
+          "id": "v2",
+          "title": "Volvo EX30 在欧洲新车安全评价中获得五星",
+          "summary": "沃尔沃在 2024 年 12 月 5 日公布，小型纯电 SUV EX30 在最新一轮 Euro NCAP 安全测试中获最高的五星评级。",
+          "url": "https://www.volvocars.com/intl/media/press-releases/9DD491255BCB9DFD/"
+        },
+        {
+          "id": "v3",
+          "title": "沃尔沃公布大型电动 SUV 的欧洲碰撞测评结果",
+          "summary": "厂商称 EX90 在新一轮 Euro NCAP 评测中获五星，并重点介绍这款车监测驾驶者状态的系统。",
+          "url": "https://www.volvocars.com/uk/media/press-releases/8A8084A8ADAFEEEA/"
+        },
+        {
+          "id": "v4",
+          "title": "Euro NCAP · Volvo EX90 test results",
+          "summary": "The 2025 assessment of the EX90 Plus lists 92% protection for adults and 93% for children. The left-hand-drive SUV earned five stars overall.",
+          "url": "https://cdn.euroncap.com/media/93197/euroncap-2025-volvo-ex90-datasheet.pdf"
+        }
+      ]
+    }
+  ]
+}

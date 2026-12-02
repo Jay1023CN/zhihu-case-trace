@@ -3,23 +3,40 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from subprocess import TimeoutExpired
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
 from engine import workbench
 from intake import analyze
-from zhihu_search import search
+from topic_search import find_topic
+from zhihu_search import ZhihuQuotaExceeded, authenticated_cli, search
 
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"),
+          "/local_index.js": ("local_index.js", "text/javascript"),
+          "/claim_alignment.js": ("claim_alignment.js", "text/javascript"),
+          "/paste_import.js": ("paste_import.js", "text/javascript"),
+          "/assets/google-sans.woff2": ("assets/google-sans.woff2", "font/woff2"),
+          "/assets/noto-sans-sc.woff2": ("assets/noto-sans-sc.woff2", "font/woff2"),
+          "/docs/interface-licenses.txt": ("docs/interface-licenses.txt", "text/plain"),
+          "/assets/case-covers.webp": ("assets/case-covers.webp", "image/webp"),
+          "/zine-workspace.css": ("zine-workspace.css", "text/css"),
           "/styles.css": ("styles.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
 
 
 class Handler(BaseHTTPRequestHandler):
+    zhihu_secret = None
+    zhihu_cli = None
+
+    @property
+    def zhihu_enabled(self):
+        return bool(self.zhihu_secret or self.zhihu_cli)
+
     def send(self, status, content_type, payload):
         self.send_response(status)
-        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Type", content_type if content_type.startswith(("font/", "image/")) else content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -36,13 +53,36 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         request_url = urlsplit(self.path)
         path = request_url.path
+        if self.zhihu_enabled and path in {"/api/topic", "/api/search"} and self.headers.get("Sec-Fetch-Site") in {"cross-site", "same-site"}:
+            self.json(403, {"error": "请从本页面发起知乎搜索。"})
+            return
         if path == "/api/workbench":
-            self.json(200, workbench())
+            self.json(200, {**workbench(), "searchProvider": "知乎" if self.zhihu_enabled else "中文维基百科"})
         elif path == "/api/search/status":
-            self.json(200, {"enabled": bool(os.environ.get("ZHIHU_ACCESS_SECRET"))})
+            self.json(200, {"enabled": self.zhihu_enabled})
+        elif path == "/api/topic":
+            query = parse_qs(request_url.query).get("q", [""])[0].strip()
+            if not 2 <= len(query) <= 120:
+                self.json(400, {"error": "话题长度需为 2 至 120 字。"})
+                return
+            provider = "知乎官方搜索" if self.zhihu_enabled else "中文维基百科"
+            try:
+                result = find_topic(query, self.zhihu_secret, cli=self.zhihu_cli)
+                if result["case"] and self.zhihu_enabled:
+                    result["case"]["candidateModel"] = "v2"
+                self.json(200, result)
+            except ZhihuQuotaExceeded as exc:
+                self.json(429, {"error": str(exc)})
+            except HTTPError as exc:
+                message = (f"{provider}已限制当前请求频率（HTTP 429），请稍后再试。"
+                           if exc.code == 429 else f"{provider}返回 HTTP {exc.code}。")
+                self.json(502, {"error": message})
+            except (URLError, TimeoutError, TimeoutExpired):
+                self.json(502, {"error": f"暂时无法连接{provider}。"})
+            except (ValueError, TypeError, KeyError) as exc:
+                self.json(502, {"error": f"{provider}返回的数据无法处理：{exc}"})
         elif path == "/api/search":
-            secret = os.environ.get("ZHIHU_ACCESS_SECRET")
-            if not secret:
+            if not self.zhihu_enabled:
                 self.json(503, {"error": "本机未配置知乎访问密钥，请使用已整理案例或手动导入。"})
                 return
             query = parse_qs(request_url.query).get("q", [""])[0].strip()
@@ -50,12 +90,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.json(400, {"error": "搜索词长度需为 2 至 120 字。"})
                 return
             try:
-                rows = search(query, secret)
+                rows = search(query, self.zhihu_secret, cli=self.zhihu_cli)
                 self.json(200, {"documents": rows})
+            except ZhihuQuotaExceeded as exc:
+                self.json(429, {"error": str(exc)})
             except HTTPError as exc:
                 self.json(502, {"error": f"知乎搜索返回 HTTP {exc.code}。"})
-            except (URLError, TimeoutError, KeyError, ValueError):
-                self.json(502, {"error": "知乎搜索暂不可用或返回的格式不完整。"})
+            except (URLError, TimeoutError, TimeoutExpired, KeyError, ValueError) as exc:
+                self.json(502, {"error": str(exc)})
         elif path in ASSETS:
             filename, typ = ASSETS[path]
             self.send(200, typ, (ROOT / filename).read_bytes())
@@ -85,6 +127,9 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
+    Handler.zhihu_secret = os.environ.get("ZHIHU_ACCESS_SECRET")
+    if not Handler.zhihu_secret and args.host in ("127.0.0.1", "::1", "localhost"):
+        Handler.zhihu_cli = authenticated_cli()
     with ThreadingHTTPServer((args.host, args.port), Handler) as server:
         print(f"知乎案例溯源: http://{args.host}:{server.server_port}", flush=True)
         server.serve_forever()

@@ -1,0 +1,128 @@
+{
+  "description": "每个输入是不同公开网页中针对一项具体测量的原题和独立编写的中文短摘要。标注由整理者据原文作出。每个主题内穷举文章对，不跨主题生成容易的负例。该集独立于训练、校准、已公开复核集，首次评分前封存；几个主题有目的地选择，不是自然搜索分布。",
+  "cases": [
+    {
+      "id": "lightning-footprints",
+      "split": "test",
+      "basis": "两份机构通告和两篇研究各自都讨论多个纪录，标签仅针对下面摘要选中的水平长度。2018 年 10 月 31 日的巴西放电对应 709 km；2020 年 4 月 29 日发生在美国南部的另一道闪电对应 768 km。判据是发生日期、地理范围和观测对象，不能把持续时间纪录也纳入。",
+      "clusters": [
+        [
+          "f1",
+          "f3"
+        ],
+        [
+          "f2",
+          "f4"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "f1",
+          "title": "WMO certifies Megaflash lightning extremes",
+          "url": "https://wmo.int/media/news/wmo-certifies-megaflash-lightning-extremes",
+          "summary": "2018 年 10 月 31 日，一次放电横跨巴西南部。世界气象组织将其水平跨度记为约 441 英里，并列出测量误差。"
+        },
+        {
+          "id": "f2",
+          "title": "WMO certifies two megaflash lightning records",
+          "url": "https://wmo.int/news/media-centre/wmo-certifies-two-megaflash-lightning-records",
+          "summary": "委员会审定了美国南部 2020 年 4 月的闪电，卫星影像显示其由得克萨斯延伸至密西西比，东西方向超过 470 英里。"
+        },
+        {
+          "id": "f3",
+          "title": "New World Meteorological Organization certified megaflash lightning extremes for Flash distance (709 km) and duration (16.73 s) recorded from space",
+          "url": "https://repository.library.noaa.gov/view/noaa/48108",
+          "summary": "研究者利用静止轨道闪电成像仪重建了巴西南部一场雷暴的放电范围，测得水平长度 709±8 公里。"
+        },
+        {
+          "id": "f4",
+          "title": "New WMO Certified Megaflash Lightning Extremes for Flash Distance (768 km) and Duration (17.01 seconds) Recorded from Space",
+          "url": "https://www.osti.gov/pages/servlets/purl/1844162",
+          "summary": "论文沿 4 月 29 日美国风暴的整条闪电轨迹选取最远两端，报告最大间距 768 公里。"
+        }
+      ]
+    },
+    {
+      "id": "championship-sprint-timing",
+      "split": "test",
+      "basis": "每组将一场决赛的官方成绩与另一份针对这场比赛的认证或赛事报道配对。运动员和距离完全相同，北京与柏林是相隔一年的两次计时。柏林的报道回顾过旧纪录，本摘录只记录当场决赛。页面可以来自同一机构。",
+      "clusters": [
+        [
+          "r1",
+          "r4"
+        ],
+        [
+          "r2",
+          "r3"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "r1",
+          "title": "Beijing (National Stadium) 2008 | Olympic Games",
+          "url": "https://worldathletics.org/competitions/olympic-games/the-xxix-olympic-games-6977748/results/men/100-metres/final/result",
+          "summary": "北京奥运会男子百米决赛成绩表把牙买加的博尔特列在首位，成绩栏为 9.69 WR，起跑反应时间为 0.165 秒。"
+        },
+        {
+          "id": "r2",
+          "title": "Event Report - Men's 100m - Final",
+          "url": "https://worldathletics.org/news/report/event-report-mens-100m-final-1",
+          "summary": "在柏林奥林匹克体育场，博尔特在盖伊和鲍威尔之前冲线。计时比他一年前创造的纪录缩短了 0.11 秒。"
+        },
+        {
+          "id": "r3",
+          "title": "FINAL | 100 Metres | Results | Berlin (Olympiastadion) 2009 | World Athletics Championships",
+          "url": "https://worldathletics.org/competitions/world-athletics-championships/world-athletics-championships-berlin-2009-6998524/results/men/100-metres/final/result",
+          "summary": "8 月 16 日晚的决赛顺风每秒 0.9 米。第 656 号选手在 9.58 秒抵达终点，第二名为美国选手泰森·盖伊。"
+        },
+        {
+          "id": "r4",
+          "title": "World records set at Beijing Olympics are ratified",
+          "url": "https://worldathletics.org/news/news/world-records-set-at-beijing-olympics-are-rat",
+          "summary": "田联十月发布了北京奥运会新纪录的批准清单，其中男子 100 米项目登记为牙买加选手 8 月 16 日跑出的 9 秒 69。"
+        }
+      ]
+    },
+    {
+      "id": "collider-mass-determination",
+      "split": "test",
+      "basis": "LHCb 的发布页列出使用 2016 年数据的首次测量并链接研究论文。CMS 的公布值与本合作组的论文和不确定度对应。虽然都利用 LHC 质子束、同年数据与同种粒子，两个探测器及各自的候选事件样本不同。",
+      "clusters": [
+        [
+          "p1",
+          "p3"
+        ],
+        [
+          "p2",
+          "p4"
+        ]
+      ],
+      "documents": [
+        {
+          "id": "p1",
+          "title": "The first LHCb measurement of the W boson mass",
+          "url": "https://lhcb-outreach.web.cern.ch/2021/09/10/the-first-lhcb-measurement-of-the-w-boson-mass/",
+          "summary": "合作组介绍其第一次 W 粒子质量分析。它采用前向探测器在 2016 年取得的数据，将总不确定度估计为 32 MeV。"
+        },
+        {
+          "id": "p2",
+          "title": "High-precision measurement of the W boson mass with the CMS experiment at the LHC",
+          "url": "https://arxiv.org/abs/2412.13872",
+          "summary": "CMS 分析同为 2016 年、能量 13 TeV 的质子碰撞，利用带电弱玻色子衰变中的缪子来求质量，得数约为 80.36 GeV。"
+        },
+        {
+          "id": "p3",
+          "title": "Measurement of the W boson mass",
+          "url": "https://arxiv.org/abs/2109.01113",
+          "summary": "LHCb 在 13 TeV 的质子碰撞中同时拟合两类分布。W 的质量读数为 80354 MeV，误差分别来自统计、实验、理论和部分子分布。"
+        },
+        {
+          "id": "p4",
+          "title": "CMS delivers the best-precision measurement of the W boson mass at the LHC",
+          "url": "https://cms.cern/news/cms-delivers-best-precision-measurement-w-boson-mass-lhc/",
+          "summary": "实验团队公布 W 玻色子的质量为 80360.2 MeV，误差为 9.9 MeV，测量与标准模型的预计值相符。"
+        }
+      ]
+    }
+  ]
+}
