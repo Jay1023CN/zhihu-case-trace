@@ -51,7 +51,7 @@ def source_url(value):
     return link
 
 
-def analyze(payload, *, minimum=2):
+def analyze(payload, *, minimum=2, reference_library=()):
     if not isinstance(payload, dict):
         raise ValueError("输入必须是对象")
     inputs = payload.get("documents")
@@ -59,6 +59,7 @@ def analyze(payload, *, minimum=2):
         raise ValueError(f"一次粘贴 {minimum} 至 20 条材料")
     case_title = clean(payload.get("title", ""), 100) or "本次导入的材料"
     docs, seen = [], set()
+    known_urls = {url_key(row["url"]): row for row in reference_library}
     for i, row in enumerate(inputs, 1):
         if not isinstance(row, dict):
             raise ValueError("每条材料必须是对象")
@@ -70,22 +71,32 @@ def analyze(payload, *, minimum=2):
         title, summary = clean(row.get("title", ""), 200), clean(row.get("summary", ""), 5000)
         if not title or not summary:
             raise ValueError("每条材料都要有标题和可核对片段")
-        kind = row.get("kind", "unknown")
+        known = known_urls.get(key, {})
+        kind = known.get("kind", row.get("kind", "unknown"))
         if kind not in ("unknown", "original", "report", "repost", "mirror"):
             raise ValueError("材料类型不受支持")
         signals = excerpt_signals(title + " " + summary)
-        refs = []
+        refs = {url_key(ref["url"]): ref for ref in known.get("refs", [])}
         evidence = ("导入片段包含此来源链接，且标为转述/转载。"
                     if kind in ("report", "repost", "mirror") else "导入片段中出现了这条公开来源链接。")
         for ref in re.findall(r'https://[^\s<>，。；）\]"`]+', summary):
             ref = source_url(ref.rstrip(".,;)"))
-            if url_key(ref) != key:
-                refs.append({"url": ref, "evidence": evidence})
+            target = url_key(ref)
+            if target != key:
+                refs.setdefault(target, {"url": ref, "evidence": evidence})
         docs.append({"id": f"input-{i}", "title": title, "url": url, "summary": summary,
                      "platform": urlsplit(url).hostname, "kind": "mirror" if kind == "repost" else kind,
                      "author": clean(row.get("author", ""), 100),
                      "facts": {"片段提取": "；".join(signals)} if signals else {},
-                     "signals": signals, "refs": refs})
+                     "signals": signals, "refs": list(refs.values())})
+    cited = {url_key(ref["url"]) for doc in docs for ref in doc["refs"]}
+    for key, row in known_urls.items():
+        if len(docs) == 20:
+            break
+        if key in seen:
+            continue
+        if key in cited or any(url_key(ref["url"]) in seen for ref in row.get("refs", [])):
+            docs.append({**row, "id": f"input-{len(docs)+1}", "onlineSource": "资料库补充出处"})
     case = {"id": "import", "title": case_title,
             "description": "从你粘贴的片段识别测试指纹和引用关系。",
             "caseNote": "没有抓取原页。材料类型来自你的选择；关联证据不足的记录会保持未确认。",

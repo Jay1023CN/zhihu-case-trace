@@ -65,8 +65,9 @@ function showProof(doc,focus=false){
    detail.textContent=same.length?`找到 ${same.length} 篇同稿。`:"这篇文章的来源待确认。";
   }
  }
- const sourceURL=url||(!edges.length&&doc.kind==="original"?safeURL(doc.url):null);
+ const sourceURL=url||(!edges.length?safeURL(doc.url):null);
  link.hidden=!sourceURL;
+ link.textContent=url?"打开出处 ↗":"打开原文 ↗";
  if(sourceURL)link.href=sourceURL;
  else link.removeAttribute("href");
  proof.hidden=false;
@@ -75,7 +76,7 @@ function showProof(doc,focus=false){
 function meta(container,items){const values=items.filter(v=>v!==undefined&&v!==null&&v!=="");values.forEach((v,i)=>container.append(el("span","",(i?"· ":"")+v)));}
 function docButton(d){
  const b=el("button","doc");b.type="button";b.dataset.doc=String(d.id);b.setAttribute("aria-pressed",String(state.doc?.id===d.id));b.setAttribute("aria-controls","detail");
- const m=el("span","row-meta");meta(m,[d.platform,d.date,labels[d.kind]||(d.kind && /[\u3400-\u9fff]/u.test(d.kind)?d.kind:"")]);b.append(m,el("strong","",d.title));b.addEventListener("click",()=>pickDoc(d.id,true));return b;
+ const m=el("span","row-meta");meta(m,[d.onlineSource||d.platform,d.date,labels[d.kind]||(d.kind && /[\u3400-\u9fff]/u.test(d.kind)?d.kind:"")]);b.append(m,el("strong","",d.title));b.addEventListener("click",()=>pickDoc(d.id,true));return b;
 }
 function renderGraph(){
  const c=state.case,root=byId("graph");root.replaceChildren();
@@ -252,7 +253,7 @@ function renderHero(c){
  function previewArticle(doc){
   const button=el("button","fd");button.type="button";button.dataset.doc=doc.id;
   button.setAttribute("aria-pressed",String(state.doc?.id===doc.id));
-  button.append(el("small","",[doc.platform,labels[doc.kind]].filter(Boolean).join(" · ")),el("span","",doc.graphLabel||doc.title));
+  button.append(el("small","",[doc.onlineSource||doc.platform,labels[doc.kind]].filter(Boolean).join(" · ")),el("span","",doc.graphLabel||doc.title));
   button.onclick=()=>{pickDoc(doc.id);showProof(doc,true);};
   return button;
  }
@@ -353,8 +354,10 @@ function showIntakeResult(result,example=false){
  trail.append(again);trail.hidden=false;
  focusSection(byId("case-title"),"start");
 }
-function setupTopicSearch(){
- const form=byId("quick-topic"),input=byId("quick-query"),status=byId("quick-status"),online=byId("quick-online");
+function setupTopicSearch(provider){
+ const form=byId("quick-topic"),input=byId("quick-query"),status=byId("quick-status"),submit=byId("quick-submit"),local=byId("quick-local");
+ if(provider)submit.textContent="搜索"+provider;
+ local.hidden=!provider;
  let request;
  function show(result){
   state.view="groups";
@@ -366,24 +369,17 @@ function setupTopicSearch(){
   request?.abort();
   status.textContent="";
  };
- form.onsubmit=event=>{
-  event.preventDefault();
+ function searchLocal(query){
   request?.abort();
-  const query=input.value.trim();
-  if(query.length<2){status.textContent="输入至少两个字。";return;}
   const docs=LocalTrace.search(query,[...localLibrary.values()]);
   if(!docs.length){status.textContent=`本地没有找到「${query}」。可以换个关键词或粘贴文章。`;return;}
   show(LocalTrace.analyze(query,docs));
- };
- online.hidden=standalone;
- online.onclick=async()=>{
-  if(!form.reportValidity())return;
-  const query=input.value.trim();
-  if(query.length<2){status.textContent="输入至少两个字。";return;}
+ }
+ async function searchOnline(query){
   request?.abort();
   const current=new AbortController();
   request=current;
-  online.disabled=true;status.textContent="正在查找公开资料…";
+  submit.disabled=true;status.textContent=`正在搜索${provider}…`;
   try{
    const response=await fetch("./api/topic?"+new URLSearchParams({q:query}),{signal:current.signal});
    const result=await response.json();
@@ -394,8 +390,21 @@ function setupTopicSearch(){
   }catch(error){
    if(!current.signal.aborted)status.textContent="查询失败："+error.message;
   }finally{
-   if(request===current){request=null;online.disabled=false;}
+   if(request===current){request=null;submit.disabled=false;}
   }
+ }
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const query=input.value.trim();
+  if(query.length<2){status.textContent="输入至少两个字。";return;}
+  if(provider)void searchOnline(query);
+  else searchLocal(query);
+ };
+ local.onclick=()=>{
+  if(!form.reportValidity())return;
+  const query=input.value.trim();
+  if(query.length<2){status.textContent="输入至少两个字。";return;}
+  searchLocal(query);
  };
 }
 function renderEvaluation(v){
@@ -600,15 +609,8 @@ async function saveMaterials(documents,topic,fromWeb=false,preserve=false){
  for(const doc of records)localLibrary.set(LocalTrace.urlKey(doc.url),doc);
  updateLibraryExport();return saved;
 }
-async function setupSearch(){
+function setupSearch(){
  const box=byId("official-search"),button=byId("official-search-run"),input=byId("official-query"),status=byId("official-search-status");
- try{
-  const response=await fetch("./api/search/status");
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const {enabled}=await response.json();
-  byId("quick-online").textContent=enabled?"搜索知乎":"搜索中文维基";
-  if(!enabled)return;
- }catch(error){status.textContent="知乎搜索暂不可用："+error.message;return;}
  box.hidden=false;
  button.onclick=async()=>{
   const query=input.value.trim();
@@ -649,7 +651,7 @@ function setupImport(){
  }
  importDialog.addEventListener("close",()=>analysisRequest?.abort());
  trigger.hidden=false;
- if(!standalone)void setupSearch();
+ if(state.data.searchProvider==="知乎")setupSearch();
  trigger.onclick=()=>{
   status.textContent="";pasteStatus.textContent="";
   importDialog.showModal();activeInput().focus();
@@ -772,7 +774,7 @@ async function load(){
  byId("cases").addEventListener("change",e=>renderCase(Number(e.target.value)));
  for(const [button,view] of [["group-view","groups"],["list-view","list"]])byId(button).addEventListener("click",()=>{state.view=view;renderGraph();});
  byId("app").hidden=false;
- setupImport();setupTopicSearch();
+ setupImport();setupTopicSearch(data.searchProvider);
  byId("topic-search").hidden=false;
  samples.hidden=false;
  byId("first-proof-next").onclick=()=>focusSection(byId("inspector"),"start");

@@ -1,8 +1,11 @@
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -53,8 +56,29 @@ def _get(endpoint, params, secret):
         return json.load(response)
 
 
-def search(query, secret):
-    return parse_response(_get(ENDPOINT, {"Query": query, "Count": 10}, secret))
+def cli_command(path, *args):
+    result = subprocess.run([path, *args, "--timeout", "10s"], capture_output=True, text=True, timeout=12)
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or result.stdout.strip() or "知乎 CLI 请求失败。")
+    return json.loads(result.stdout)
+
+
+def authenticated_cli():
+    path = shutil.which("zhihu-cli")
+    if not path and sys.platform == "darwin":
+        installed = Path.home() / "Library/Application Support/zhihu-cli/current/zhihu-cli"
+        if installed.is_file():
+            path = str(installed)
+    if not path:
+        return None
+    status = cli_command(path, "auth", "status")
+    return path if status.get("source") == "keychain" else None
+
+
+def search(query, secret=None, *, cli=None):
+    if secret:
+        return parse_response(_get(ENDPOINT, {"Query": query, "Count": 10}, secret))
+    return parse_response(cli_command(cli, "search", "zhihu", "--query", query, "--count", "10"))
 
 
 def check_quota(secret):

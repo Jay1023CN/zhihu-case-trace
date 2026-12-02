@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 
 from engine import solve, url_key
 from intake import analyze, source_url
+from local_library import load_library
 from zhihu_search import search
 
 
@@ -181,19 +182,24 @@ def wiki_materials(query):
     return documents + list(sources.values())
 
 
-def find_topic(query, secret=None):
-    provider = "知乎官方搜索" if secret else "中文维基百科"
-    if secret:
-        rows = search(query, secret)
-        case = analyze({"title": query[:100], "documents": rows}, minimum=1) if rows else None
-        note = "材料来自知乎官方搜索返回的标题、原链接和摘要。摘要不足以确认独立实测时，保留待核实。"
+def find_topic(query, secret=None, *, cli=None):
+    provider = "知乎官方搜索" if secret or cli else "中文维基百科"
+    if secret or cli:
+        rows = search(query, secret, cli=cli)
+        case = analyze({"title": query[:100], "documents": rows}, minimum=1,
+                       reference_library=load_library()) if rows else None
+        description = f"知乎返回 {len(rows)} 篇材料。"
+        if case and len(case["documents"]) > len(rows):
+            description += f"按原文链接补充了 {len(case['documents']) - len(rows)} 篇已收录出处或转述。"
+        note = "实时结果来自知乎返回的标题、原链接和摘要。原文网址能与已整理资料对应时，沿用收录的来源类型和引用依据。"
     else:
         docs = wiki_materials(query)
+        description = f"围绕“{query}”检索到的公开材料与引用出处。"
         note = "先按提问中的内容词搜索，再核对条目正文、摘要或标题。优先摘录同句命中且附具名出处的原句；仅能确认条目级脚注时单独注明。外部正文及独立实测仍待核实。"
         case = solve({"title": query, "documents": docs}, citations_only=True)[0] if docs else None
     if case:
         case.update({"id": "topic-" + sha256((provider + query).encode()).hexdigest()[:16], "title": query,
-                     "sourceProvider": provider, "description": f"围绕“{query}”检索到的公开材料与引用出处。",
+                     "sourceProvider": provider, "description": description,
                      "caseNote": note})
     return {"query": query, "provider": provider, "case": case,
             "message": f"已从{provider}取得 {len(case['documents'])} 篇材料。" if case else f"{provider}没有找到相关材料。"}
