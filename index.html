@@ -2,37 +2,42 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#183f9e"><title>知乎案例溯源 · 证据工作台</title>
+<meta name="theme-color" content="#0c1a3a"><title>知乎案例溯源</title>
 <link rel="stylesheet" href="./styles.css"><script defer src="./app.js"></script>
 </head><body>
-<a class="skip" href="#main">跳到案例</a>
-<header class="mast"><div class="frame mast-inner"><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9v8c0 7 15 7 15 14v8M24 9v30M39 9v8c0 7-15 7-15 14" /></svg><span>知乎案例溯源</span></div><nav aria-label="页面导航"><a href="#workspace">证据工作台</a><a href="#evaluation">对照评估</a></nav></div></header>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame mast-inner">
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9v8c0 7 15 7 15 14v8M24 9v30M39 9v8c0 7-15 7-15 14"/></svg><span>知乎案例溯源</span></div>
+<nav aria-label="页面导航"><a href="#workspace">案例</a><a href="#evaluation">评估</a></nav>
+</div></header>
+<section class="hero" aria-labelledby="intro-title"><div class="frame hero-inner">
+<div class="hero-head"><h1 id="intro-title">这几篇测评，<br>是同一次实验吗？</h1>
+<p>转载、改写、引用，会让一次实测看起来像好几次。我们按引用关系把文章归到同一个来源，一次实验只算一次。</p></div>
+<p id="status" role="status" class="loading">正在加载案例…</p>
+<div id="hero-live" class="live" hidden>
+<div class="live-bar"><div class="tally" id="tally" aria-live="polite"></div><div class="actions"><label class="case-switch">案例<select id="cases"></select></label><button id="open-import" type="button" hidden>导入我的材料</button></div></div>
+<div class="flow" id="flow"></div>
+<p class="flow-hint">点任意一篇文章，查看它归在这里的理由。</p>
+</div></div></section>
 <main class="frame" id="main">
-<section class="intro" aria-labelledby="intro-title">
-<div class="intro-copy"><p class="kicker"><span aria-hidden="true"></span>公开案例调查</p><h1 id="intro-title">不同的帖子，<br>独立的实测？</h1><p>把引用和转载放回同一条证据链。帖子再多，也不多算一次实验。</p></div>
-<svg class="diagram" viewBox="0 0 320 164" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M19 20h51c38 0 35 45 79 45h110"/><path d="M19 58h63c30 0 33 7 67 7"/><path d="M19 96h53c36 0 36-31 77-31"/><path d="M19 134h240" stroke-dasharray="4 5"/></g><g fill="#d9e4ff"><circle cx="19" cy="20" r="5"/><circle cx="19" cy="58" r="5"/><circle cx="19" cy="96" r="5"/><circle cx="19" cy="134" r="5"/></g><g fill="#183f9e" stroke="#f4c974" stroke-width="3"><circle cx="260" cy="65" r="10"/><circle cx="260" cy="134" r="10"/></g></svg>
-</section>
-<p id="status" role="status" class="loading">正在读取案例与标注…</p>
 <div id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
-<div class="section-nav"><div class="section-tag"><span class="dot"></span>案例工作台</div><div class="actions"><button id="open-import" type="button" hidden>＋ 分析自己的材料</button><label class="case-switch">切换案例 <select id="cases"></select></label></div></div>
 <h2 id="case-title"></h2><p id="description" class="lead"></p>
-<div class="counts" id="counts"></div>
 <div class="workgrid">
-<section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">证据关系</h3><p>选择文章，查看判断依据。</p></div><div class="seg" role="group" aria-label="材料视图"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
-<section id="inspector" class="paper inspect" aria-labelledby="inspect-heading" tabindex="-1"><div class="paper-top"><h3 id="inspect-heading">材料细读</h3><span class="loupe" aria-hidden="true">⌕</span></div><div id="detail"></div></section>
+<section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">文章与来源</h3><p>点一篇文章，看它为什么归在这里。</p></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
+<section id="inspector" class="paper inspect" aria-labelledby="inspect-heading" tabindex="-1"><div class="paper-top"><h3 id="inspect-heading">文章详情</h3></div><div id="detail"></div></section>
 </div>
-<details id="boundary" class="boundary"><summary>这组案例能说明什么？</summary><p id="case-note"></p></details>
+<details id="boundary" class="boundary"><summary>归组说明了什么</summary><p id="case-note"></p></details>
 </section>
-<section id="evaluation" class="eval" aria-labelledby="eval-heading"><div class="section-tag"><span class="dot"></span>方法核对</div><h2 id="eval-heading">算法有没有把证据数错？</h2><p class="lead">用同一批带标注的文章对，比较基线与溯源算法。小样本只说明这批材料，不代表全站效果。</p><div id="metrics"></div><section id="ranker-eval" class="ranker-lab" hidden aria-labelledby="ranker-heading">
-<h3 id="ranker-heading">模型复核实验</h3>
-<p class="note">不给刊载网址和人工提取字段，只比较标题与片段。模型线索必须核对来源，不参与自动归组。</p>
+<section id="evaluation" class="eval" aria-labelledby="eval-heading"><h2 id="eval-heading">算法准不准</h2><p class="lead">用人工标注好的文章对做测试：一边是只比文字相似度的基线，一边是溯源算法。样本只有这几组案例，结果不能直接推广到全站。</p><div id="metrics"></div><section id="ranker-eval" class="ranker-lab" hidden aria-labelledby="ranker-heading">
+<h3 id="ranker-heading">模型找线索</h3>
+<p class="note">模型只看标题和摘录，不看网址和人工整理的字段。它找出的文章对要人工核对来源，不会改变上面的归组。</p>
 <div id="ranker-metrics"></div>
 </section>
 </section>
 </div></main>
-<dialog id="import-dialog" aria-labelledby="import-heading"><div class="dialog-head"><h3 id="import-heading">分析自己的材料</h3><button id="close-import" type="button" aria-label="关闭材料录入">关闭</button></div><p class="note">输入两篇以上公开文章。只分析你粘贴的标题和摘录，不抓取网页。摘录中保留引用网址，方便核对出处。</p><form id="import-form"><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：几篇帖子是不是同一次跑分？"></label><div id="official-search" class="input-source" hidden>
-<div class="fields"><label class="field wide">从知乎查找候选<input id="official-query" type="search" maxlength="120" placeholder="例如：5060 Ti 本地跑 Qwen 32B"></label></div>
-<button type="button" id="official-search-run">搜索知乎</button><p id="official-search-status" class="note" role="status"></p>
-</div><div id="import-rows"></div><div class="form-tools"><button id="add-source" type="button">＋ 再加一篇</button><button id="example" type="button">填入公开示例</button></div><p id="import-status" role="status" class="note"></p><button id="analyze" type="submit">分析这些材料</button></form></dialog>
-<footer class="frame foot">知乎案例溯源 · 非知乎官方产品</footer></body></html>
+<dialog id="import-dialog" aria-labelledby="import-heading"><div class="dialog-head"><h3 id="import-heading">导入我的材料</h3><button id="close-import" type="button" aria-label="关闭">关闭</button></div><p class="note">粘贴至少两篇公开文章的标题和摘录，系统会判断它们是不是出自同一次实测。不会抓取网页；摘录里带上引用链接，判断更准。</p><form id="import-form"><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：这几篇帖子是不是同一次跑分"></label><div id="official-search" class="input-source" hidden>
+<div class="fields"><label class="field wide">在知乎搜索<input id="official-query" type="search" maxlength="120" placeholder="例如：5060 Ti 本地跑 Qwen 32B"></label></div>
+<button type="button" id="official-search-run">搜索</button><p id="official-search-status" class="note" role="status"></p>
+</div><div id="import-rows"></div><div class="form-tools"><button id="add-source" type="button">添加一篇</button><button id="example" type="button">填入示例</button></div><p id="import-status" role="status" class="note"></p><button id="analyze" type="submit">开始分析</button></form></dialog>
+<footer class="frame foot">知乎黑客松参赛作品 · 非知乎官方产品</footer></body></html>
