@@ -16,7 +16,7 @@
 <div class="cta"><a class="btn primary" href="#try">看示例</a><button id="hero-import" class="btn" type="button" hidden>导入我的文章</button><span id="import-hint" class="hint" hidden>离线预览版不含导入功能；运行 python3 run.py 可导入自己的文章。</span></div></div>
 <p id="status" role="status" class="loading">正在加载案例…</p>
 <div id="hero-live" class="live" hidden><span id="try"></span>
-<div class="live-bar"><div class="tally" id="tally" aria-live="polite"></div><div class="actions"><label class="case-switch">案例<select id="cases"></select></label></div></div>
+<div class="live-bar"><div class="tally" id="tally" aria-live="polite"></div><div class="tabs" id="case-tabs" role="tablist" aria-label="切换案例"></div><select id="cases" class="sr" aria-hidden="true" tabindex="-1"></select></div>
 <div class="flow-head" aria-hidden="true"><span>收集到的文章</span><span>归并后的实测来源</span></div>
 <div class="flow" id="flow"></div>
 <p class="flow-hint">几篇文章连到同一个金色来源，就说明它们是同一次实验，只能算一次。点任意一篇，下面会写明理由。</p>

@@ -121,7 +121,11 @@ function drawFlow(animate){
  old.replaceWith(svg);
 }
 addEventListener("resize",()=>{if(byId("flow")?.children.length)drawFlow(false);});
-function renderCase(i){
+function renderTabs(i){
+ const box=byId("case-tabs");box.replaceChildren();
+ state.data.cases.forEach((c,k)=>{const b=el("button","tab",c.title.split(/[：:]/)[0]);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===i));b.title=c.title;b.addEventListener("click",()=>{state.view="groups";renderCase(k);});box.append(b);});
+}
+function renderCase(i){renderTabs(i);
  const c=state.data.cases[i];state.case=c;state.doc=c.documents[0]||null;byId("cases").selectedIndex=i;byId("case-title").textContent=c.title;byId("description").textContent=c.description||"";byId("case-note").textContent=c.caseNote||"归组只回答“这些文章是不是同一次实测”，不判断测试结果是否属实、能否复现。";byId("boundary").open=false;
  renderHero(c);
  renderGraph();renderDetail();
@@ -130,7 +134,7 @@ function renderEvaluation(v){
  const p=byId("metrics");p.replaceChildren();if(!v){line(p,"note","还没有评估结果。");return;}
  const wrap=el("div","table-wrap"),table=el("table","result-table");table.append(el("caption","",v.pairs+" 对已标注文章对 · 同源 "+v.positive+" 对，非同源 "+v.negative+" 对"));const head=el("thead"),h=el("tr");for(const title of ["方法","查准率","召回率","F1","误合并","漏合并"]){const cell=el("th","",title);cell.scope="col";h.append(cell);}head.append(h);table.append(head);const body=el("tbody");
  for(const [name,x] of [["基线",v.baseline],["溯源算法",v.engine]]){if(!x)continue;const r=el("tr");const rowhead=el("th","",name);rowhead.scope="row";r.append(rowhead);for(const value of [percent(x.precision),percent(x.recall),percent(x.f1),x.fp,x.fn])r.append(el("td","",value??"—"));body.append(r);}table.append(body);wrap.append(table);p.append(wrap);
- const bars=el("div","bars");bars.append(el("h3","","找回了多少对同源文章"));
+ const bars=el("div","bars");bars.append(el("h3","","找回了多少对同源文章"),el("p","takeaway",`在 ${v.pairs} 对人工标注的文章里，溯源算法找出了 ${v.engine.tp} 对同源，没有一对判错；只比文字相似度的话，只找出 ${v.baseline.tp} 对。`));
  for(const [name,x,cls] of [["基线",v.baseline,""],["溯源算法",v.engine,"hi"]]){if(!x)continue;const row=el("div","bar "+cls),track=el("div","track"),fill=el("div","fill");fill.style.width=Math.round((x.recall||0)*100)+"%";track.append(fill);row.append(el("span","bn",name),track,el("strong","",percent(x.recall)),el("small","","误合并 "+x.fp));bars.append(row);}
 
  if(v.sweep){
