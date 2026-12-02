@@ -9,6 +9,11 @@ from engine import workbench
 root = Path(__file__).resolve().parent
 html = (root / "index.html").read_text(encoding="utf-8")
 css = (root / "styles.css").read_text(encoding="utf-8")
+cover = "assets/case-covers.webp"
+encoded_cover = base64.b64encode((root / cover).read_bytes()).decode("ascii")
+css = css.replace(f"./{cover}", f"data:image/webp;base64,{encoded_cover}")
+workspace_style = (root / "zine-workspace.css").read_text(encoding="utf-8")
+html = html.replace('<link rel="stylesheet" href="./zine-workspace.css">', "<style>" + workspace_style + "</style>")
 license_text = []
 for family, notice in [("google-sans", "Google-Sans-OFL.txt"), ("noto-sans-sc", "Noto-Sans-SC-OFL.txt")]:
     filename = f"assets/{family}.woff2"

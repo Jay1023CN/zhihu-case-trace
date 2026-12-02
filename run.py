@@ -21,6 +21,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/
           "/assets/google-sans.woff2": ("assets/google-sans.woff2", "font/woff2"),
           "/assets/noto-sans-sc.woff2": ("assets/noto-sans-sc.woff2", "font/woff2"),
           "/docs/interface-licenses.txt": ("docs/interface-licenses.txt", "text/plain"),
+          "/assets/case-covers.webp": ("assets/case-covers.webp", "image/webp"),
+          "/zine-workspace.css": ("zine-workspace.css", "text/css"),
           "/styles.css": ("styles.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
 
 
@@ -34,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def send(self, status, content_type, payload):
         self.send_response(status)
-        self.send_header("Content-Type", content_type if content_type.startswith("font/") else content_type + "; charset=utf-8")
+        self.send_header("Content-Type", content_type if content_type.startswith(("font/", "image/")) else content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")

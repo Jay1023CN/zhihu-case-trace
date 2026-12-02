@@ -29,6 +29,10 @@ function focusSection(section,block="nearest"){
  section.focus({preventScroll:true});
  section.scrollIntoView({block});
 }
+function showCaseResult(){
+ byId("hero-result-title").focus({preventScroll:true});
+ byId("hero-live").scrollIntoView({block:"start"});
+}
 function showInspector(section=byId("inspector")){
  if(matchMedia("(max-width:860px)").matches)byId("back-to-articles").hidden=false;
  focusSection(section,"start");
@@ -288,9 +292,9 @@ function renderHero(c,animate){
   button.onclick=()=>{pickDoc(doc.id);showProof(doc,true);};
   return button;
  }
- function addFlowGroup(docs,title,caption,source){
-  const group=el("div",source?"fg rooted":"fg reference"),articles=el("div","fg-docs");
-  articles.append(...docs.slice(0,source?3:4).map(previewArticle));
+ function addFlowGroup(docs,title,caption,source,rooted=true){
+  const group=el("div",rooted?"fg rooted":"fg reference"),articles=el("div","fg-docs");
+  articles.append(...docs.slice(0,rooted?3:4).map(previewArticle));
   const node=el("div","fn"),heading=el("b","",title);
   heading.id=`source-group-${flow.childElementCount+1}`;
   group.setAttribute("role","group");group.setAttribute("aria-labelledby",heading.id);
@@ -316,7 +320,7 @@ function renderHero(c,animate){
    const source=map.get(target);
    const docs=edges.slice(0,4).map(edge=>map.get(edge.from));
    docs.forEach(doc=>shown.add(doc.id));shown.add(target);
-   addFlowGroup(docs,edges.every(edge=>edge.manual)?"你补充的出处":"引用出处",source.graphLabel||source.title);
+   addFlowGroup(docs,edges.every(edge=>edge.manual)?"你补充的出处":"引用出处","文中链接",source,false);
   }
   flow.append(...c.documents.filter(doc=>!shown.has(doc.id)).slice(0,Math.max(0,4-shown.size)).map(previewArticle));
  }
@@ -382,7 +386,14 @@ function renderCase(i,animate=false){
  byId("case-tools").hidden=state.data.cases.length===state.sampleCount;
  byId("cases").selectedIndex=i;
  byId("result-provider").textContent=c.sourceProvider||(i<state.sampleCount?"内置案例":"导入的材料");
- byId("hero-result-title").textContent=i<state.sampleCount?c.title.split("：")[0]:c.title;
+ byId("hero-result-title").textContent=c.title;
+ const citation=c.edges.find(edge=>edge.relation==="derived")||c.edges.find(edge=>edge.relation==="reference");
+ const preview=byId("open-citation");
+ preview.hidden=!citation;
+ preview.onclick=citation?()=>{
+  pickDoc(citation.from);
+  showProof(state.doc,true);
+ }:null;
  for(const button of byId("sample-links").querySelectorAll("button"))button.setAttribute("aria-pressed",String(Number(button.dataset.caseIndex)===i));
  positionCaseIndicator(animate);
  byId("hero-live").hidden=false;
@@ -443,7 +454,7 @@ function setupTopicSearch(provider){
   state.view="groups";
   addCase(result);
   status.textContent="";
-  focusSection(byId("hero-result-title"));
+  showCaseResult();
  }
  input.oninput=()=>{
   request?.abort();
@@ -921,13 +932,31 @@ async function load(){
  state.sampleCount=data.cases.length;
  await initializeLibrary(data.library);
  const samples=byId("sample-links");
+ function openEdition(index){
+  renderCase(index,true);
+  showCaseResult();
+ }
+ const strip=byId("case-strip");
+ const stripText=data.cases.map(c=>c.title.split("：")[0]).join("　✳　");
+ for(let copy=0;copy<2;copy++)strip.append(el("span","",stripText+"　✳　"));
  data.cases.forEach((c,i)=>{
   byId("cases").add(new Option(c.title,String(i)));
-  const button=el("button","",c.title.split("：")[0]);
-  button.type="button";button.dataset.caseIndex=String(i);button.setAttribute("aria-controls","hero-live");
-  button.onclick=()=>{renderCase(i,true);byId("hero-result-title").scrollIntoView({block:"nearest"});};
+  const name=c.title.split("：")[0];
+  const button=el("button","edition");
+  button.type="button";button.dataset.caseIndex=String(i);button.dataset.cover=c.id;
+  button.setAttribute("aria-label",name);button.setAttribute("aria-controls","hero-live");
+  const art=el("span","sleeve-art");art.setAttribute("aria-hidden","true");
+  const caption=el("span","sleeve-caption");
+  caption.append(el("strong","",name),el("small","",c.documents.length+" 篇文章 ↘"));
+  button.append(art,caption);
+  button.onclick=()=>openEdition(i);
   samples.append(button);
  });
+ const lead=byId("open-lead"),first=data.cases[0];
+ lead.dataset.cover=first.id;
+ byId("lead-title").textContent=first.title;
+ lead.disabled=false;
+ lead.onclick=()=>openEdition(0);
  byId("cases").addEventListener("change",e=>renderCase(Number(e.target.value)));
  for(const [button,view] of [["group-view","groups"],["list-view","list"]])byId(button).addEventListener("click",()=>{state.view=view;renderGraph();});
  byId("app").hidden=false;

@@ -1,0 +1,162 @@
+#app, #import-dialog, .foot {
+  --sheet: #f7f5f0;
+  --print: #111;
+  --blue-ink: #1d3cff;
+  --highlight: #ffe600;
+  --pink-ink: #ff3ea5;
+  --type-caption: "Google Sans", "Noto Sans SC", sans-serif;
+  --type-data: ui-monospace, "SFMono-Regular", Consolas, "Google Sans", "Noto Sans SC", monospace;
+  color: var(--print);
+}
+#app .edition-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, .65fr);
+  align-items: end;
+  gap: 20px 42px;
+  padding-block: 18px 20px;
+  margin-bottom: 22px;
+  border-block: 4px solid var(--print);
+}
+.edition-heading h2 {
+  margin: 0;
+  max-width: 21em;
+  font: 900 clamp(32px,4vw,61px)/1.08 var(--type-caption);
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
+}
+.edition-heading .lead {margin: 0; color: var(--print); font-size: 14px; line-height: 1.65}
+#app .case-tools {border: 0; margin-bottom: 0}
+#app .workgrid {gap: clamp(16px,2.5vw,34px); align-items: start}
+#app .paper, #metrics .table-wrap, #ranker-metrics .table-wrap, #app .bars {
+  min-width: 0;
+  background: var(--sheet);
+  border: 2px solid var(--print);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--print);
+}
+#app .paper-top {padding: 12px 16px; border-bottom: 3px solid var(--print); gap: 10px}
+#app .paper-top h3, #app .bars h3, #ranker-heading {
+  font-family: var(--type-caption);
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+#evidence-heading, #inspect-heading {font-size: clamp(19px,2.15vw,32px)}
+.evidence .paper-top {background: var(--highlight); color: var(--print)}
+.inspect .paper-top {background: var(--blue-ink); color: white}
+#back-to-articles {color: white; text-decoration-color: currentColor}
+#app .seg {background: transparent; border-radius: 0; padding: 0; border: 2px solid var(--print)}
+#app .seg button {border: 0; border-radius: 0; min-height: 36px; padding-inline: 9px; color: var(--print)}
+#app .seg button + button {border-left: 2px solid var(--print)}
+#app .seg button[aria-pressed=true] {background: var(--print); color: var(--highlight); box-shadow: none}
+#app .cluster-title {font-weight: 800}
+#app .cluster-title::before {border-radius: 0; background: var(--blue-ink); box-shadow: none}
+#app .cluster.unresolved .cluster-title::before {background: var(--sheet); border: 2px dashed var(--print)}
+#app .cluster .rows {border-color: #55534d}
+#app .arc {stroke: var(--blue-ink)}
+#app .arc.dup {stroke: #595751}
+#app .doc {border: 0; border-bottom: 1px solid #a29e94; border-radius: 0; background: transparent; color: var(--print); padding: 10px 9px}
+#app .doc:hover {background: #ece9df}
+#app .doc[aria-pressed=true] {box-shadow: none; background: var(--print); color: white}
+#app .doc[aria-pressed=true] .row-meta {color: #e1dfd7}
+#app .doc[aria-pressed=true] :is(strong,small) {color: inherit}
+#app .row-meta, #app .detail-meta, #app .cluster-title small, #app .result-table thead th {
+  font-family: var(--type-data);
+  font-variant-numeric: tabular-nums;
+  color: #53514c;
+}
+#detail h4 {font-size: clamp(20px,2vw,28px); line-height: 1.25; letter-spacing: -.035em}
+#detail p {line-height: 1.72}
+#detail .source-link, #app .jump, #import-dialog .jump, #app a {color: var(--blue-ink); text-underline-offset: .2em}
+#app #back-to-articles {color: white}
+#detail .finding {border-top: 1px dashed #8b877f}
+#detail .facts dt, #detail .facts dd {border-color: #a7a39a}
+#app .boundary, #app .claim-panel {background: var(--sheet); border: 0; border-block: 2px solid var(--print); border-radius: 0; color: var(--print)}
+#app .boundary {padding: 12px 0}
+#app .claim-panel summary {font-weight: 750}
+#app .claim-actions button, #import-dialog :is(.file-tools,.form-tools,.dialog-head,.row-heading) button, #official-search-run, #app .case-switch select {
+  color: var(--print); background: var(--sheet); border: 2px solid var(--print); border-radius: 0; font-weight: 650;
+}
+#app .claim-actions button:hover, #import-dialog :is(.file-tools,.form-tools,.dialog-head,.row-heading) button:hover {background: var(--highlight); color: var(--print)}
+#app .claim-comparison {gap: 11px}
+#app .claim-passage {border-top: 2px solid var(--print); padding-top: 6px}
+#app .claim-passage mark {background: var(--highlight); color: var(--print)}
+#app .claim-verdict {display: inline-block; padding: 1px 6px; background: var(--highlight); color: var(--print); font-weight: 800}
+#app .claim-verdict[data-verdict=changed] {background: var(--pink-ink)}
+#evaluation {
+  border-top: 0;
+  margin-top: clamp(32px,5vw,70px);
+  padding-block: clamp(26px,4.5vw,65px);
+  background: var(--highlight);
+  box-shadow: 0 0 0 100vmax var(--highlight);
+  clip-path: inset(0 -100vmax);
+}
+#evaluation .table-wrap, #evaluation .bars {background: #fffdf8}
+main:has(#evaluation) {padding-bottom: 0}
+#evaluation .edition-heading {border-top-width: 5px}
+#metrics .result-table, #ranker-metrics .result-table {font-family: var(--type-data); font-size: 13px; font-variant-numeric: tabular-nums}
+#app .result-table caption {background: var(--print); color: white; font: 650 13px/1.45 var(--type-data); padding: 9px 13px}
+#app .result-table thead {background: #e9e6dc}
+#app .result-table th, #app .result-table td {border-color: #89867e}
+#app .result-table tbody tr:last-child {background: #faf4ad; color: var(--print)}
+#app .bars {padding: 16px 18px}
+#app .bars h3 {font-size: 20px}
+#app .bar .track {background: #e0ddd3; border-radius: 0; height: 12px}
+#app .bar .fill {background: #77756d; border-radius: 0}
+#app .bar.hi .fill {background: var(--blue-ink)}
+#app .sweep input {accent-color: var(--blue-ink)}
+#app .ranker-lab {border-top: 3px solid var(--print)}
+#app .result-route {color: var(--print)}
+#import-dialog {background: var(--sheet); color: var(--print); border: 3px solid var(--print); border-radius: 0; box-shadow: 7px 7px 0 var(--print); padding: 0 21px 18px}
+#import-dialog::backdrop {background: #15151da8}
+#import-dialog .dialog-head {margin: 0 -21px 16px; padding: 13px 19px; background: var(--pink-ink); color: var(--print); border-bottom: 3px solid var(--print)}
+#import-dialog .dialog-head h3 {font: 850 clamp(22px,3vw,34px)/1.1 var(--type-caption); letter-spacing: -.045em}
+#import-dialog .field, #app .field, #import-dialog .note {color: #45443f}
+#import-dialog .field :is(input,textarea,select), #app .claim-panel :is(textarea,select) {border: 2px solid var(--print); border-radius: 0; color: var(--print); background: white}
+#import-dialog #paste-submit, #import-dialog #analyze {color: white; background: var(--blue-ink); border: 2px solid var(--print); border-radius: 0; box-shadow: 3px 3px 0 var(--print)}
+#import-dialog #paste-submit:hover, #import-dialog #analyze:hover {background: var(--print); color: var(--highlight)}
+#import-dialog .input-source, #import-dialog .file-exchange, #import-dialog .import-submit {background: var(--sheet); border-color: #7b786f; border-radius: 0}
+#import-dialog #reference-context {font-weight: 750; background: var(--highlight); color: var(--print); padding-inline: 5px; width: fit-content}
+footer.zine-colophon {
+  display: block;
+  margin: 0;
+  padding-block: clamp(25px,4vw,55px) 20px;
+  background: #080808;
+  border-top: 4px solid #080808;
+  color: var(--sheet);
+}
+.colophon-name {
+  display: block;
+  margin: 0 0 clamp(16px,3vw,38px);
+  color: var(--sheet);
+  font: 900 clamp(42px,12vw,168px)/1.05 var(--type-caption);
+  letter-spacing: -.055em;
+}
+@supports (-webkit-text-stroke: 1px white) {
+  .colophon-name {color: transparent; -webkit-text-stroke: clamp(1px,.17vw,2.5px) var(--sheet)}
+}
+.colophon-bar, .colophon-bar nav {display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px}
+.colophon-bar {justify-content: space-between; padding-top: 8px; border-top: 1px solid #777; font: 650 13px/1.5 var(--type-data)}
+.colophon-bar span {color: #dfded8}
+.colophon-bar a {display: inline-flex; align-items: center; min-height: 44px; color: var(--sheet); text-underline-offset: .22em}
+.colophon-bar a:first-child {color: var(--highlight)}
+.colophon-bar a:focus-visible {outline: 3px solid var(--highlight); outline-offset: 2px}
+@media(forced-colors:active) {.colophon-name {color: CanvasText; -webkit-text-stroke: 0}}
+@media(max-width:860px){
+  #app .edition-heading {grid-template-columns: minmax(0,1fr); gap: 9px}
+}
+@media(max-width:560px){
+  #app .workgrid {gap: 19px}
+  #app .edition-heading {padding-block: 12px; margin-bottom: 14px; border-width: 3px}
+  #app .edition-heading h2 {font-size: clamp(27px,7.7vw,39px)}
+  #app .paper-top {padding: 10px; min-height: 51px}
+  #app .seg button {min-height: 38px; padding-inline: 8px}
+  #app #graph, #app #detail {padding: 12px}
+  #app .cluster .rows {padding-left: 17px}
+  #app .arcs {left: 17px}
+  #app .result-table th, #app .result-table td {padding: 8px}
+  #app .bars {padding: 12px}
+  #import-dialog {width: calc(100% - 28px); padding: 0 13px 14px; box-shadow: 4px 4px 0 var(--print)}
+  #import-dialog .dialog-head {margin-inline: -13px; padding: 10px 13px}
+  #app .claim-actions button {min-height: 44px}
+}

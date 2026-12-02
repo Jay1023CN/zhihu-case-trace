@@ -2,42 +2,50 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f0e4"><title>知乎案例溯源</title>
-<link rel="stylesheet" href="./styles.css"><script defer src="./local_index.js"></script><script defer src="./claim_alignment.js"></script><script defer src="./paste_import.js"></script><script defer src="./app.js"></script>
+<meta name="theme-color" content="#141414"><title>知乎案例溯源</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./zine-workspace.css"><script defer src="./local_index.js"></script><script defer src="./claim_alignment.js"></script><script defer src="./paste_import.js"></script><script defer src="./app.js"></script>
 </head><body>
 <a class="skip" href="#quick-query">跳到话题搜索</a>
-<header class="mast"><div class="frame mast-inner">
-<a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span>知乎案例溯源</a>
-<nav aria-label="页面导航"><a href="#evaluation">评估</a><button id="top-compare" type="button" aria-haspopup="dialog" aria-controls="import-dialog" disabled>对照文章</button></nav>
+<header class="zine-bar"><div class="frame">
+<a class="zine-brand" href="#main"><b>知</b> 知乎案例溯源</a>
+<nav aria-label="页面导航"><a href="#editions">案例</a><a href="#evaluation">评估</a><button id="top-compare" type="button" aria-haspopup="dialog" aria-controls="import-dialog" disabled>＋ 对照文章</button></nav>
 </div></header>
+<div class="print-rule" aria-hidden="true"></div>
 <main id="main">
-<section class="hero" aria-labelledby="home-title"><div class="frame hero-layout">
-<div class="hero-intro">
-<h1 id="home-title" class="home-title">顺着引用，<br><em>找到原文。</em></h1>
-<p class="home-sub">一个说法被多篇文章提到，最初出自哪里？</p>
-<search id="topic-search" aria-labelledby="quick-label" hidden><form id="quick-topic"><label id="quick-label" for="quick-query">你想核实什么？</label><input id="quick-query" type="search" name="q" minlength="2" maxlength="120" required autocomplete="off" enterkeyhint="search" placeholder="问题或关键词"><button id="quick-submit" type="submit">查本地</button></form>
-<div class="hero-actions"><button id="quick-local" type="button" hidden>查本地资料</button><span id="library-size"></span></div>
-<p id="quick-status" role="status"></p></search>
-<nav id="sample-links" aria-label="示例案例" hidden><i class="case-indicator" aria-hidden="true" hidden></i></nav>
+<section class="cover-page" aria-labelledby="home-title"><div class="frame cover-grid">
+<div class="cover-name">
+<h1 id="home-title" aria-label="知乎溯源小报"><span class="english-title" aria-hidden="true">S<i>O</i>URCE</span><span class="chinese-title">溯源小报</span><span class="title-imprint" aria-hidden="true">ZHIHU CASE FILES</span></h1>
+<div class="issue-seal" aria-hidden="true"><small>黑客松</small><b>S3</b></div>
+<p class="cover-deck">几篇文章说了同一件事，<br><strong>最初是谁测的？</strong></p>
 </div>
-<div class="hero-visual">
-<p id="status" role="status" class="loading">正在加载案例…</p>
+<div class="cover-tools">
+<button type="button" class="cover-feature" id="open-lead" disabled aria-controls="hero-live">
+<span class="lead-sleeve" aria-hidden="true"></span><span class="lead-type"><small>本期案例</small><strong id="lead-title"></strong><span class="lead-play">▶ 打开案例</span></span>
+</button>
+<search id="topic-search" aria-labelledby="quick-label" hidden>
+<form id="quick-topic"><label id="quick-label" for="quick-query">查自己的话题</label><input id="quick-query" type="search" name="q" minlength="2" maxlength="120" required autocomplete="off" enterkeyhint="search" placeholder="输入说法或关键词"><button id="quick-submit" type="submit">查本地</button></form>
+<div class="hero-actions"><button id="quick-local" type="button" hidden>查本地资料</button><span id="library-size"></span></div><p id="quick-status" role="status"></p></search>
+</div></div></section>
+<div class="print-strips" aria-hidden="true"><div class="ink-strip" id="case-strip"></div><div class="blue-strip">ZHIHU CASE FILES　✳　SOURCE TRACE　✳　ZHIHU CASE FILES　✳　SOURCE TRACE　✳　ZHIHU CASE FILES　✳　SOURCE TRACE</div></div>
+<section id="editions" class="frame editions" aria-labelledby="editions-heading">
+<div class="shelf-heading"><h2 id="editions-heading">案例<span>选集</span></h2><span>点封面看出处 ↘</span></div>
+<nav id="sample-links" aria-label="示例案例" hidden><i class="case-indicator" aria-hidden="true" hidden></i></nav>
+</section>
+<div class="frame result-frame"><p id="status" role="status" class="loading">正在加载案例…</p>
 <section id="hero-live" class="live" aria-labelledby="hero-result-title" hidden>
-<div class="result-heading"><div><div id="result-provider"></div><h2 id="hero-result-title" tabindex="-1" aria-live="polite"></h2></div><div class="tally" id="tally"></div></div>
+<div class="result-heading"><div><div class="result-tools"><span id="result-provider"></span><button id="open-citation" type="button" aria-controls="first-proof" hidden>看引用依据 ↓</button><a href="#editions">换案例 ↑</a></div><h2 id="hero-result-title" tabindex="-1" aria-live="polite"></h2></div><div class="tally" id="tally"></div></div>
 <div id="source-distribution" role="img" hidden></div>
 <div class="flow" id="flow"></div>
 <section id="first-proof" aria-label="引用依据" tabindex="-1" hidden>
-  <h3 id="first-proof-heading"></h3><p id="first-proof-detail" role="status"></p>
-  <div class="proof-actions"><a id="first-proof-source" target="_blank" rel="noopener noreferrer">打开出处 ↗</a><button data-add-reference="hero" type="button" aria-haspopup="dialog" aria-controls="import-dialog">补充出处</button><button id="first-proof-check" type="button">核对一句话</button><button id="first-proof-next" type="button">查看文章详情</button></div>
-  <p id="first-proof-citations" class="proof-basis"></p>
-</section>
+<h3 id="first-proof-heading"></h3><p id="first-proof-detail" role="status"></p>
+<div class="proof-actions"><a id="first-proof-source" target="_blank" rel="noopener noreferrer">打开出处 ↗</a><button data-add-reference="hero" type="button" aria-haspopup="dialog" aria-controls="import-dialog">补充出处</button><button id="first-proof-check" type="button">核对一句话</button><button id="first-proof-next" type="button">查看文章详情</button></div>
+<p id="first-proof-citations" class="proof-basis"></p></section>
 <a id="all-sources" href="#workspace">查看全部文章和来源 <span aria-hidden="true">↓</span></a>
-</section>
-</div></div></section>
+</section></div>
 <div class="frame" id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
 <div id="case-tools" class="case-tools" hidden><label class="case-switch">切换案例<select id="cases"></select></label></div>
-<h2 id="case-title"></h2><p id="description" class="lead"></p>
+<header class="edition-heading"><h2 id="case-title"></h2><p id="description" class="lead"></p></header>
 <div id="result-trail" hidden></div>
 <div class="workgrid">
 <section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">来源列表</h3></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
@@ -45,7 +53,7 @@
 </div>
 <details id="boundary" class="boundary"><summary>归组说明了什么</summary><p id="case-note"></p></details>
 </section>
-<section id="evaluation" class="eval" aria-labelledby="eval-heading"><h2 id="eval-heading">算法准不准</h2><p class="lead">用人工标注过的文章对，比较文字相似度和引用归组各自找回、漏掉和误合并了多少对。</p><div id="metrics"></div><section id="ranker-eval" class="ranker-lab" hidden aria-labelledby="ranker-heading">
+<section id="evaluation" class="eval" aria-labelledby="eval-heading"><header class="edition-heading"><h2 id="eval-heading">算法准不准</h2><p class="lead">用人工标注过的文章对，比较文字相似度和引用归组各自找回、漏掉和误合并了多少对。</p></header><div id="metrics"></div><section id="ranker-eval" class="ranker-lab" hidden aria-labelledby="ranker-heading">
 <h3 id="ranker-heading">模型找线索</h3>
 <p class="note">模型按标题和摘录筛出值得对照的文章对。</p>
 <div id="ranker-metrics"></div>
@@ -69,4 +77,12 @@
 <div class="fields"><label class="field wide">在知乎搜索<input id="official-query" type="search" maxlength="120" placeholder="例如：5060 Ti 本地跑 Qwen 32B"></label></div>
 <button type="button" id="official-search-run">搜索</button><p id="official-search-status" class="note" role="status"></p>
 </div><div id="import-rows"></div><div class="form-tools"><button id="add-source" type="button">添加一篇</button></div><div class="import-submit"><p id="import-status" role="status" class="note"></p><button id="analyze" type="submit">开始分析</button></div></form></dialog>
-<footer class="frame foot"><span>知乎黑客松参赛作品 · 非知乎官方产品</span><a href="./docs/interface-licenses.txt">界面源码许可</a></footer></body></html>
+<footer class="foot zine-colophon">
+  <div class="frame">
+    <strong class="colophon-name">知乎案例溯源</strong>
+    <div class="colophon-bar">
+      <span>知乎黑客松参赛作品 · 非知乎官方产品</span>
+      <nav aria-label="页脚导航"><a href="#main">回到首页 ↑</a><a href="https://zcnofdpgpxud.feishuapp.com/app/app_17exzr8eka4/#006" target="_blank" rel="noopener noreferrer">设计图鉴 006 ↗</a><a href="./docs/interface-licenses.txt">界面源码许可</a></nav>
+    </div>
+  </div>
+</footer></body></html>

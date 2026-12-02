@@ -1,3 +1,7 @@
+本版的视觉参考来自《Opus 5.5 统一效果图鉴》006《独立唱片小报》。
+https://zcnofdpgpxud.feishuapp.com/app/app_17exzr8eka4/#006
+案例插图为本项目生成。以下为项目沿用的界面源码许可。
+
 OpenVGLab · https://github.com/OpenVGLab/awesome-opus5.5-frontend-showcases
 
 MIT License

@@ -5,6 +5,27 @@
   const header = /^(?:(?:原文(?:链接|地址|网址)?|文章链接|来源(?:链接)?|网址|链接|URL)\s*[:：]?\s*)?[<（(【《“「]?\s*$/i;
   const sentences = new Intl.Segmenter("zh", {granularity: "sentence"});
 
+  function defaultTitle(text) {
+    const chars = Array.from(text);
+    if (chars.length <= 60) return text;
+    const prefix = chars.slice(0, 60).join("");
+    const boundary = pattern => Array.from(prefix.matchAll(pattern))
+      .filter(match => Array.from(prefix.slice(0, match.index)).length >= 40).at(-1);
+    const punctuation = boundary(/[，、；：。！？]/g);
+    const whitespace = boundary(/\s+/g);
+    let end = punctuation ? Array.from(prefix.slice(0, punctuation.index)).length
+      : whitespace ? Array.from(prefix.slice(0, whitespace.index)).length : 60;
+    while (end > 0 && /[A-Za-z0-9]/.test(chars[end - 1]) && /[A-Za-z0-9]/.test(chars[end] || "")) end--;
+    if (end < 40 && /[A-Za-z0-9]/.test(chars[end] || "")) {
+      let tokenEnd = 60;
+      while (tokenEnd < chars.length && /[A-Za-z0-9]/.test(chars[tokenEnd])) tokenEnd++;
+      const whole = chars.slice(0, tokenEnd).join("");
+      if (whole.length < 200) return whole + (tokenEnd < chars.length ? "…" : "");
+      end = 60;
+    }
+    return chars.slice(0, end).join("").trim().replace(/[，、；：。！？]+$/, "") + "…";
+  }
+
   function parse(text) {
     if (typeof text !== "string" || !text.trim()) throw new Error("请粘贴一篇材料的 HTTPS 原文链接和正文摘录。");
     const input = text.replace(/\r\n?/g, "\n").trim();
@@ -28,7 +49,7 @@
     }
     if (summary.length > 5000) throw new Error("每篇摘录最多 5000 字，请选取要核对的原文段落。");
     const firstSentence = sentences.segment(prose.trim()).containing(0).segment.split("\n")[0].trim();
-    const title = Array.from(titleLine || firstSentence).slice(0, titleLine ? 200 : 60).join("");
+    const title = titleLine ? Array.from(titleLine).slice(0, 200).join("") : defaultTitle(firstSentence);
     return {title, url, summary, kind: "unknown"};
   }
 
