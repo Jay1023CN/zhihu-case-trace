@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4f5f0"><title>知乎案例溯源</title>
+<meta name="theme-color" content="#f7f6f2"><title>知乎案例溯源</title>
 <link rel="stylesheet" href="./styles.css"><script defer src="./local_index.js"></script><script defer src="./claim_alignment.js"></script><script defer src="./paste_import.js"></script><script defer src="./app.js"></script>
 </head><body>
 <a class="skip" href="#quick-query">跳到话题搜索</a>
@@ -11,14 +11,14 @@
 <nav aria-label="页面导航"><a href="#workspace">来源</a><a href="#evaluation">评估</a></nav>
 </div></header>
 <section class="hero" aria-labelledby="intro-title"><div class="frame hero-inner">
-<div class="hero-head"><h1 id="intro-title"><span>几篇文章，</span><span>几份独立证据？</span></h1><p>找到原文，分清转述和独立实测。</p>
+<div class="hero-head"><div class="hero-intro"><h1 id="intro-title">沿着文章，找到原文。</h1><p>分清转述来自哪一次实测。</p></div>
 <search id="topic-search" aria-labelledby="quick-label" hidden><form id="quick-topic"><label id="quick-label" for="quick-query">你想核实什么？</label><input id="quick-query" type="search" name="q" minlength="2" maxlength="120" required autocomplete="off" enterkeyhint="search" placeholder="输入问题或关键词"><button id="quick-submit" type="submit">查本地</button></form>
 <div class="hero-actions"><button id="quick-local" type="button" hidden>查本地资料</button><button id="open-import" type="button" aria-haspopup="dialog" aria-controls="import-dialog" hidden>粘贴文章</button><span id="library-size"></span></div>
 <p id="quick-status" role="status"></p></search>
 <nav id="sample-links" aria-label="试一个示例" hidden><i class="case-indicator" aria-hidden="true" hidden></i></nav></div>
 <p id="status" role="status" class="loading">正在加载案例…</p>
 <section id="hero-live" class="live" aria-labelledby="hero-result-title" hidden>
-<div id="result-provider"></div><h2 id="hero-result-title" tabindex="-1" aria-live="polite"></h2><div class="tally" id="tally"></div>
+<div class="result-heading"><div><div id="result-provider"></div><h2 id="hero-result-title" tabindex="-1" aria-live="polite"></h2></div><div class="tally" id="tally"></div></div>
 <div class="flow" id="flow"></div>
 <section id="first-proof" aria-label="引用依据" tabindex="-1" hidden>
   <p id="first-proof-detail" role="status"></p>

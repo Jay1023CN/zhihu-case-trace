@@ -268,18 +268,21 @@ function renderHero(c,animate){
   button.onclick=()=>{pickDoc(doc.id);showProof(doc,true);};
   return button;
  }
- function addFlowGroup(docs,title,caption,isReference=false){
-  const group=el("div",isReference?"fg reference":"fg"),articles=el("div","fg-docs");
-  articles.append(...docs.slice(0,4).map(previewArticle));
-  const node=el("div","fn");
-  node.id=`source-group-${flow.childElementCount+1}`;
-  group.setAttribute("role","group");group.setAttribute("aria-labelledby",node.id);
-  node.append(el("b","",title),el("small","",caption));
-  group.append(articles,node);flow.append(group);
+ function addFlowGroup(docs,title,caption,source){
+  const group=el("div",source?"fg rooted":"fg reference"),articles=el("div","fg-docs");
+  articles.append(...docs.slice(0,source?3:4).map(previewArticle));
+  const node=el("div","fn"),heading=el("b","",title);
+  heading.id=`source-group-${flow.childElementCount+1}`;
+  group.setAttribute("role","group");group.setAttribute("aria-labelledby",heading.id);
+  node.append(heading,el("small","",caption));
+  if(source){
+   const original=previewArticle(source);original.classList.add("root-doc");node.append(original);
+  }
+  group.append(node,articles);flow.append(group);
  }
  for(const item of c.groups.slice(0,2)){
   const docs=item.documents.map(id=>map.get(id));
-  addFlowGroup(docs,docs.length>1?"同一次实测":"独立实测",docs.length+" 篇文章");
+  addFlowGroup(docs.filter(doc=>doc.id!==item.id),docs.length>1?"同一次实测":"独立实测",docs.length+" 篇文章",map.get(item.id));
  }
  if(!c.groups.length){
   const references=new Map();
@@ -293,14 +296,14 @@ function renderHero(c,animate){
    const source=map.get(target);
    const docs=edges.slice(0,4).map(edge=>map.get(edge.from));
    docs.forEach(doc=>shown.add(doc.id));shown.add(target);
-   addFlowGroup(docs,edges.every(edge=>edge.manual)?"你补充的出处":"引用出处",source.graphLabel||source.title,true);
+   addFlowGroup(docs,edges.every(edge=>edge.manual)?"你补充的出处":"引用出处",source.graphLabel||source.title);
   }
   flow.append(...c.documents.filter(doc=>!shown.has(doc.id)).slice(0,Math.max(0,4-shown.size)).map(previewArticle));
  }
  flow.prepend(el("svg","flow-lines"));
  const tally=byId("tally");tally.replaceChildren();
  const part=(value,label,style)=>{const span=el("span","t"+(style?" "+style:""));span.append(el("strong","",value),el("em","",label));return span;};
- const evidence=c.stats.experiments||!c.edges.length?part(c.stats.experiments,"次已识别实测","emphasis"):part(c.edges.length,c.edges.some(edge=>edge.manual)?"条出处线索":"条引用关系","emphasis");
+ const evidence=c.stats.experiments||!c.edges.length?part(c.stats.experiments,"次实测","emphasis"):part(c.edges.length,c.edges.some(edge=>edge.manual)?"条出处线索":"条引用关系","emphasis");
  tally.append(part(c.stats.documents,"篇文章"),el("span","t-arrow","→"),evidence);
  if(c.stats.unresolved)tally.append(el("span","t-pending",c.stats.unresolved+" 篇待确认"));
  requestAnimationFrame(()=>drawFlow(animate));
@@ -309,12 +312,11 @@ function drawFlow(animate){
  const flow=byId("flow"),old=flow.querySelector(".flow-lines");if(!old)return;
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("class","flow-lines");svg.setAttribute("aria-hidden","true");
  const box=flow.getBoundingClientRect();svg.setAttribute("viewBox","0 0 "+box.width+" "+box.height);
- const columns=flow.classList.contains("comparison-board")&&matchMedia("(max-width:560px)").matches;
  let k=0;
  for(const g of flow.querySelectorAll(".fg")){const nb=g.querySelector(".fn").getBoundingClientRect(),ex=nb.left-box.left,ey=nb.top+nb.height/2-box.top;
-  for(const d of g.querySelectorAll(".fd")){const r=d.getBoundingClientRect(),sx=r.right-box.left,sy=r.top+r.height/2-box.top,mx=sx+(ex-sx)*.55;
+  for(const d of g.querySelectorAll(".fg-docs .fd")){const r=d.getBoundingClientRect(),sx=r.right-box.left,sy=r.top+r.height/2-box.top,mx=sx+(ex-sx)*.55;
    const p=document.createElementNS(ns,"path");
-   if(columns){
+   if(g.classList.contains("rooted")){
     const rail=ex+1,start=nb.bottom-box.top,left=r.left-box.left;
     p.setAttribute("d",`M${rail} ${start}V${sy-4}Q${rail} ${sy} ${rail+4} ${sy}H${left}`);
    }else p.setAttribute("d",`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`);
@@ -401,6 +403,7 @@ function setupTopicSearch(provider){
  const form=byId("quick-topic"),input=byId("quick-query"),status=byId("quick-status"),submit=byId("quick-submit"),local=byId("quick-local");
  if(provider)submit.textContent="搜索"+provider;
  local.hidden=!provider;
+ byId("library-size").hidden=Boolean(provider);
  const results=byId("hero-live");
  let request;
  function show(result){
