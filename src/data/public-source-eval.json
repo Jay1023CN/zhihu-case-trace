@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-02",
+  "fixtureSha256": "db98a435de993d124417525ab899f7741a17ab2bfb5f4baf113dc7789cb721fd",
+  "topics": [
+    {
+      "title": "DART 小行星撞击",
+      "documents": 5,
+      "pairs": 10,
+      "sameSource": 4,
+      "unresolved": 5,
+      "engine": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "examples": [
+        {
+          "label": "2023 年 Thomas 团队的 33 分钟周期测量",
+          "url": "https://www.nature.com/articles/s41586-023-05805-2"
+        },
+        {
+          "label": "2024 年 Naidu 团队的后续轨道与形状拟合",
+          "url": "https://doi.org/10.3847/PSJ/ad26e7"
+        }
+      ]
+    },
+    {
+      "title": "谷歌量子纠错",
+      "documents": 5,
+      "pairs": 10,
+      "sameSource": 4,
+      "unresolved": 5,
+      "engine": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "examples": [
+        {
+          "label": "2024 年 Willow 低于阈值实验",
+          "url": "https://www.nature.com/articles/s41586-024-08449-y"
+        },
+        {
+          "label": "2023 年较早表面码扩展实验",
+          "url": "https://www.nature.com/articles/s41586-022-05434-1"
+        }
+      ]
+    },
+    {
+      "title": "AlphaFold 结构预测",
+      "documents": 5,
+      "pairs": 10,
+      "sameSource": 4,
+      "unresolved": 5,
+      "engine": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "examples": [
+        {
+          "label": "2024 年 AlphaFold 3 论文",
+          "url": "https://www.nature.com/articles/s41586-024-07487-w"
+        },
+        {
+          "label": "2021 年 AlphaFold 2 方法论文",
+          "url": "https://www.nature.com/articles/s41586-021-03819-2"
+        }
+      ]
+    },
+    {
+      "title": "毅力号火星岩样",
+      "documents": 5,
+      "pairs": 10,
+      "sameSource": 4,
+      "unresolved": 5,
+      "engine": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "examples": [
+        {
+          "label": "2025 年 Cheyava Falls 矿物与有机物论文",
+          "url": "https://www.nature.com/articles/s41586-025-09413-0"
+        },
+        {
+          "label": "2022 年 Scheller 团队坑底岩石含水蚀变研究",
+          "url": "https://authors.library.caltech.edu/records/zvkwb-erq25"
+        }
+      ]
+    },
+    {
+      "title": "K2-18 b 大气",
+      "documents": 5,
+      "pairs": 10,
+      "sameSource": 4,
+      "unresolved": 5,
+      "engine": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "examples": [
+        {
+          "label": "2025 年 MIRI 对含硫分子的约束",
+          "url": "https://arxiv.org/abs/2504.12267"
+        },
+        {
+          "label": "2023 年近红外甲烷与二氧化碳观测",
+          "url": "https://arxiv.org/abs/2309.05566"
+        }
+      ]
+    },
+    {
+      "title": "LK-99 室温超导争议",
+      "documents": 5,
+      "pairs": 10,
+      "sameSource": 4,
+      "unresolved": 5,
+      "engine": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "baseline": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "examples": [
+        {
+          "label": "韩国团队 2023 年最初的超导主张",
+          "url": "https://arxiv.org/abs/2307.12008"
+        },
+        {
+          "label": "独立复现团队对 LK-99 异常的研究",
+          "url": "https://doi.org/10.1088/1361-6668/ad2b78"
+        }
+      ]
+    },
+    {
+      "title": "太平洋垃圾带清理",
+      "documents": 5,
+      "pairs": 10,
+      "sameSource": 4,
+      "unresolved": 5,
+      "engine": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "tn": 6,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "examples": [
+        {
+          "label": "2021 年 System 002 海试",
+          "url": "https://theoceancleanup.com/updates/successful-system-002-trial-validates-our-technology-and-launches-ongoing-great-pacific-garbage-patch-cleanup-operations/"
+        },
+        {
+          "label": "2023 年 System 03 首航",
+          "url": "https://www.youtube.com/watch?v=h1H6OXacUKI"
+        }
+      ]
+    }
+  ]
+}

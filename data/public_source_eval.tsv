@@ -1,0 +1,36 @@
+topic	source	title	summary	url
+DART 小行星撞击	2023 年 Thomas 团队的 33 分钟周期测量	DART 撞击造成的迪莫弗斯轨道周期变化	Thomas 等人根据地面光变和雷达观测报告，迪莫弗斯绕迪迪莫斯的周期减少 33.0±1.0 分钟。	https://www.nature.com/articles/s41586-023-05805-2
+DART 小行星撞击	2023 年 Thomas 团队的 33 分钟周期测量	DART 小行星撞击后的轨道变化（预印本）	同一作者团队将撞击前后轨道周期作对比；减少约 33 分钟，喷出物可能贡献了相当一部分动量。	https://arxiv.org/abs/2303.02077
+DART 小行星撞击	2023 年 Thomas 团队的 33 分钟周期测量	NASA 发布 DART 行星防御数据	任务团队的多篇论文一并公布，其中 Thomas 团队用地面望远镜观测迪莫弗斯绕行，得出周期缩短约 33 分钟。	https://www.nasa.gov/science-research/planetary-science/nasas-dart-data-validates-kinetic-impact-as-planetary-defense-method/
+DART 小行星撞击	2024 年 Naidu 团队的后续轨道与形状拟合	DART 撞击后迪莫弗斯的轨道与物理特征	Naidu 等人把撞前与撞后数据纳入轨道拟合；初次缩短约 32.7 分钟，随后总改变量达到 33.25 分钟。	https://doi.org/10.3847/PSJ/ad26e7
+DART 小行星撞击	2024 年 Naidu 团队的后续轨道与形状拟合	NASA 报道被撞小行星的轨道和外形变化	Naidu 团队的后续模型给出撞后立即缩短 32 分 42 秒，几周后累计缩短 33 分 15 秒；报告还讨论外形变化。	https://www.nasa.gov/missions/dart/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/
+谷歌量子纠错	2024 年 Willow 低于阈值实验	低于表面码阈值的量子纠错	Google Quantum AI 在 Willow 上比较不同码距的表面码；增大码距可使逻辑错误率呈指数下降。	https://www.nature.com/articles/s41586-024-08449-y
+谷歌量子纠错	2024 年 Willow 低于阈值实验	让量子纠错真正有效	Google 研究团队介绍同一期 Nature 论文，使用 Willow 达到表面码阈值以下，并随纠错码增大进一步抑制错误。	https://research.google/blog/making-quantum-error-correction-work/
+谷歌量子纠错	2024 年 Willow 低于阈值实验	谷歌发布 Willow 量子芯片	芯片发布文介绍 Willow 的低阈值纠错结果，逻辑错误随所用量子比特增加而降低。	https://blog.google/innovation-and-ai/technology/research/google-willow-quantum-chip/
+谷歌量子纠错	2023 年较早表面码扩展实验	扩大表面码逻辑量子比特来抑制误差	较早实验比较 3 和 5 码距，较大的表面码仅小幅降低了逻辑错误率。	https://www.nature.com/articles/s41586-022-05434-1
+谷歌量子纠错	2023 年较早表面码扩展实验	谷歌研究团队说明早期表面码扩展实验	团队解释 5 码距比 3 码距表现略好的测量，指出还要进一步降低物理错误。	https://research.google/blog/suppressing-quantum-errors-by-scaling-a-surface-code-logical-qubit/
+AlphaFold 结构预测	2024 年 AlphaFold 3 论文	AlphaFold 3 预测生物分子相互作用的结构	Abramson 等人报道 AlphaFold 3 可预测由蛋白质、核酸和小分子等共同组成的结构。	https://www.nature.com/articles/s41586-024-07487-w
+AlphaFold 结构预测	2024 年 AlphaFold 3 论文	DeepMind 与 Isomorphic Labs 推出 AlphaFold 3	谷歌公告介绍新模型能同时处理蛋白质、DNA、RNA 和其他分子，并附 Nature 新论文。	https://blog.google/innovation-and-ai/products/google-deepmind-isomorphic-alphafold-3-ai-model/
+AlphaFold 结构预测	2024 年 AlphaFold 3 论文	DeepMind 新 AI 预测生命分子怎样相互作用	报道介绍 2024 年新一代模型和同日发布的 Nature 论文，强调从单一蛋白质扩展到不同分子的相互作用。	https://www.axios.com/2024/05/09/google-deepmind-ai-new-alphafold-3
+AlphaFold 结构预测	2021 年 AlphaFold 2 方法论文	用 AlphaFold 高精度预测蛋白质结构	Jumper 等人公布 AlphaFold 2 方法和 CASP14 评测，重点是从序列预测蛋白质三维结构。	https://www.nature.com/articles/s41586-021-03819-2
+AlphaFold 结构预测	2021 年 AlphaFold 2 方法论文	DeepMind 发布结构预测代码和蛋白质组应用	团队同时介绍 AlphaFold 2 的方法论文和源码开放，以及如何将其用于大规模结构预测。	https://deepmind.google/blog/enabling-high-accuracy-protein-structure-prediction-at-the-proteome-scale/
+毅力号火星岩样	2025 年 Cheyava Falls 矿物与有机物论文	耶泽罗陨石坑岩石的氧化还原矿物和有机物	Hurowitz 等人研究 Cheyava Falls 岩石的斑点，报告铁磷酸盐、硫化物和有机物的组合。	https://www.nature.com/articles/s41586-025-09413-0
+毅力号火星岩样	2025 年 Cheyava Falls 矿物与有机物论文	NASA 2025 年火星专题报告	毅力号 2024 年从 Cheyava Falls 取出 Sapphire Canyon 岩芯；新论文讨论斑点中的潜在生物标志。	https://science.nasa.gov/mars/the-mars-report/2025-september-special-edition/
+毅力号火星岩样	2025 年 Cheyava Falls 矿物与有机物论文	NASA 讨论火星岩芯中可能与古代生命有关的迹象	媒体报道 2025 年 Nature 论文分析的岩芯，科学家强调还需要额外证据确认成因。	https://www.livescience.com/space/mars/incredibly-exciting-nasa-claims-its-found-the-clearest-sign-yet-of-past-life-on-mars
+毅力号火星岩样	2022 年 Scheller 团队坑底岩石含水蚀变研究	耶泽罗陨石坑的水成蚀变与有机地球化学	Scheller 等人在早期坑底火成岩中找到与水作用有关的矿物和可能来自芳香有机物的荧光信号。	https://authors.library.caltech.edu/records/zvkwb-erq25
+毅力号火星岩样	2022 年 Scheller 团队坑底岩石含水蚀变研究	NASA 介绍毅力号发现的火星有机物线索	美国宇航局的天体生物学网站解读 2022 年 Scheller 团队研究，主题是耶泽罗陨石坑早期样品。	https://astrobiology.nasa.gov/news/new-findings-of-organics-on-mars/
+K2-18 b 大气	2025 年 MIRI 对含硫分子的约束	用 JWST MIRI 约束 K2-18 b 中的 DMS 和 DMDS	Madhusudhan 等人分析中红外 MIRI 的观测，报告 DMS 或 DMDS 可能存在，显著性约为三倍标准差。	https://arxiv.org/abs/2504.12267
+K2-18 b 大气	2025 年 MIRI 对含硫分子的约束	剑桥大学介绍系外行星的分子候选信号	剑桥从新一轮 MIRI 研究中介绍了两种含硫分子的候选信号，也说还需要独立观测检验。	https://www.cam.ac.uk/stories/strongest-hints-of-biological-activity
+K2-18 b 大气	2025 年 MIRI 对含硫分子的约束	美联社报道遥远行星可能的化学信号	报道说研究人员重新观察 K2-18 b，在 2025 年论文中报告了待验证的含硫分子信号。	https://apnews.com/article/2e84374e42768080a971e1d5368f0543
+K2-18 b 大气	2023 年近红外甲烷与二氧化碳观测	可能的海洋型行星大气中的含碳分子	2023 年论文根据 JWST 的近红外光谱报告甲烷与二氧化碳，二甲硫当时只是较弱的可能信号。	https://arxiv.org/abs/2309.05566
+K2-18 b 大气	2023 年近红外甲烷与二氧化碳观测	NASA 报道韦布在 K2-18 b 发现甲烷和二氧化碳	NASA 解读同一次较早的近红外观测，以大气中的甲烷与二氧化碳为主要结果。	https://science.nasa.gov/missions/webb/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/
+LK-99 室温超导争议	韩国团队 2023 年最初的超导主张	第一种常温常压超导体（作者主张）	Lee 等人在 2023 年预印本中声称 LK-99 在常温常压下呈现超导现象。	https://arxiv.org/abs/2307.12008
+LK-99 室温超导争议	韩国团队 2023 年最初的超导主张	Nature Physics 回顾 LK-99 风波	评论回顾 7 月最初两篇作者名单交叠的预印本，其中包含 Lee 团队的常温常压超导主张。	https://www.nature.com/articles/s41567-023-02225-x
+LK-99 室温超导争议	韩国团队 2023 年最初的超导主张	科学家争相复现一项超导主张	报道介绍韩国团队 7 月的预印本，作者宣称一种叫 LK-99 的材料具备常温常压超导性质。	https://www.axios.com/2023/08/04/lk-99-room-temperature-superconductor-claim
+LK-99 室温超导争议	独立复现团队对 LK-99 异常的研究	LK-99 异常现象的复现与研究	独立团队的期刊论文重新制备并测量样品，从电阻与磁学结果中研究此前的异常主张。	https://doi.org/10.1088/1361-6668/ad2b78
+LK-99 室温超导争议	独立复现团队对 LK-99 异常的研究	LK-99 异常现象的复现与研究（预印本）	同一复现团队公开测量结果，讨论异常是否能作为表现出超导的证据。	https://arxiv.org/abs/2311.03558
+太平洋垃圾带清理	2021 年 System 002 海试	System 002 海试验证清理技术	The Ocean Cleanup 介绍 2021 年 System 002 海试达到概念验证，准备开始持续作业。	https://theoceancleanup.com/updates/successful-system-002-trial-validates-our-technology-and-launches-ongoing-great-pacific-garbage-patch-cleanup-operations/
+太平洋垃圾带清理	2021 年 System 002 海试	机构正式公布 System 002 概念验证	机构新闻稿介绍这个早期装置在太平洋垃圾带捕获塑料，宣布验证完成。	https://theoceancleanup.com/press/press-releases/the-ocean-cleanup-proves-viability-of-technology-with-system-002-removal-of-plastic-from-great-pacific-garbage-patch-to-begin-immediately/
+太平洋垃圾带清理	2021 年 System 002 海试	System 002 项目里程碑	里程碑记录 2021 年 System 002 在海上试验及其概念验证。	https://theoceancleanup.com/milestones/system-002/
+太平洋垃圾带清理	2023 年 System 03 首航	System 03 第一次下水作业	项目团队公开视频说明从 002 换到 03 的过程，并呈现 System 03 首航捕获作业。	https://www.youtube.com/watch?v=h1H6OXacUKI
+太平洋垃圾带清理	2023 年 System 03 首航	海上垃圾清理装置如何演进	机构说明 2023 年 8 月完成向 System 03 过渡，新装置于当月开展首次清理航次。	https://theoceancleanup.com/faq/how-has-the-concept-changed-over-time/

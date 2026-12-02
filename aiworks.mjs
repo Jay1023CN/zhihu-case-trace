@@ -47,7 +47,7 @@ export function createApp(env = process.env, upstream = fetch) {
   const sessions = new Map();
   let html = readFileSync(new URL("./dist/index.html", import.meta.url), "utf8");
   if (oauth) html = html.replace("<html ", '<html data-zhihu-collections="enabled" ');
-  const scriptHashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  const scriptHashes = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
     .map(([, body]) => `'sha256-${createHash("sha256").update(body).digest("base64")}'`).join(" ");
   const notices = readFileSync(new URL("./dist/docs/interface-licenses.txt", import.meta.url));
 

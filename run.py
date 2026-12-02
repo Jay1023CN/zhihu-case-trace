@@ -14,7 +14,7 @@ from zhihu_search import ZhihuQuotaExceeded, authenticated_cli, search
 
 
 ROOT = Path(__file__).resolve().parent
-ASSETS = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"),
+ASSETS = {"/": ("dist/index.html", "text/html"), "/index.html": ("dist/index.html", "text/html"),
           "/local_index.js": ("local_index.js", "text/javascript"),
           "/claim_alignment.js": ("claim_alignment.js", "text/javascript"),
           "/paste_import.js": ("paste_import.js", "text/javascript"),
@@ -42,8 +42,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-                         "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+                         "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                         "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         self.end_headers()
         self.wfile.write(payload)
 
