@@ -20,7 +20,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/
           "/paste_import.js": ("paste_import.js", "text/javascript"),
           "/assets/google-sans.woff2": ("assets/google-sans.woff2", "font/woff2"),
           "/assets/noto-sans-sc.woff2": ("assets/noto-sans-sc.woff2", "font/woff2"),
-          "/docs/mktbox-LICENSE.txt": ("docs/mktbox-LICENSE.txt", "text/plain"),
+          "/docs/interface-licenses.txt": ("docs/interface-licenses.txt", "text/plain"),
           "/styles.css": ("styles.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
 
 

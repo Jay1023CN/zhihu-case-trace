@@ -281,7 +281,10 @@ function renderHero(c,animate){
   const button=el("button","fd");button.type="button";button.dataset.doc=doc.id;
   button.setAttribute("aria-controls","first-proof");
   button.setAttribute("aria-pressed",String(state.doc?.id===doc.id));
-  button.append(el("small","",[doc.onlineSource||doc.platform,labels[doc.kind]].filter(Boolean).join(" · ")),el("span","",doc.graphLabel||doc.title));
+  const symbol=el("i","document-symbol");symbol.setAttribute("aria-hidden","true");
+  const caption=el("span","document-caption");
+  caption.append(el("small","",[doc.onlineSource||doc.platform,labels[doc.kind]].filter(Boolean).join(" · ")),el("span","document-title",doc.graphLabel||doc.title));
+  button.append(symbol,caption);
   button.onclick=()=>{pickDoc(doc.id);showProof(doc,true);};
   return button;
  }
@@ -330,7 +333,8 @@ function renderHero(c,animate){
   if(c.stats.unresolved)counts.push([c.stats.unresolved,"来源待确认"]);
   for(const [index,[count]] of counts.entries()){
    const segment=el("span",index===c.groups.length?"unresolved":"");
-   segment.style.flexGrow=String(count);distribution.append(segment);
+   for(let i=0;i<count;i++)segment.append(el("i"));
+   distribution.append(segment);
   }
   distribution.setAttribute("aria-label",counts.map(([count,label])=>`${label} ${count} 篇`).join("，"));
  }
@@ -404,7 +408,7 @@ function addCase(c){
  byId("cases").append(option);
  renderCase(state.data.cases.length-1);
 }
-function openMaterialEditor(){byId("open-import").click();}
+function openMaterialEditor(){byId("top-compare").click();}
 function showIntakeResult(result,example=false){
  importDialog.close();
  state.view="groups";
@@ -724,7 +728,7 @@ function downloadJSON(filename,record){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function setupImport(){
- const trigger=byId("open-import"),topCompare=byId("top-compare"),detailed=byId("import-form"),paste=byId("paste-form");
+ const trigger=byId("top-compare"),detailed=byId("import-form"),paste=byId("paste-form");
  const status=byId("import-status"),pasteStatus=byId("paste-status");
  const pasteInputs=[byId("paste-first"),byId("paste-second")],showFields=byId("show-fields"),showPaste=byId("enter-materials");
  const submits=[byId("analyze"),byId("paste-submit")];
@@ -764,9 +768,9 @@ function setupImport(){
   reference=null;
   setReferenceMode(null);showMode(previousDetailed);
  });
- trigger.hidden=false;topCompare.disabled=false;
+ trigger.disabled=false;
  if(state.data.searchProvider==="知乎")setupSearch();
- trigger.onclick=topCompare.onclick=()=>{
+ trigger.onclick=()=>{
   status.textContent="";pasteStatus.textContent="";
   importDialog.showModal();activeInput().focus();
  };
@@ -930,7 +934,6 @@ async function load(){
  setupImport();setupTopicSearch(data.searchProvider);
  byId("topic-search").hidden=false;
  samples.hidden=false;
- byId("sample-entry").onclick=event=>{event.preventDefault();focusSection(byId("sample-heading"),"nearest");};
  byId("first-proof-check").onclick=()=>{
   const panel=byId("claim-check");
   panel.open=true;
