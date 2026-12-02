@@ -15,8 +15,10 @@ for family, notice in [("google-sans", "Google-Sans-OFL.txt"), ("noto-sans-sc", 
     encoded = base64.b64encode((root / filename).read_bytes()).decode("ascii")
     css = css.replace(f"./{filename}", f"data:font/woff2;base64,{encoded}")
     license_text.append((root / "assets" / notice).read_text(encoding="utf-8"))
-html = html.replace("</body>", '<template id="font-licenses"><pre>' +
-                    escape("\n\n".join(license_text)) + "</pre></template></body>")
+license_text.append((root / "docs" / "mktbox-LICENSE.txt").read_text(encoding="utf-8"))
+html = html.replace('href="./docs/mktbox-LICENSE.txt"', 'href="#embedded-licenses"')
+html = html.replace("</body>", '<details class="frame foot" id="embedded-licenses"><summary>开源许可</summary><pre style="white-space:pre-wrap">' +
+                    escape("\n\n".join(license_text)) + "</pre></details></body>")
 scripts = ("local_index.js", "claim_alignment.js", "paste_import.js", "app.js")
 js = "\n".join((root / script).read_text(encoding="utf-8") for script in scripts)
 data = json.dumps(workbench(), ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")

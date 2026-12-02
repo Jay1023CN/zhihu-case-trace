@@ -21,9 +21,17 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class ZhihuQuotaExceeded(RuntimeError):
+    def __init__(self):
+        super().__init__("知乎搜索额度已用完。")
+
+
 def parse_response(payload):
-    if payload["Code"] not in (0, "0"):
-        raise ValueError("知乎搜索没有返回成功结果，错误码：" + str(payload["Code"]))
+    code = str(payload["Code"])
+    if code == "30002":
+        raise ZhihuQuotaExceeded()
+    if code != "0":
+        raise ValueError("知乎搜索没有返回成功结果，错误码：" + code)
     rows = payload["Data"]["Items"]
     if not isinstance(rows, list):
         raise ValueError("知乎搜索结果 Items 应为数组")
@@ -59,7 +67,14 @@ def _get(endpoint, params, secret):
 def cli_command(path, *args):
     result = subprocess.run([path, *args, "--timeout", "10s"], capture_output=True, text=True, timeout=12)
     if result.returncode:
-        raise ValueError(result.stderr.strip() or result.stdout.strip() or "知乎 CLI 请求失败。")
+        message = result.stderr.strip() or result.stdout.strip() or "知乎 CLI 请求失败。"
+        try:
+            error = json.loads(message)
+        except json.JSONDecodeError:
+            raise ValueError(message) from None
+        if isinstance(error, dict) and str(error.get("Code")) == "30002":
+            raise ZhihuQuotaExceeded()
+        raise ValueError(message)
     return json.loads(result.stdout)
 
 

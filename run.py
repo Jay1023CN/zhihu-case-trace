@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from engine import workbench
 from intake import analyze
 from topic_search import find_topic
-from zhihu_search import authenticated_cli, search
+from zhihu_search import ZhihuQuotaExceeded, authenticated_cli, search
 
 
 ROOT = Path(__file__).resolve().parent
@@ -20,6 +20,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/
           "/paste_import.js": ("paste_import.js", "text/javascript"),
           "/assets/google-sans.woff2": ("assets/google-sans.woff2", "font/woff2"),
           "/assets/noto-sans-sc.woff2": ("assets/noto-sans-sc.woff2", "font/woff2"),
+          "/docs/mktbox-LICENSE.txt": ("docs/mktbox-LICENSE.txt", "text/plain"),
           "/styles.css": ("styles.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
 
 
@@ -68,6 +69,8 @@ class Handler(BaseHTTPRequestHandler):
                 if result["case"] and self.zhihu_enabled:
                     result["case"]["candidateModel"] = "v2"
                 self.json(200, result)
+            except ZhihuQuotaExceeded as exc:
+                self.json(429, {"error": str(exc)})
             except HTTPError as exc:
                 message = (f"{provider}已限制当前请求频率（HTTP 429），请稍后再试。"
                            if exc.code == 429 else f"{provider}返回 HTTP {exc.code}。")
@@ -87,6 +90,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 rows = search(query, self.zhihu_secret, cli=self.zhihu_cli)
                 self.json(200, {"documents": rows})
+            except ZhihuQuotaExceeded as exc:
+                self.json(429, {"error": str(exc)})
             except HTTPError as exc:
                 self.json(502, {"error": f"知乎搜索返回 HTTP {exc.code}。"})
             except (URLError, TimeoutError, TimeoutExpired, KeyError, ValueError) as exc:

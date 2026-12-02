@@ -900,7 +900,6 @@ async function load(){
  state.sampleCount=data.cases.length;
  await initializeLibrary(data.library);
  const samples=byId("sample-links");
- samples.append(el("span","","示例"));
  data.cases.forEach((c,i)=>{
   byId("cases").add(new Option(c.title,String(i)));
   const button=el("button","",c.title.split("：")[0]);
