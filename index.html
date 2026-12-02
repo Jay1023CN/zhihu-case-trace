@@ -3,26 +3,34 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c1a3a"><title>知乎案例溯源</title>
-<link rel="stylesheet" href="./styles.css"><script defer src="./local_index.js"></script><script defer src="./claim_alignment.js"></script><script defer src="./app.js"></script>
+<link rel="stylesheet" href="./styles.css"><script defer src="./local_index.js"></script><script defer src="./claim_alignment.js"></script><script defer src="./paste_import.js"></script><script defer src="./app.js"></script>
 </head><body>
-<a class="skip" href="#main">跳到正文</a>
+<a class="skip" href="#quick-query">跳到话题搜索</a>
 <header class="mast"><div class="frame mast-inner">
 <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 9v8c0 7 15 7 15 14v8M24 9v30M39 9v8c0 7-15 7-15 14"/></svg><span>知乎案例溯源</span></div>
-<nav aria-label="页面导航"><a href="#workspace">案例</a><a href="#evaluation">评估</a></nav>
+<nav aria-label="页面导航"><a href="#workspace">来源</a><a href="#evaluation">评估</a></nav>
 </div></header>
 <section class="hero" aria-labelledby="intro-title"><div class="frame hero-inner">
-<div class="hero-head"><h1 id="intro-title"><span>几篇报道，</span><span>背后有几次实测？</span></h1><p>沿报道找回原帖，数清独立实测。</p>
-<div class="hero-actions"><button id="start-demo" type="button" aria-controls="first-proof" disabled>看看三篇报道引用了谁<span aria-hidden="true"> →</span></button><button id="open-import" type="button" aria-haspopup="dialog" aria-controls="import-dialog" hidden>分析我的材料</button></div></div>
+<div class="hero-head"><h1 id="intro-title"><span>几篇文章，</span><span>几份独立证据？</span></h1><p>顺着知乎帖子和报道找原文，分清哪些是转述，哪些真的有人单独测过。</p>
+<search id="topic-search" aria-labelledby="quick-label" hidden><form id="quick-topic"><label id="quick-label" for="quick-query">你想核实什么？</label><input id="quick-query" type="search" name="q" minlength="2" maxlength="120" required autocomplete="off" enterkeyhint="search" placeholder="输入问题或关键词"><button type="submit">查出处</button></form>
+<div class="hero-actions"><button id="open-import" type="button" aria-haspopup="dialog" aria-controls="import-dialog" hidden>粘贴文章</button><button id="quick-online" type="button" hidden>联网找资料</button><span id="library-size"></span></div>
+<p id="quick-status" role="status"></p></search>
+<nav id="sample-links" aria-label="试一个示例" hidden></nav></div>
 <p id="status" role="status" class="loading">正在加载案例…</p>
-<div id="hero-live" class="live" hidden>
+<section id="hero-live" class="live" aria-labelledby="hero-result-title" hidden>
+<div id="result-provider"></div><h2 id="hero-result-title" tabindex="-1"></h2><div class="tally" id="tally"></div>
 <div class="flow" id="flow"></div>
-<section id="first-proof" aria-label="引用依据" tabindex="-1" hidden><p id="first-proof-detail" role="status"></p><div class="proof-actions"><a id="first-proof-source" target="_blank" rel="noopener noreferrer">打开原文 ↗</a><button id="first-proof-next" type="button">查看完整对照</button><button id="first-proof-claim" type="button">核对一个数字</button></div></section>
-</div></div></section>
+<section id="first-proof" aria-label="引用依据" tabindex="-1" hidden>
+  <p id="first-proof-detail" role="status"></p>
+  <div class="proof-actions"><a id="first-proof-source" target="_blank" rel="noopener noreferrer">打开出处 ↗</a><button id="first-proof-next" type="button">查看文章详情</button></div>
+</section>
+<a id="all-sources" href="#workspace">查看全部文章和来源 <span aria-hidden="true">↓</span></a>
+</section></div></section>
 <main class="frame" id="main">
 <div id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
-<div class="case-tools"><label class="case-switch">切换案例<select id="cases"></select></label><details class="topic-search"><summary>查自己的话题</summary><form id="quick-topic" role="search" aria-label="查询本地资料"><label class="field" for="quick-query">话题或关键词<input id="quick-query" type="search" name="q" minlength="2" maxlength="120" required autocomplete="off" enterkeyhint="search" placeholder="例如：月球样品"></label><div class="topic-actions"><button type="submit">查找本地资料</button><button id="quick-online" type="button" hidden>联网找资料</button></div><p id="quick-status" role="status"></p></form></details></div>
-<h2 id="case-title"></h2><p id="description" class="lead"></p><div class="tally" id="tally" aria-live="polite"></div>
+<div class="case-tools"><label class="case-switch">切换案例<select id="cases"></select></label></div>
+<h2 id="case-title"></h2><p id="description" class="lead"></p>
 <div id="result-trail" hidden></div>
 <div class="workgrid">
 <section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">文章与来源</h3></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
@@ -37,7 +45,19 @@
 </section>
 </section>
 </div></main>
-<dialog id="import-dialog" aria-labelledby="import-heading"><div class="dialog-head"><h3 id="import-heading">导入我的材料</h3><button id="close-import" type="button" aria-label="关闭">关闭</button></div><div class="import-start"><button id="example" type="button">先跑两篇示例</button><button id="enter-materials" class="jump" type="button">我有文章要查</button></div><details class="file-exchange"><summary>JSON 文件</summary><div class="file-tools"><label class="field" for="import-file">从文件填入材料<input id="import-file" type="file" accept=".json,application/json"></label><button id="library-export" type="button">下载本地资料</button></div></details><form id="import-form"><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：这几篇帖子是不是同一次跑分"></label><div id="official-search" class="input-source" hidden>
+<dialog id="import-dialog" aria-labelledby="import-heading">
+<div class="dialog-head"><h3 id="import-heading">粘贴文章</h3><button id="close-import" type="button" aria-label="关闭">关闭</button></div>
+<form id="paste-form">
+  <p id="paste-help" class="note">每篇第一行放文章网址，下一行贴原文摘录。保留摘录中的引用链接。</p>
+  <div class="paste-pair">
+    <label class="field" for="paste-first">第一篇材料<textarea id="paste-first" required rows="3" aria-describedby="paste-help" placeholder="文章网址&#10;原文摘录"></textarea></label>
+    <label class="field" for="paste-second">第二篇材料<textarea id="paste-second" required rows="3" aria-describedby="paste-help" placeholder="文章网址&#10;原文摘录"></textarea></label>
+  </div>
+  <p id="paste-status" class="note" role="status"></p>
+  <div class="paste-actions"><button id="paste-submit" type="submit">分析两篇材料</button><button id="example" class="jump" type="button">先跑两篇示例</button></div>
+</form>
+<div class="import-modes"><button id="show-fields" type="button" class="jump" aria-controls="import-form">逐项填写或增加文章</button><button id="enter-materials" class="jump" type="button" aria-controls="paste-form">返回两篇粘贴</button></div>
+<details class="file-exchange"><summary>JSON 文件</summary><div class="file-tools"><label class="field" for="import-file">从文件填入材料<input id="import-file" type="file" accept=".json,application/json"></label><button id="library-export" type="button">下载本地资料</button></div></details><form id="import-form" hidden><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：这几篇帖子是不是同一次跑分"></label><div id="official-search" class="input-source" hidden>
 <div class="fields"><label class="field wide">在知乎搜索<input id="official-query" type="search" maxlength="120" placeholder="例如：5060 Ti 本地跑 Qwen 32B"></label></div>
 <button type="button" id="official-search-run">搜索</button><p id="official-search-status" class="note" role="status"></p>
 </div><div id="import-rows"></div><div class="form-tools"><button id="add-source" type="button">添加一篇</button></div><div class="import-submit"><p id="import-status" role="status" class="note"></p><button id="analyze" type="submit">开始分析</button></div></form></dialog>

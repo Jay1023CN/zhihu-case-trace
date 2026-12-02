@@ -17,7 +17,7 @@ for family, notice in [("google-sans", "Google-Sans-OFL.txt"), ("noto-sans-sc", 
     license_text.append((root / "assets" / notice).read_text(encoding="utf-8"))
 html = html.replace("</body>", '<template id="font-licenses"><pre>' +
                     escape("\n\n".join(license_text)) + "</pre></template></body>")
-scripts = ("local_index.js", "claim_alignment.js", "app.js")
+scripts = ("local_index.js", "claim_alignment.js", "paste_import.js", "app.js")
 js = "\n".join((root / script).read_text(encoding="utf-8") for script in scripts)
 data = json.dumps(workbench(), ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
 html = html.replace('<link rel="stylesheet" href="./styles.css">', "<style>" + css + "</style>")

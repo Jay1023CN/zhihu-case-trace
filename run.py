@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"),
           "/local_index.js": ("local_index.js", "text/javascript"),
           "/claim_alignment.js": ("claim_alignment.js", "text/javascript"),
+          "/paste_import.js": ("paste_import.js", "text/javascript"),
           "/assets/google-sans.woff2": ("assets/google-sans.woff2", "font/woff2"),
           "/assets/noto-sans-sc.woff2": ("assets/noto-sans-sc.woff2", "font/woff2"),
           "/styles.css": ("styles.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
