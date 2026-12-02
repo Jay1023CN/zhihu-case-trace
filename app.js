@@ -16,7 +16,7 @@ const factLabels = {hardware:"设备",gpu:"显卡",model:"模型",models:"模型
 function pickDoc(id,nav=false){
   const d=state.case.documents.find(x=>x.id===id); if(!d)return;
   state.doc=d;
-  for(const b of byId("graph").querySelectorAll("[data-doc]"))b.setAttribute("aria-pressed",String(b.dataset.doc===String(id)));
+  for(const b of document.querySelectorAll("#graph [data-doc],#flow [data-doc]"))b.setAttribute("aria-pressed",String(b.dataset.doc===String(id)));
   renderDetail();if(nav && matchMedia("(max-width:650px)").matches){const p=byId("inspector");p.focus({preventScroll:true});p.scrollIntoView({block:"start"});}
 }
 function meta(container,items){const values=items.filter(v=>v!==undefined&&v!==null&&v!=="");values.forEach((v,i)=>container.append(el("span","",(i?"· ":"")+v)));}
@@ -75,7 +75,11 @@ function renderModelSignals(c,d,root){
 }
 function renderDetail(){
  const {case:c,doc:d}=state;const root=byId("detail");root.replaceChildren();if(!d){line(root,"note","还没有可看的文章。");return;}
- const m=el("div","detail-meta");meta(m,[d.platform,d.author,d.date]);root.append(m,el("h4","",d.title));line(root,"",d.summary);
+ const gi=c.groups.findIndex(g=>g.documents.includes(d.id)),size=gi<0?0:c.groups[gi].documents.length;
+ const first=["original","firsthand","primary","independent_claim"].includes(d.kind);
+ const [vcls,vtext]=gi<0?["warn","暂时无法判断：没找到它和其他文章的关联线索。"]:size===1?["ok","这篇自成一个来源，算 1 次独立实测。"]:first?["ok","这篇是原始记录，其他几篇都出自它。"]:["dup","这篇是转述，和来源 "+(gi+1)+" 里的其他文章是同一次实验，不能重复计算。"];
+ const verdict=el("p","verdict "+vcls,vtext);
+ const m=el("div","detail-meta");meta(m,[d.platform,d.author,d.date]);root.append(verdict,m,el("h4","",d.title));line(root,"",d.summary);
  const url=safeURL(d.url);if(url){const a=el("a","source-link","阅读原文");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","在新标签页阅读原文："+d.title);root.append(a);}
  const facts=Object.entries(d.facts||{}).filter(([,v])=>textValue(v)!=="");if(facts.length){root.append(el("div","subhead","关键细节"));const dl=el("dl","facts");for(const [k,v] of facts)dl.append(el("dt","",factLabels[k]||k),el("dd","",textValue(v)));root.append(dl);}
  const related=c.edges.filter(e=>e.from===d.id||e.to===d.id);
@@ -90,8 +94,8 @@ function renderHero(c){
  const seen=new Set();let n=0;
  const add=(docs,unresolved,label)=>{
   if(!docs.length)return;
-  const g=el("div","fg"+(unresolved?" pending":""));const col=el("div","fg-docs");
-  for(const d of docs){const b=el("button","fd");b.type="button";b.dataset.doc=String(d.id);b.append(el("small","",[d.platform,labels[d.kind]].filter(Boolean).join(" · ")),el("span","",d.title));
+  const g=el("div","fg"+(unresolved?" pending":""));g.dataset.g=String(flow.children.length);g.addEventListener("mouseenter",()=>flow.dataset.hot=g.dataset.g);g.addEventListener("mouseleave",()=>delete flow.dataset.hot);const col=el("div","fg-docs");
+  for(const d of docs){const b=el("button","fd");b.type="button";b.dataset.doc=String(d.id);b.setAttribute("aria-pressed",String(state.doc?.id===d.id));b.append(el("small","",[d.platform,labels[d.kind]].filter(Boolean).join(" · ")),el("span","",d.title));
    b.addEventListener("click",()=>{pickDoc(d.id,true);byId("workspace").scrollIntoView({behavior:"smooth",block:"start"});});col.append(b);}
   const node=el("div","fn");node.append(el("b","",label),el("small","",unresolved?"来源待确认":docs.length>1?docs.length+" 篇 → 1 次实测":"1 篇 = 1 次实测"));
   g.append(col,node);flow.append(g);
@@ -112,12 +116,16 @@ function drawFlow(animate){
  let k=0;
  for(const g of flow.querySelectorAll(".fg")){const nb=g.querySelector(".fn").getBoundingClientRect(),ex=nb.left-box.left,ey=nb.top+nb.height/2-box.top;
   for(const d of g.querySelectorAll(".fd")){const r=d.getBoundingClientRect(),sx=r.right-box.left,sy=r.top+r.height/2-box.top,mx=sx+(ex-sx)*.55;
-   const p=document.createElementNS(ns,"path");p.setAttribute("d",`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`);p.setAttribute("class",g.classList.contains("pending")?"ln pend":"ln");
+   const p=document.createElementNS(ns,"path");p.setAttribute("d",`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`);p.setAttribute("class",g.classList.contains("pending")?"ln pend":"ln");p.dataset.g=g.dataset.g;
    if(animate){p.style.setProperty("--len","600");p.style.animationDelay=(k++*70)+"ms";p.classList.add("draw");}svg.append(p);}}
  old.replaceWith(svg);
 }
 addEventListener("resize",()=>{if(byId("flow")?.children.length)drawFlow(false);});
-function renderCase(i){
+function renderTabs(i){
+ const box=byId("case-tabs");box.replaceChildren();
+ state.data.cases.forEach((c,k)=>{const b=el("button","tab",c.title.split(/[：:]/)[0]);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===i));b.title=c.title;b.addEventListener("click",()=>{state.view="groups";renderCase(k);});box.append(b);});
+}
+function renderCase(i){renderTabs(i);
  const c=state.data.cases[i];state.case=c;state.doc=c.documents[0]||null;byId("cases").selectedIndex=i;byId("case-title").textContent=c.title;byId("description").textContent=c.description||"";byId("case-note").textContent=c.caseNote||"归组只回答“这些文章是不是同一次实测”，不判断测试结果是否属实、能否复现。";byId("boundary").open=false;
  renderHero(c);
  renderGraph();renderDetail();
@@ -126,7 +134,7 @@ function renderEvaluation(v){
  const p=byId("metrics");p.replaceChildren();if(!v){line(p,"note","还没有评估结果。");return;}
  const wrap=el("div","table-wrap"),table=el("table","result-table");table.append(el("caption","",v.pairs+" 对已标注文章对 · 同源 "+v.positive+" 对，非同源 "+v.negative+" 对"));const head=el("thead"),h=el("tr");for(const title of ["方法","查准率","召回率","F1","误合并","漏合并"]){const cell=el("th","",title);cell.scope="col";h.append(cell);}head.append(h);table.append(head);const body=el("tbody");
  for(const [name,x] of [["基线",v.baseline],["溯源算法",v.engine]]){if(!x)continue;const r=el("tr");const rowhead=el("th","",name);rowhead.scope="row";r.append(rowhead);for(const value of [percent(x.precision),percent(x.recall),percent(x.f1),x.fp,x.fn])r.append(el("td","",value??"—"));body.append(r);}table.append(body);wrap.append(table);p.append(wrap);
- const bars=el("div","bars");bars.append(el("h3","","找回了多少对同源文章"));
+ const bars=el("div","bars");bars.append(el("h3","","找回了多少对同源文章"),el("p","takeaway",`在 ${v.pairs} 对人工标注的文章里，溯源算法找出了 ${v.engine.tp} 对同源，没有一对判错；只比文字相似度的话，只找出 ${v.baseline.tp} 对。`));
  for(const [name,x,cls] of [["基线",v.baseline,""],["溯源算法",v.engine,"hi"]]){if(!x)continue;const row=el("div","bar "+cls),track=el("div","track"),fill=el("div","fill");fill.style.width=Math.round((x.recall||0)*100)+"%";track.append(fill);row.append(el("span","bn",name),track,el("strong","",percent(x.recall)),el("small","","误合并 "+x.fp));bars.append(row);}
 
  if(v.sweep){
@@ -208,13 +216,13 @@ async function setupSearch(){
  }catch{}
 }
 function setupImport(){
- if(location.protocol==="file:"||window.__TRACE_DATA__)return;
- const trigger=byId("open-import");trigger.hidden=false;void setupSearch();
- trigger.onclick=()=>{if(!fields.children.length){sourceForm();sourceForm();}importDialog.showModal();};
+ if(location.protocol==="file:"||window.__TRACE_DATA__){byId("import-hint").hidden=false;return;}
+ const heroBtn=byId("hero-import"),trigger=heroBtn;heroBtn.hidden=false;void setupSearch();
+ trigger.onclick=heroBtn.onclick=()=>{if(!fields.children.length){sourceForm();sourceForm();}importDialog.showModal();};
  byId("close-import").onclick=()=>importDialog.close();byId("add-source").onclick=()=>{sourceForm();fields.lastChild.querySelector("input").focus();};
  byId("example").onclick=()=>{const chosen=state.data.cases[0];fields.replaceChildren();for(const d of chosen.documents.slice(0,2))sourceForm({...d,summary:d.summary+((d.refs||[]).length?"\n引用链接："+d.refs.map(r=>r.url).join(" "):"")});byId("import-title").value="我的案例";byId("import-status").textContent="已填入示例，可以直接分析，也可以换成自己的摘录。";};
  byId("import-form").onsubmit=async event=>{event.preventDefault();const msg=byId("import-status"),submit=byId("analyze");submit.disabled=true;msg.textContent="正在分析…";
- try{const documents=[...fields.children].map(c=>Object.fromEntries([...c.querySelectorAll("[name]")].map(input=>[input.name,input.value.trim()])));const res=await fetch("./api/analyze",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({title:byId("import-title").value.trim()||"我的案例",documents})});if(!res.ok){const info=await res.text();let detail;try{const parsed=JSON.parse(info);detail=parsed.error||parsed.message;}catch{}throw new Error(detail||"HTTP "+res.status);}const c=await res.json();if(!c||!Array.isArray(c.documents)||!Array.isArray(c.groups))throw new Error("服务返回的结果不完整");state.data.cases.push(c);const i=state.data.cases.length-1;const o=el("option","",c.title);o.value=String(i);byId("cases").append(o);state.view="groups";renderCase(i);msg.textContent="分析完成";importDialog.close();byId("cases").focus();byId("workspace").scrollIntoView({block:"start"});}catch(err){msg.textContent="分析失败："+err.message;}finally{submit.disabled=false;}};
+ try{const documents=[...fields.children].map(c=>Object.fromEntries([...c.querySelectorAll("[name]")].map(input=>[input.name,input.value.trim()])));const res=await fetch("./api/analyze",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({title:byId("import-title").value.trim()||"我的案例",documents})});if(!res.ok){const info=await res.text();let detail;try{const parsed=JSON.parse(info);detail=parsed.error||parsed.message;}catch{}throw new Error(detail||"HTTP "+res.status);}const c=await res.json();if(!c||!Array.isArray(c.documents)||!Array.isArray(c.groups))throw new Error("服务返回的结果不完整");state.data.cases.push(c);const i=state.data.cases.length-1;const o=el("option","",c.title);o.value=String(i);byId("cases").append(o);state.view="groups";renderCase(i);msg.textContent="分析完成";importDialog.close();byId("cases").focus();byId("try").scrollIntoView({block:"start"});}catch(err){msg.textContent="分析失败："+err.message;}finally{submit.disabled=false;}};
 }
 async function load(){
  const status=byId("status");try{
