@@ -39,12 +39,17 @@
     return [...new Set([doc.summary, doc.text, doc.content, doc.body].filter(value => typeof value === "string" && value.trim()))];
   }
 
+  const manualLabel = "用户补充出处 · 待复核";
+  const manualEvidence = "用户将此材料列为出处，引用关系仍待复核。";
+
   function refsOf(doc) {
     const refs = new Map();
     for (const entry of doc.refs || []) {
       const ref = typeof entry === "string" ? {url: entry} : entry;
-      if (ref && urlKey(ref.url)) refs.set(urlKey(ref.url), {
-        url: ref.url, evidence: ref.evidence || "材料的来源记录列出了这个网址。",
+      const key = ref && urlKey(ref.url);
+      if (key && (!refs.has(key) || refs.get(key).manual)) refs.set(key, {
+        url: ref.url, evidence: ref.evidence || (ref.manual === true ? manualEvidence : "材料的来源记录列出了这个网址。"),
+        ...(ref.manual === true ? {manual: true, ...(ref.excerpt ? {excerpt: ref.excerpt} : {})} : {}),
         ...(webURL(ref.sourceUrl) ? {sourceUrl: ref.sourceUrl} : {})
       });
     }
@@ -222,7 +227,9 @@
         if (kind !== "unknown" && doc.kind !== (kind === "repost" ? "mirror" : kind)) doc.kind = "unknown";
       }
       const refs = new Map(doc.refs.map(ref => [urlKey(ref.url), ref]));
-      for (const [target, ref] of refsOf(row)) if (!refs.has(target)) refs.set(target, ref);
+      for (const [target, ref] of refsOf(row)) {
+        if (!refs.has(target) || refs.get(target).manual && !ref.manual) refs.set(target, ref);
+      }
       doc.refs = [...refs.values()];
     }
     return [...docs.values()];
@@ -231,7 +238,8 @@
   function analyze(title, rows) {
     const documents = normalizeDocuments(rows);
     const byURL = new Map(documents.map(doc => [urlKey(doc.url), doc]));
-    const outgoing = new Map(documents.map(doc => [doc.id, doc.refs.map(ref => byURL.get(urlKey(ref.url))).filter(Boolean)]));
+    const recorded = new Map(documents.map(doc => [doc.id, doc.refs.filter(ref => !ref.manual)]));
+    const outgoing = new Map(documents.map(doc => [doc.id, recorded.get(doc.id).map(ref => byURL.get(urlKey(ref.url))).filter(Boolean)]));
     function reaches(start, end, seen = new Set()) {
       if (start === end) return true;
       if (seen.has(start)) return false;
@@ -241,7 +249,7 @@
     function rootFor(doc) {
       if (doc.kind === "original") return doc.id;
       const targets = outgoing.get(doc.id);
-      if (!["report", "mirror"].includes(doc.kind) || doc.refs.length !== 1 || targets.length !== 1) return null;
+      if (!["report", "mirror"].includes(doc.kind) || recorded.get(doc.id).length !== 1 || targets.length !== 1) return null;
       const target = targets[0];
       return reaches(target.id, doc.id) ? null : rootFor(target);
     }
@@ -254,25 +262,91 @@
       for (const ref of doc.refs) {
         const target = byURL.get(urlKey(ref.url));
         if (!target) continue;
-        const inherited = doc.kind !== "original" && roots.get(doc.id) && roots.get(doc.id) === roots.get(target.id);
+        const inherited = !ref.manual && doc.kind !== "original" && roots.get(doc.id) && roots.get(doc.id) === roots.get(target.id);
         const relation = inherited ? (doc.kind === "mirror" ? "duplicate" : "derived") : "reference";
-        const label = {duplicate: "标注转载 · 出处明确", derived: "转述 · 出处明确", reference: "材料中提及的出处"}[relation];
+        const label = ref.manual ? manualLabel : {duplicate: "标注转载 · 出处明确", derived: "转述 · 出处明确", reference: "材料中提及的出处"}[relation];
         const reasons = [ref.evidence];
         if (reaches(target.id, doc.id)) reasons.push("这些材料构成相互引用，独立来源仍需核对。");
         edges.push({from: doc.id, to: target.id, relation, label, reasons,
+                    ...(ref.manual ? {manual: true, ...(ref.excerpt ? {excerpt: ref.excerpt} : {})} : {}),
                     ...(ref.sourceUrl ? {sourceUrl: ref.sourceUrl} : {})});
       }
     }
     const unresolved = documents.filter(doc => !roots.get(doc.id)).map(doc => doc.id);
     const heading = String(title || "").trim() || "本地材料";
-    let hash = 2166136261;
-    for (const ch of [heading, ...byURL.keys()].join("\n")) hash = Math.imul(hash ^ ch.codePointAt(0), 16777619);
-    return {id: "local-" + (hash >>> 0).toString(36), title: heading, sourceProvider: "本地资料库",
+    return {id: "local-" + stableHash([heading, ...byURL.keys()].join("\n")), title: heading, sourceProvider: "本地资料库",
             description: "根据本地材料中的明确网址和来源标注整理。",
             caseNote: "相同原文网址只计一次。明确标作一手的材料单独成组；有唯一可追溯出处的转述或转载可以随该组展示。文中提及、互引、多来源和文本近似均保留核查空间。",
             documents, groups, edges, unresolved, suggestions: [],
             stats: {documents: documents.length, baseline: documents.length, experiments: groups.length, unresolved: unresolved.length}};
   }
 
-  globalThis.LocalTrace = Object.freeze({urlKey, search, related, prepare: normalizeDocuments, analyze});
+  function stableHash(value) {
+    let hash = 2166136261;
+    for (const ch of value) hash = Math.imul(hash ^ ch.codePointAt(0), 16777619);
+    return (hash >>> 0).toString(36);
+  }
+
+  function sourceEdge(c, article, key) {
+    const target = c.documents.find(doc => urlKey(doc.url) === key);
+    return target && c.edges.some(edge => edge.from === article.id && edge.to === target.id);
+  }
+
+  function addSource(c, article, source, excerpt) {
+    const key = urlKey(source.url);
+    let target = c.documents.find(doc => urlKey(doc.url) === key);
+    const added = !target;
+    if (added) {
+      const base = "source-" + stableHash(key);
+      let id = base, suffix = 2;
+      const ids = new Set(c.documents.map(doc => doc.id));
+      while (ids.has(id)) id = base + "-" + suffix++;
+      target = {id, title: source.title, summary: source.summary, url: source.url, kind: "unknown",
+                platform: webURL(source.url).hostname, facts: {"材料性质": manualLabel}, refs: []};
+    }
+    const ref = {url: target.url, manual: true, evidence: manualEvidence, ...(excerpt ? {excerpt} : {})};
+    const refs = article.refs || [];
+    const updated = refs.some(r => r?.manual === true && urlKey(r.url) === key) ? article :
+      {...article, refs: [...refs, ref]};
+    const documents = c.documents.map(doc => doc.id === article.id ? updated : doc);
+    if (added) documents.push(target);
+    const edge = {from: article.id, to: target.id, relation: "reference", manual: true,
+                  label: manualLabel, reasons: [manualEvidence], ...(excerpt ? {excerpt} : {})};
+    const unresolved = added ? [...c.unresolved, target.id] : c.unresolved;
+    return {result: {...c, documents, edges: [...c.edges, edge], unresolved,
+                     stats: added ? {...c.stats, documents: documents.length, baseline: c.stats.baseline + 1,
+                                     unresolved: unresolved.length} : c.stats}, records: [updated, target]};
+  }
+
+  function attachSource(currentCase, articleId, parsedSource) {
+    const article = currentCase.documents.find(doc => doc.id === articleId);
+    if (!article) throw new Error("当前结果里找不到所选文章。");
+    const key = urlKey(parsedSource?.url);
+    if (!key || !parsedSource.title?.trim() || !parsedSource.summary?.trim()) throw new Error("请补全出处的原文链接、标题和摘录。");
+    if (key === urlKey(article.url)) throw new Error("原文章不能作为自己的补充出处。");
+    if (sourceEdge(currentCase, article, key)) throw new Error("该文章已经连接到这个出处。");
+    return addSource(currentCase, article, parsedSource, parsedSource.summary);
+  }
+
+  function restoreSources(currentCase, records) {
+    const saved = new Map(Array.from(records, doc => [urlKey(doc.url), doc]));
+    const found = new Map(currentCase.documents.map(doc => [urlKey(doc.url), doc]));
+    let result = currentCase;
+    for (const [articleKey, current] of found) {
+      let article = current;
+      for (const ref of saved.get(articleKey)?.refs || []) {
+        if (ref?.manual !== true) continue;
+        const key = urlKey(ref.url);
+        const target = found.get(key) || saved.get(key);
+        if (!key || key === articleKey || !target || sourceEdge(result, article, key)) continue;
+        const addition = addSource(result, article, target, ref.excerpt);
+        result = addition.result;
+        [article] = addition.records;
+        found.set(key, addition.records[1]);
+      }
+    }
+    return result;
+  }
+
+  globalThis.LocalTrace = Object.freeze({urlKey, search, related, prepare: normalizeDocuments, analyze, attachSource, restoreSources});
 })();

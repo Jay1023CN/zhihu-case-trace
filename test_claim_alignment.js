@@ -95,6 +95,19 @@ test("two different readings for one setup, or different models, forbid a comput
   assert.equal(models.calculation,undefined);assert.notEqual(models.status,"supported");
 });
 
+test("a supplied source excerpt is scoped to its manual citation",()=>{
+  const claim="北岸站浮标水深为12米。";
+  const c=fixture([["观测报道",claim,[]],["现场水文","北岸站浮标水深为10米。"]]);
+  const [article,source]=c.documents;
+  article.refs=[{url:source.url,manual:true,excerpt:claim}];
+  const result=align(c,article.id,claim);
+  assert.equal(result.status,"supported");
+  assert.equal(result.right.origin,"excerpt");
+  assert.equal(result.right.text,claim);
+  assert.equal(result.path.at(-1).excerpt,claim);
+  assert.equal(source.summary,"北岸站浮标水深为10米。");
+});
+
 test("audit prioritizes drift, unresolved scope, missing evidence and supported readings, keeping exact locations",()=>{
   const text="请参见附录。北岸站传感器响应延迟为250毫秒。北岸站浮标水深为12米。北岸站浮标定位成功率为90%。水泵功率为20瓦。";
   const c=fixture([["🛰️监测报道",text,[1,2]],["现场水文","北岸站浮标水深为10米。北岸站传感器响应延迟为0.25秒。"],

@@ -86,3 +86,55 @@ test("a supplied full-text record preserves its real URL citation", () => {
   assert.deepEqual(search("正文原本完全不相干",[reportBody,original]),[]);
   assert.notEqual(c.id,analyze("另一批",[original]).id);
 });
+
+test("supplementing a saved source preserves its official identity and keeps pasted evidence on that edge", () => {
+  const current = analyze("来源复核", [report, original, second]);
+  const [article, primary, existing] = current.documents;
+  const pasted = {...second, url:second.url+"&utm_source=note", title:"改写标题", summary:"用户抄录了另一段原文。", kind:"unknown"};
+  const {result, records} = LocalTrace.attachSource(current, article.id, pasted);
+  const edge = result.edges.at(-1);
+  assert.equal(result.documents[2], existing);
+  assert.equal(result.groups, current.groups);
+  assert.equal(result.stats, current.stats);
+  assert.equal(result.edges[0], current.edges[0]);
+  assert.deepEqual([edge.from,edge.to,edge.relation,edge.manual,edge.excerpt],
+                   [article.id,existing.id,"reference",true,pasted.summary]);
+  assert.equal(records[0].refs.at(-1).excerpt, pasted.summary);
+  assert.equal(records[1],existing);
+  assert.throws(()=>LocalTrace.attachSource(result, article.id, pasted), /已经/);
+  assert.throws(()=>LocalTrace.attachSource(result, article.id, {...pasted,url:article.url}), /自己/);
+  assert.throws(()=>LocalTrace.attachSource(result, article.id, primary), /已经/);
+  const offline = analyze("再打开", result.documents);
+  assert.deepEqual(offline.groups,current.groups);
+  assert.equal(offline.edges.find(e=>e.manual).excerpt,pasted.summary);
+  assert.equal(offline.edges.find(e=>!e.manual).relation,"derived");
+  const refreshed = analyze("刷新", [second, report, original]);
+  const restored = LocalTrace.restoreSources(refreshed, [records[0]]);
+  assert.deepEqual(restored.edges.at(-1),{...edge,from:"local-2",to:"local-1"});
+  assert.equal(restored.documents[0].summary,second.summary);
+  assert.equal(LocalTrace.restoreSources(restored,records),restored);
+});
+
+test("only reachable supplements return after refresh, with stable IDs, and official citations retain priority", () => {
+  const first = {...report,kind:"unknown",summary:"报道列出了一个结论。"};
+  const current = analyze("联网结果",[first,second]);
+  const saved = LocalTrace.attachSource(current,current.documents[0].id,{...original,kind:"unknown"});
+  const target = saved.records[1];
+  assert.equal(target.kind,"unknown");
+  assert.deepEqual(saved.result.unresolved,[...current.unresolved,target.id]);
+  assert.equal(saved.result.stats.experiments,current.stats.experiments);
+  assert.equal(saved.result.stats.documents,current.stats.documents+1);
+  const reordered = analyze("重查",[second,first]);
+  const restored = LocalTrace.restoreSources(reordered,saved.records);
+  assert.equal(restored.documents.at(-1).id,target.id);
+  assert.deepEqual(restored.edges.map(e=>[e.from,e.to]),[["local-2",target.id]]);
+  const fresh = analyze("官网已有准确脚注",[{...first,refs:[{url:original.url,evidence:"官方脚注 7"}]},original]);
+  assert.equal(LocalTrace.restoreSources(fresh,saved.records),fresh);
+  assert.equal(fresh.edges[0].manual,undefined);
+  assert.deepEqual(fresh.edges[0].reasons,["官方脚注 7"]);
+  const other = analyze("无关检索",[second]);
+  assert.equal(LocalTrace.restoreSources(other,saved.records),other);
+  const collided = {...current,documents:current.documents.map((doc,i)=>i===1?{...doc,id:target.id}:doc)};
+  const again = LocalTrace.attachSource(collided,collided.documents[0].id,original);
+  assert.notEqual(again.records[1].id,target.id);
+});

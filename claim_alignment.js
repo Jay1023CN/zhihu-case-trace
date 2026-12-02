@@ -293,7 +293,8 @@
     for (const doc of c.documents) edges.set(doc.id,new Map());
     for (const e of c.edges || []) {
       if (!["reference","derived"].includes(e.relation) || !docs.has(e.from) || !docs.has(e.to)) continue;
-      edges.get(e.from).set(e.to,{from:e.from,to:e.to,evidence:(e.reasons || []).join("；") || e.label,sourceUrl:e.sourceUrl || docs.get(e.from).url});
+      edges.get(e.from).set(e.to,{from:e.from,to:e.to,evidence:(e.reasons || []).join("；") || e.label,sourceUrl:e.sourceUrl || docs.get(e.from).url,
+        ...(e.manual ? {manual:true,excerpt:e.excerpt} : {})});
     }
     const key=url=>typeof url==="string" && /^https?:\/\//i.test(url) ? (globalThis.LocalTrace?.urlKey(url) ?? url) : "";
     const urls=new Map(c.documents.map(d=>[key(d.url),d.id]));
@@ -302,7 +303,8 @@
         if (!ref) continue;
         const target=urls.get(key(typeof ref==="string"?ref:ref.url));
         if (target && ref && key(typeof ref==="string"?ref:ref.url) && target!==doc.id) edges.get(doc.id).set(target,{from:doc.id,to:target,
-          evidence:ref.evidence || "材料明确列出这个来源网址。",sourceUrl:ref.sourceUrl || doc.url});
+          evidence:ref.evidence || "材料明确列出这个来源网址。",sourceUrl:ref.sourceUrl || doc.url,
+          ...(ref.manual ? {manual:true,excerpt:ref.excerpt} : {})});
       }
     }
     const paths=new Map([[start,[]]]),queue=[start];
@@ -322,10 +324,10 @@
     });
   }
 
-  function documentSentences(doc) {
+  function documentSentences(doc, excerpt) {
     const seen=new Set(),records=[];
-    for (const origin of sourceFields(doc)) {
-      for (const sentence of sentences(doc[origin])) {
+    for (const origin of excerpt?["excerpt"]:sourceFields(doc)) {
+      for (const sentence of sentences(excerpt||doc[origin])) {
         const key=sentence.text.normalize("NFKC").replace(/\s+/g," ").replace(/[.!。！；;]+$/u,"").trim();
         if (!key || seen.has(key)) continue;
         seen.add(key);
@@ -346,7 +348,7 @@
       const path=paths.get(doc.id);
       if (!path) continue;
       const signalTieBreak=(doc.signals || []).some(signal=>setupSignals.has(signal))?0.1:0;
-      for (const sentence of documentSentences(doc)) {
+      for (const sentence of documentSentences(doc,path.at(-1).excerpt)) {
         if (!texts.has(sentence.text)) texts.set(sentence.text,prepareText(sentence.text));
         const prepared=texts.get(sentence.text);
         const entry={doc,path,sentence,prepared,offset:signalTieBreak-(path.length-1)*0.5-(sentence.origin==="title"?1:0)};

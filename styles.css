@@ -68,6 +68,8 @@ h1 span{display:block}
 #first-proof-detail{color:#f1f5ff;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
 .proof-actions{gap:4px 18px;margin-top:3px}
 .proof-actions a,.proof-actions button{display:inline-flex;align-items:center;min-height:44px;border:0;padding:4px 0;background:transparent;color:#ffe0a1;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.detail-actions a,.detail-actions button{min-height:44px;display:inline-flex;align-items:center}
 .case-tools{align-items:start;gap:8px 30px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line-strong)}
 #topic-search{display:block;margin-top:28px;max-width:480px}
 #quick-topic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 8px}
@@ -253,7 +255,9 @@ body:has(dialog[open]){overflow:hidden}
 .proof-basis{display:block;color:#b9c6e4;font-size:13px;margin-top:4px}
 #first-proof:focus-visible{outline:2px solid #aac5ff;outline-offset:3px}
 #first-proof-detail strong{font-weight:690}
-#first-proof-detail a{color:#ffe0a1}
+#first-proof-citations{overflow-wrap:anywhere}
+#first-proof-citations:empty{display:none}
+#first-proof-citations a{color:#ffe0a1}
 .file-exchange,.claim-panel{margin-block:14px;border-block:1px solid var(--line);padding:4px 0}
 .file-exchange summary,.claim-panel>summary{min-height:44px;padding:10px 0;font-weight:650}
 .file-tools,.claim-actions{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px;margin-block:8px 12px}
@@ -286,6 +290,8 @@ body:has(dialog[open]){overflow:hidden}
 .paste-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 8px}
 .paste-pair textarea{min-height:104px;resize:vertical;line-height:1.5}
 .paste-actions,.import-modes{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.paste-pair:has(label[hidden]){grid-template-columns:minmax(0,1fr)}
+#reference-context{margin-block:5px 8px;font-weight:650;overflow-wrap:anywhere}
 .paste-actions{margin-block:10px 6px}
 #paste-submit{min-height:44px;border:0;border-radius:8px;padding:9px 14px;font-weight:650}
 #paste-submit{background:var(--blue);color:#fff}
