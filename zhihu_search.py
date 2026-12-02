@@ -6,6 +6,7 @@ import time
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from engine import url_key
 from intake import source_url
 
 
@@ -21,9 +22,26 @@ def parse_response(payload):
     if payload["Code"] not in (0, "0"):
         raise ValueError("知乎搜索没有返回成功结果，错误码：" + str(payload["Code"]))
     rows = payload["Data"]["Items"]
-    return [{"title": row["Title"], "url": source_url(row["Url"]),
-             "summary": (row.get("ContentText") or "").strip()[:5000], "kind": "unknown"}
-            for row in rows if row.get("Title") and row.get("Url") and row.get("ContentText")]
+    if not isinstance(rows, list):
+        raise ValueError("知乎搜索结果 Items 应为数组")
+    documents, seen = [], set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("知乎搜索结果条目应为对象")
+        if not all(isinstance(row.get(key), str) and row[key].strip() for key in ("Title", "Url", "ContentText")):
+            continue
+        url = source_url(row["Url"])
+        key = url_key(url)
+        if key in seen:
+            continue
+        seen.add(key)
+        author = row.get("AuthorName", "")
+        if not isinstance(author, str):
+            raise ValueError("知乎搜索结果的作者字段应为文字")
+        documents.append({"title": row["Title"].strip()[:200], "url": url,
+                          "summary": row["ContentText"].strip()[:5000], "kind": "unknown",
+                          "author": author.strip()[:100]})
+    return documents
 
 
 def _get(endpoint, params, secret):

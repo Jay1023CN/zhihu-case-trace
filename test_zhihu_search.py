@@ -1,10 +1,17 @@
 import unittest
 from unittest.mock import patch
 
-from zhihu_search import check_quota
+from zhihu_search import check_quota, parse_response
 
 
 class QuotaTests(unittest.TestCase):
+    def test_search_preserves_author_and_original_attribution_url(self):
+        url = "https://zhuanlan.zhihu.com/p/123?utm_source=official"
+        row = {"Url": url, "Title": "测试记录", "ContentText": "公开摘要", "AuthorName": "作者甲"}
+        payload = {"Code": 0, "Data": {"Items": [row, {**row, "Url": "https://www.zhihu.com/p/123"}]}}
+        self.assertEqual(parse_response(payload), [{"url": url, "title": "测试记录", "summary": "公开摘要",
+                                                    "kind": "unknown", "author": "作者甲"}])
+
     @patch("zhihu_search._get")
     def test_missing_is_not_zero(self, get):
         get.return_value = {"Code": 0, "Data": [{"APIID": "zhihu_search", "RemainingQuota": 0}]}

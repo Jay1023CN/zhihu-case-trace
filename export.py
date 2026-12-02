@@ -1,4 +1,6 @@
+import base64
 import json
+from html import escape
 from pathlib import Path
 
 from engine import workbench
@@ -7,10 +9,20 @@ from engine import workbench
 root = Path(__file__).resolve().parent
 html = (root / "index.html").read_text(encoding="utf-8")
 css = (root / "styles.css").read_text(encoding="utf-8")
-js = (root / "app.js").read_text(encoding="utf-8")
+license_text = []
+for family, notice in [("google-sans", "Google-Sans-OFL.txt"), ("noto-sans-sc", "Noto-Sans-SC-OFL.txt")]:
+    filename = f"assets/{family}.woff2"
+    encoded = base64.b64encode((root / filename).read_bytes()).decode("ascii")
+    css = css.replace(f"./{filename}", f"data:font/woff2;base64,{encoded}")
+    license_text.append((root / "assets" / notice).read_text(encoding="utf-8"))
+html = html.replace("</body>", '<template id="font-licenses"><pre>' +
+                    escape("\n\n".join(license_text)) + "</pre></template></body>")
+scripts = ("local_index.js", "claim_alignment.js", "app.js")
+js = "\n".join((root / script).read_text(encoding="utf-8") for script in scripts)
 data = json.dumps(workbench(), ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
 html = html.replace('<link rel="stylesheet" href="./styles.css">', "<style>" + css + "</style>")
-html = html.replace('<script defer src="./app.js"></script>', "")
+for script in scripts:
+    html = html.replace(f'<script defer src="./{script}"></script>', "")
 if "</body>" not in html:
     raise SystemExit("缺少导出脚本插入位置")
 html = html.replace("</body>", "<script>window.__TRACE_DATA__=" + data + ";\n" + js + "\n</script></body>")

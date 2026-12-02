@@ -8,18 +8,23 @@ from urllib.parse import parse_qs, urlsplit
 
 from engine import workbench
 from intake import analyze
+from topic_search import find_topic
 from zhihu_search import search
 
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"),
+          "/local_index.js": ("local_index.js", "text/javascript"),
+          "/claim_alignment.js": ("claim_alignment.js", "text/javascript"),
+          "/assets/google-sans.woff2": ("assets/google-sans.woff2", "font/woff2"),
+          "/assets/noto-sans-sc.woff2": ("assets/noto-sans-sc.woff2", "font/woff2"),
           "/styles.css": ("styles.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
 
 
 class Handler(BaseHTTPRequestHandler):
     def send(self, status, content_type, payload):
         self.send_response(status)
-        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Type", content_type if content_type.startswith("font/") else content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -40,6 +45,26 @@ class Handler(BaseHTTPRequestHandler):
             self.json(200, workbench())
         elif path == "/api/search/status":
             self.json(200, {"enabled": bool(os.environ.get("ZHIHU_ACCESS_SECRET"))})
+        elif path == "/api/topic":
+            query = parse_qs(request_url.query).get("q", [""])[0].strip()
+            if not 2 <= len(query) <= 120:
+                self.json(400, {"error": "话题长度需为 2 至 120 字。"})
+                return
+            secret = os.environ.get("ZHIHU_ACCESS_SECRET")
+            provider = "知乎官方搜索" if secret else "中文维基百科"
+            try:
+                result = find_topic(query, secret)
+                if result["case"] and secret:
+                    result["case"]["candidateModel"] = "v2"
+                self.json(200, result)
+            except HTTPError as exc:
+                message = (f"{provider}已限制当前请求频率（HTTP 429），请稍后再试。"
+                           if exc.code == 429 else f"{provider}返回 HTTP {exc.code}。")
+                self.json(502, {"error": message})
+            except (URLError, TimeoutError):
+                self.json(502, {"error": f"暂时无法连接{provider}。"})
+            except (ValueError, TypeError, KeyError) as exc:
+                self.json(502, {"error": f"{provider}返回的数据无法处理：{exc}"})
         elif path == "/api/search":
             secret = os.environ.get("ZHIHU_ACCESS_SECRET")
             if not secret:

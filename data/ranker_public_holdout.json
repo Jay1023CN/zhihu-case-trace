@@ -1,0 +1,69 @@
+{
+  "description": "每条输入对应不同的公开网页。保留原题，中文摘要只转述该页选定的一项观测或实验。标注对象是片段指向的同一次测量。每个主题只比较内部六对。URL 和标注依据供复核，评分只使用标题与摘要。",
+  "cases": [
+    {
+      "id": "jet-record-pulses",
+      "split": "test",
+      "basis": "英国原子能管理局和法国原子能委员会公布了 2021 年 59 MJ 的 JET 纪录。2024 年的英国公告与研究论文引言第 1 节指向 2023 年 DTE3 的 69 MJ 纪录，论文指出对应放电编号 104522。两类摘录用的是同一台装置。",
+      "clusters": [["j1", "j2"], ["j3", "j4"]],
+      "documents": [
+        {
+          "id": "j1",
+          "url": "https://www.gov.uk/government/news/fusion-energy-record-demonstrates-powerplant-future",
+          "title": "Fusion energy record demonstrates powerplant future",
+          "summary": "英国原子能管理局公布 JET 五秒实验结果，释放热能 59 兆焦，超过这台装置在 1997 年创下的纪录。"
+        },
+        {
+          "id": "j2",
+          "url": "https://www.cea.fr/drf/english/Pages/News/Scientific-results/2022/a-new-fusion-energy-record-has-been-reached-in-a-landmark-jet-experiment.aspx",
+          "title": "A new fusion energy record has been reached in a landmark JET experiment",
+          "summary": "法国参与团队回顾英国托卡马克 2021 年实验，五秒内产生了 59 MJ，并说明装置内壁改造后与 ITER 的相似之处。"
+        },
+        {
+          "id": "j3",
+          "url": "https://www.gov.uk/government/news/jets-final-tritium-experiments-yield-new-fusion-energy-record",
+          "title": "JET’s final tritium experiments yield new fusion energy record",
+          "summary": "JET 最后一轮氘氚实验 DTE3 公布纪录，利用约 0.2 毫克燃料产生 69 兆焦能量。公告称高功率持续了五秒。"
+        },
+        {
+          "id": "j4",
+          "url": "https://scientific-publications.ukaea.uk/wp-content/uploads/UKAEA-CCFE-PR25403.PDF#page=6",
+          "title": "Insights of the JET high fusion power scenario in the final DT campaign",
+          "summary": "研究团队将 2023 年 DTE3 的纪录定位为第 104522 次放电。该脉冲的总聚变能量为 69 MJ。"
+        }
+      ]
+    },
+    {
+      "id": "webb-transit-spectra",
+      "split": "test",
+      "basis": "两篇 NASA 科学报道各自在 Related Links and Documents 中链接其研究论文。一组对应 WASP-39 b 的 NIRSpec 凌星观测，另一组对应 K2-18 b 的 NIRISS 和 NIRSpec 光谱。采用相同望远镜与探测到相同分子不能跨目标归为同组。",
+      "clusters": [["w1", "w2"], ["w3", "w4"]],
+      "documents": [
+        {
+          "id": "w1",
+          "url": "https://arxiv.org/abs/2208.11692",
+          "title": "Identification of carbon dioxide in an exoplanet atmosphere",
+          "summary": "研究团队对 WASP-39b 的凌星光谱作分析，在 4.3 微米处找到二氧化碳吸收特征，报告显著性为 26σ。"
+        },
+        {
+          "id": "w2",
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-detects-carbon-dioxide-in-exoplanet-atmosphere/",
+          "title": "NASA’s Webb Detects Carbon Dioxide in Exoplanet Atmosphere",
+          "summary": "NASA 展示了 2022 年 7 月 10 日的观测图。NIRSpec 记录到 WASP-39 b 从恒星前方经过，其大气在 4.1 至 4.6 微米之间显示出二氧化碳信号。"
+        },
+        {
+          "id": "w3",
+          "url": "https://arxiv.org/abs/2309.05566",
+          "title": "Carbon-bearing Molecules in a Possible Hycean Atmosphere",
+          "summary": "研究者合用 NIRISS 和 NIRSpec 的数据，在 K2-18 b 的大气中识别出甲烷和二氧化碳，报告显著性分别为 5σ 和 3σ。"
+        },
+        {
+          "id": "w4",
+          "url": "https://science.nasa.gov/missions/webb/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/",
+          "title": "Webb Discovers Methane, Carbon Dioxide in Atmosphere of K2-18 b",
+          "summary": "NASA 转述 Madhusudhan 团队对 K2-18 b 两次凌星的观测，公布甲烷和二氧化碳的光谱证据。这颗行星的质量约为地球的 8.6 倍。"
+        }
+      ]
+    }
+  ]
+}

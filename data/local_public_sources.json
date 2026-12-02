@@ -1,0 +1,80 @@
+[
+  {
+    "title": "天空",
+    "url": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E7%A9%BA",
+    "platform": "中文维基百科",
+    "summary": "条目介绍晴朗白昼和日出、日落时的天空颜色，在这一段列出了台湾国家图书馆的答疑来源。",
+    "refs": [
+      {
+        "url": "https://ref.ncl.edu.tw/%E5%AD%B8%E7%A7%91%E5%B0%88%E5%AE%B6%E8%AB%AE%E8%A9%A2%E5%B9%B3%E5%8F%B0/%E7%9F%A5%E8%AD%98%E5%85%B1%E4%BA%AB%E5%9C%88-%E6%96%87%E7%AB%A0/%E6%AA%A2%E8%A6%96%E6%96%87%E7%AB%A0/867-",
+        "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E7%A9%BA#cite_note-1",
+        "evidence": "《天空》在说明日间天色的段落列出了该问答。"
+      }
+    ],
+    "topic": "天空为什么是蓝色的",
+    "kind": "unknown"
+  },
+  {
+    "title": "藍色",
+    "url": "https://zh.wikipedia.org/wiki/%E8%97%8D%E8%89%B2",
+    "platform": "中文维基百科",
+    "summary": "条目从光的波长讨论蓝色，提到晴天天空的瑞利散射现象，也区分了大量水聚集时的呈色机制。",
+    "topic": "天空为什么是蓝色的",
+    "kind": "unknown"
+  },
+  {
+    "title": "為什麼天空是藍的",
+    "url": "https://ref.ncl.edu.tw/%E5%AD%B8%E7%A7%91%E5%B0%88%E5%AE%B6%E8%AB%AE%E8%A9%A2%E5%B9%B3%E5%8F%B0/%E7%9F%A5%E8%AD%98%E5%85%B1%E4%BA%AB%E5%9C%88-%E6%96%87%E7%AB%A0/%E6%AA%A2%E8%A6%96%E6%96%87%E7%AB%A0/867-",
+    "platform": "台湾国家图书馆",
+    "summary": "这是《天空》列出的公开知识问答，题名询问天空为什么呈蓝色。该记录来自百科脚注，未收录问答正文。",
+    "topic": "天空为什么是蓝色的",
+    "kind": "unknown"
+  },
+  {
+    "title": "海水淡化",
+    "url": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E6%B0%B4%E6%B7%A1%E5%8C%96",
+    "platform": "中文维基百科",
+    "kind": "unknown",
+    "summary": "条目介绍从海水移除盐分的技术及淡水供给，分别在全球装机数据、新加坡供水段落列出两项参考资料。",
+    "refs": [
+      {
+        "url": "https://iwaponline.com/ebooks/book/850/Reducing-the-Greenhouse-Gas-Emissions-of-Water-and",
+        "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E6%B0%B4%E6%B7%A1%E5%8C%96#cite_note-IWA2022-2",
+        "evidence": "《海水淡化》在全球设施数据段落列出这项出版物。"
+      },
+      {
+        "url": "https://www.zaobao.com.sg/znews/singapore/story20210205-1121832",
+        "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E6%B0%B4%E6%B7%A1%E5%8C%96#cite_note-7",
+        "evidence": "《海水淡化》在新加坡供水段落列出这篇报道。"
+      }
+    ],
+    "topic": "海水淡化"
+  },
+  {
+    "title": "水危机",
+    "url": "https://zh.wikipedia.org/wiki/%E6%B0%B4%E5%8D%B1%E6%9C%BA",
+    "platform": "中文维基百科",
+    "kind": "unknown",
+    "summary": "条目在讨论饮用水供应时列入海水淡化，同时提到能耗、成本与环境影响。",
+    "refs": [],
+    "topic": "海水淡化"
+  },
+  {
+    "title": "Reducing the Greenhouse Gas Emissions of Water and Sanitation Services: Overview of emissions and their potential reduction illustrated by utility know-how",
+    "url": "https://iwaponline.com/ebooks/book/850/Reducing-the-Greenhouse-Gas-Emissions-of-Water-and",
+    "platform": "iwaponline.com",
+    "kind": "unknown",
+    "summary": "国际水协会出版物。其书目列在《海水淡化》条目涉及全球设施数据的脚注中。未收录书籍正文。",
+    "refs": [],
+    "topic": "海水淡化"
+  },
+  {
+    "title": "李显龙总理为吉宝滨海东海水淡化厂开幕：保障水供至关重要节省用水应成日常",
+    "url": "https://www.zaobao.com.sg/znews/singapore/story20210205-1121832",
+    "platform": "www.zaobao.com.sg",
+    "kind": "unknown",
+    "summary": "《联合早报》报道新加坡吉宝滨海东海水淡化厂开幕。百科条目在新加坡供水段落引用此报道。",
+    "refs": [],
+    "topic": "海水淡化"
+  }
+]

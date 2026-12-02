@@ -1,0 +1,257 @@
+{
+  "description": "仅用于训练。每条材料对应一个不同的公开 URL。标题和摘录均据相应页面独立整理为中英文短释义，未复制全文。同源标签针对片段中指明的一次实验、观测、称重或赛事成绩。新闻稿、实验室目录和论文报告同一结果时共享标签，不能算独立验证。",
+  "cases": [
+    {
+      "id": "hpl-leaders",
+      "split": "train",
+      "clusters": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "unresolved": [],
+      "basis": "a/b 为 Frontier 第一次登顶时的 HPL 成绩；实验室公告将精确榜单值 1.102 舍入为 1.1。c/d 为 El Capitan 初次登顶时的 HPL 成绩。两台机器、两个榜期。",
+      "documents": [
+        {
+          "id": "a",
+          "title": "June 2022 TOP500: Frontier's HPL result",
+          "summary": "The June list records 1.102 EFlop/s for the Frontier system at Oak Ridge, placing it ahead of Fugaku on High Performance Linpack.",
+          "url": "https://www.top500.org/lists/top500/2022/06/"
+        },
+        {
+          "id": "b",
+          "title": "橡树岭公布 Frontier 的首次登顶成绩",
+          "summary": "实验室在 2022 年 5 月 30 日介绍 Frontier 首次登顶，其 Linpack 实测约每秒 1.1 百亿亿次浮点运算。",
+          "url": "https://www.ornl.gov/news/frontier-supercomputer-debuts-worlds-fastest-breaking-exascale-barrier/"
+        },
+        {
+          "id": "c",
+          "title": "El Capitan tops November 2024 rankings",
+          "summary": "The system at Lawrence Livermore reached 1.742 EFlop/s on HPL, earning first place in the November TOP500 list.",
+          "url": "https://top500.org/lists/top500/2024/11/"
+        },
+        {
+          "id": "d",
+          "title": "劳伦斯利弗莫尔实验室公布 El Capitan 的验证分数",
+          "summary": "2024 年秋季榜单据 High Performance Linpack 基准将这台机器列为第一，其实测为 1.742 exaflops。",
+          "url": "https://www.llnl.gov/article/52061/llnl-el-capitan-debuts-no-1-top500-list-worlds-fastest-supercomputer"
+        }
+      ]
+    },
+    {
+      "id": "ingenuity-flight-tests",
+      "split": "train",
+      "clusters": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "unresolved": [],
+      "basis": "同一次飞行的任务记录与影像构成同源。a/b 是 2021-04-19 的一号飞行；c/d 是 2021-04-22 的二号飞行。两次使用同一架 Ingenuity。",
+      "documents": [
+        {
+          "id": "a",
+          "title": "Ingenuity flies on Mars for the first time",
+          "summary": "On April 19, 2021 the helicopter rose about three metres, hovered and landed. Flight time from takeoff to touchdown was 39.1 seconds.",
+          "url": "https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/"
+        },
+        {
+          "id": "b",
+          "title": "毅力号拍下火星直升机第一次起降",
+          "summary": "这段来自火星车的视频记录 2021 年 4 月 19 日的 Ingenuity 首飞，从起飞到降落可在画面中看到。",
+          "url": "https://science.nasa.gov/resource/first-video-of-nasas-ingenuity-mars-helicopter-in-flight/"
+        },
+        {
+          "id": "c",
+          "title": "NASA reports results from Ingenuity's second outing",
+          "summary": "Ingenuity stayed aloft for 51.9 seconds on April 22, 2021. This flight added sideways motion and a greater altitude than flight one.",
+          "url": "https://www.nasa.gov/solar-system/nasas-ingenuity-mars-helicopter-logs-second-successful-flight/"
+        },
+        {
+          "id": "d",
+          "title": "火星直升机在第二次试飞时给自己的影子拍了照",
+          "summary": "机载向下导航相机拍于 2021 年 4 月 22 日，Ingenuity 的影子投在杰泽罗陨石坑地面上。",
+          "url": "https://science.nasa.gov/resource/in-flight-image-from-ingenuitys-second-flight/"
+        }
+      ]
+    },
+    {
+      "id": "arctic-sea-ice-minima",
+      "split": "train",
+      "clusters": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "unresolved": [],
+      "basis": "NSIDC 与 NASA 共同分析卫星记录，同年相同日期的报道共用一次年度极小值估计。a/b 为 2023-09-19，c/d 为 2024-09-11。只比较文中北极秋季最小海冰范围这一项。",
+      "documents": [
+        {
+          "id": "a",
+          "title": "2023 Arctic sea ice minimum in the satellite record",
+          "summary": "NSIDC estimates the minimum at 4.23 million square kilometres on September 19. It ranked sixth lowest in the satellite series.",
+          "url": "https://nsidc.org/news-analyses/news-stories/arctic-sea-ice-has-reached-minimum-extent-2023"
+        },
+        {
+          "id": "b",
+          "title": "NASA 公布南北极海冰季节变化，北极排第六低",
+          "summary": "NASA 与美国国家冰雪数据中心的估计显示，北极海冰在 2023 年 9 月 19 日达到当年最小范围，约 163 万平方英里。",
+          "url": "https://www.nasa.gov/centers-and-facilities/goddard/arctic-sea-ice-6th-lowest-on-record-antarctic-sees-record-low-growth/"
+        },
+        {
+          "id": "c",
+          "title": "NSIDC announces 2024 minimum Arctic sea ice extent",
+          "summary": "The September 11 estimate was 4.28 million square kilometres, or 1.65 million square miles, seventh lowest in 46 years of satellite observations.",
+          "url": "https://nsidc.org/news-analyses/news-stories/arctic-sea-ice-has-reached-minimum-extent-2024"
+        },
+        {
+          "id": "d",
+          "title": "从春季最高点看到北极海冰的 2024 年最低点",
+          "summary": "NASA 的卫星动画展示 3 月以来海冰的消融。9 月 11 日海冰范围降到约 428 万平方公里，来自 NASA 与 NSIDC 的共同分析。",
+          "url": "https://svs.gsfc.nasa.gov/5382"
+        }
+      ]
+    },
+    {
+      "id": "asteroid-return-mass",
+      "split": "train",
+      "clusters": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "unresolved": [],
+      "basis": "标注只针对返回舱中带回的样品总质量。a/b 为同批 Bennu 样品，论文将总质量写成约 120 克；c/d 为 Hayabusa2 的 Ryugu 样品。后续针对样品所做的成分研究不视为另一次称重。",
+      "documents": [
+        {
+          "id": "a",
+          "title": "NASA finalizes mass of OSIRIS-REx asteroid material",
+          "summary": "Material collected from the returned Bennu capsule totaled 121.6 grams. The mission delivered it to Earth on September 24, 2023.",
+          "url": "https://science.nasa.gov/blogs/osiris-rex/2024/02/15/nasa-announces-osiris-rex-bulk-sample-mass/"
+        },
+        {
+          "id": "b",
+          "title": "研究团队介绍 Bennu 样品抵达实验室时的状况",
+          "summary": "论文概述 OSIRIS-REx 于 2023 年 9 月 24 日送抵地球的样品，按近似数给出总量约 120 克。",
+          "url": "https://arxiv.org/abs/2404.12536"
+        },
+        {
+          "id": "c",
+          "title": "隼鸟二号带回了多少克龙宫物质？",
+          "summary": "JAXA 对比采样器飞行前后的重量，估计三个舱室的 Ryugu 样品合计约 5.4 克。称重在 2020 年 12 月 18 日进行。",
+          "url": "https://www.isas.jaxa.jp/topics/002526.html"
+        },
+        {
+          "id": "d",
+          "title": "Initial examination of Hayabusa2's returned samples",
+          "summary": "JAXA says its Hayabusa2 mission delivered 5.4 g from two surface sites on the asteroid Ryugu in December 2020.",
+          "url": "https://www.isas.jaxa.jp/en/topics/002893.html"
+        }
+      ]
+    },
+    {
+      "id": "marathon-record-times",
+      "split": "train",
+      "clusters": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "unresolved": [],
+      "basis": "赛事报道与随后世界田联批准纪录的公告都指向同一次比赛。a/b 为基普乔格柏林 2022，c/d 为基普图姆芝加哥 2023。只标注男子比赛这一成绩。",
+      "documents": [
+        {
+          "id": "a",
+          "title": "Kipchoge sets the Berlin marathon record",
+          "summary": "Eliud Kipchoge won in 2:01:09, taking thirty seconds off his previous world mark in Berlin in 2022.",
+          "url": "https://worldathletics.org/competitions/world-athletics-label-road-races/news/eliud-kipchoge-world-record-berlin-marathon-2022"
+        },
+        {
+          "id": "b",
+          "title": "世界田联确认柏林的男子马拉松纪录",
+          "summary": "2022 年 9 月 25 日基普乔格跑出的 2 小时 1 分 9 秒获批准。",
+          "url": "https://worldathletics.org/news/press-releases/ratified-record-kipchoge-marathon-tebogo-jamaica"
+        },
+        {
+          "id": "c",
+          "title": "Chicago Marathon: Kiptum cuts the men's record",
+          "summary": "Kelvin Kiptum crossed the finish in 2:00:35 in Chicago in 2023, improving the men's world record by 34 seconds.",
+          "url": "https://worldathletics.org/competitions/world-athletics-label-road-races/news/chicago-marathon-2023-kiptum-world-record-hassan"
+        },
+        {
+          "id": "d",
+          "title": "基普图姆芝加哥完赛成绩得到认证",
+          "summary": "世界田联批准了 Kelvin Kiptum 在芝加哥跑出的 2 小时 35 秒男子马拉松纪录。比赛在 2023 年 10 月举行。",
+          "url": "https://worldathletics.org/news/press-releases/ratified-world-marathon-record-kelvin-kiptum"
+        }
+      ]
+    },
+    {
+      "id": "nrel-cell-efficiency",
+      "split": "train",
+      "clusters": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "unresolved": [],
+      "basis": "a/b 对应论文 DOI 10.1038/s41560-020-0598-5 的六结电池聚光结果。c/d 对应论文 DOI 10.1016/j.joule.2022.04.024 的三结电池地面标准光谱结果，研究组会议报告重述该值。器件与光照条件都不同。",
+      "documents": [
+        {
+          "id": "a",
+          "title": "Six-junction device tested under concentrated sunlight",
+          "summary": "Researchers measured a conversion efficiency of 47.1% for a six-junction III-V photovoltaic cell at 143 suns.",
+          "url": "https://www.nature.com/articles/s41560-020-0598-5"
+        },
+        {
+          "id": "b",
+          "title": "实验室收录六结光伏器件的聚光转换效率",
+          "summary": "实验室论文条目列明 143 倍太阳光照下六结器件的效率为 47.1%，并收录相应研究的题名、作者和文献编号。",
+          "url": "https://research-hub.nlr.gov/en/publications/six-junction-iii-v-solar-cells-with-471-conversion-efficiency-und/"
+        },
+        {
+          "id": "c",
+          "title": "Quantum wells and a triple-junction device under the terrestrial spectrum",
+          "summary": "At one sun the triple-junction cell reached 39.5% conversion efficiency with the AM1.5 global spectrum. The same paper also reports measurements for the space spectrum.",
+          "url": "https://doi.org/10.1016/j.joule.2022.04.024"
+        },
+        {
+          "id": "d",
+          "title": "三结 III-V 电池量子阱结果的报告图",
+          "summary": "研究报告第 28 页给出同一类三结电池在 AM1.5G 条件下的 39.5% 效率，并另列空间光谱结果。",
+          "url": "https://www.nrel.gov/docs/fy22osti/82374.pdf#page=28"
+        }
+      ]
+    }
+  ]
+}
