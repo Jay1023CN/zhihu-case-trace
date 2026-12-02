@@ -140,7 +140,7 @@ test("audit checks body and title without collapsing distinct figures, comparato
 test("a verbatim match cannot hide conflicting cited readings of the same station",()=>{
   const c=fixture([["报道","北岸站浮标水深为12米。",[1,2]],["第一份","北岸站浮标水深为12米。"],["第二份","北岸站浮标水深为15米。"]]);
   const [row]=ClaimAlignment.audit(c,"local-1");
-  assert.equal(row.result.status,"uncertain");assert.equal(row.result.label,"多个出处仍待核对");
+  assert.equal(row.result.status,"uncertain");assert.equal(row.result.label,"多个出处读数不一致");
   assert.equal(row.result.right.docId,"local-2");assert.equal(row.result.alternatives[0].docId,"local-3");
   assert.equal(row.result.alternatives[0].text,"北岸站浮标水深为15米。");
   assert.equal(row.result.alternatives[0].path[0].to,"local-3");

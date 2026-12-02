@@ -140,7 +140,7 @@ function proofLabel(c,doc,edge){
  if(edge?.relation==="peer")return "两组第一手实测";
  if(group?.id===doc.id)return "第一手实测";
  if(c.edges.some(item=>item.to===doc.id && item.relation!=="duplicate"))return "其他文章指向的材料";
- return "来源待确认";
+ return "来源不明";
 }
 function showProof(doc,focus=false,sourceId){
  const c=state.case,proof=byId("first-proof"),left=proof.querySelector(".citing"),right=byId("proof-source-page");
@@ -207,7 +207,7 @@ function caseGroups(c){
  const linked=other.filter(doc=>references.has(doc.id));
  const unresolved=other.filter(doc=>!references.has(doc.id));
  if(linked.length)groups.push({title:"有出处线索",docs:linked,pending:true});
- if(unresolved.length)groups.push({title:"来源待确认",docs:unresolved,pending:true,unresolved:true});
+ if(unresolved.length)groups.push({title:"来源不明",docs:unresolved,pending:true,unresolved:true});
  return groups;
 }
 function renderGraph(){
@@ -289,13 +289,27 @@ function claimExcerpt(label,passage,includeLink=true){
 function renderClaimPanel(c,doc,root){
  const panel=el("details","claim-panel");panel.id="claim-check";
  const summary=el("summary","","核对一句话");summary.id="first-proof-check";panel.append(summary);
- const form=el("form"),select=el("select"),selection=el("label","field","选一句");
+ if(!c.edges.some(edge=>edge.from===doc.id)){
+  line(panel,"note","这篇是最上游的原文，没有更早的出处可对照。其他文章会拿它来核对。");
+  root.append(panel);return;
+ }
+ const checkable=ClaimAlignment.audit(c,doc.id);
+ if(!checkable.length){
+  line(panel,"note","这篇文章里没有能和出处对照的读数，所以没有可核对的句子。换一篇带数字的文章试试。");
+  root.append(panel);return;
+ }
+ const form=el("form"),select=el("select"),selection=el("div","field");selection.append(el("span","field-label","选一句"));
  select.id="claim-sentence";
  const options=[...new Set([doc.title,...ClaimAlignment.sentences(doc.summary).map(part=>part.text)])];
  for(const value of options)select.add(new Option(value,value));
- const first=options.findIndex((value,i)=>i>0&&/\d/.test(value));
+ const best=options.indexOf(checkable[0].sentence);
+ const first=best>=0?best:options.findIndex((value,i)=>i>0&&/\d/.test(value));
  select.selectedIndex=first>=0?first:0;
- selection.append(select);
+ select.hidden=true;
+ const picker=el("div","sentence-picker");picker.setAttribute("role","radiogroup");picker.setAttribute("aria-label","选一句");
+ const sync=()=>[...picker.children].forEach((b,i)=>b.setAttribute("aria-checked",String(i===select.selectedIndex)));
+ options.forEach((value,i)=>{const b=el("button","sentence-option",value);b.type="button";b.setAttribute("role","radio");b.onclick=()=>{select.selectedIndex=i;sync();};picker.append(b);});
+ sync();selection.append(picker,select);
  const rewrite=el("details");rewrite.id="claim-rewrite";
  rewrite.append(el("summary","","试验自己的改写"));
  const label=el("label","field","输入一句话"),input=el("textarea");input.id="claim-text";input.maxLength=700;label.append(input);rewrite.append(label);
@@ -360,11 +374,13 @@ function renderClaimPanel(c,doc,root){
  audit.onclick=()=>{
   clear();
   const rows=ClaimAlignment.audit(c,doc.id),items=el("ol","claim-audit");
-  const summary=el("p","note",rows.length?`找到 ${rows.length} 条主张 · ${rows.filter(row=>row.result.status!=="supported").length} 条待查看`:"可手动选一句核对。");
+  const summary=el("p","note",rows.length?`找到 ${rows.length} 条主张：${rows.filter(row=>row.result.status==="supported").length} 条一致，${rows.filter(row=>row.result.status!=="supported").length} 条有出入或缺证据。点一条看出处。`:"可手动选一句核对。");
   summary.setAttribute("role","status");
   list.replaceChildren(summary);list.hidden=false;
   for(const row of rows){
-   const item=el("li"),button=el("button","jump",row.result.label+" · "+row.sentence);
+   const item=el("li"),button=el("button","audit-row");
+   const chip=el("span","audit-chip",row.result.label);chip.dataset.verdict=row.result.status;
+   button.append(chip,el("span","audit-text",row.sentence));
    button.type="button";
    button.onclick=()=>{rewrite.open=false;display(row.result,false);focusSection(result);};
    item.append(button);items.append(item);
@@ -384,7 +400,7 @@ function renderDetail(){
  const edges=proofEdges(c,d);
  const verdict=edges.length>1?`${edges.length} 条出处线索`:proofLabel(c,d,edges[0]);
  const m=el("div","detail-meta");meta(m,[d.platform,d.author,d.date]);
- root.append(el("p","proof-kind",verdict),m,el("h4","",d.title));line(root,"",d.summary);
+ root.append(el("p","proof-kind",verdict),m,el("h4","",d.title));line(root,"detail-summary",d.summary);
  const actions=el("div","detail-actions");
  const url=safeURL(d.url);if(url){const a=el("a","source-link","阅读原文");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","在新标签页阅读原文："+d.title);actions.append(a);}
  const add=el("button","jump","补充出处");add.type="button";add.setAttribute("aria-haspopup","dialog");add.setAttribute("aria-controls","import-dialog");
@@ -396,13 +412,15 @@ function renderDetail(){
  };
  actions.append(add,verify);root.append(actions);
  renderClaimPanel(c,d,check);
- const facts=Object.entries(d.facts||{}).filter(([,v])=>textValue(v)!=="");if(facts.length){root.append(el("div","subhead","关键细节"));const dl=el("dl","facts");for(const [k,v] of facts)dl.append(el("dt","",factLabels[k]||k),el("dd","",textValue(v)));root.append(dl);}
+ const more=el("details","detail-more");more.append(el("summary","","归组依据"));
+ const facts=Object.entries(d.facts||{}).filter(([,v])=>textValue(v)!=="");if(facts.length){more.append(el("div","subhead","关键细节"));const dl=el("dl","facts");for(const [k,v] of facts)dl.append(el("dt","",factLabels[k]||k),el("dd","",textValue(v)));more.append(dl);}
  const related=c.edges.filter(e=>e.from===d.id||e.to===d.id);
- const relations=el("div","subhead","和其他文章的关系");relations.id="document-relations";root.append(relations);
- if(!related.length)line(root,"note","暂无引用关系。");
+ const relations=el("div","subhead","和其他文章的关系");relations.id="document-relations";more.append(relations);
+ if(!related.length)line(more,"note","暂无引用关系。");
  related.forEach(e=>{const other=c.documents.find(x=>x.id===(e.from===d.id?e.to:e.from));if(!other)return;
- const box=el("div","finding");const relation=e.relation==="derived"?(e.from===d.id?"本文引用了这篇":"这篇引用了本文"):(e.label||labels[e.relation]||"相关文章");box.append(el("strong","",relation));const lst=el("ul");for(const reason of e.reasons||[])lst.append(el("li","",textValue(reason)));box.append(lst);const b=el("button","jump","对照："+other.title);b.type="button";b.addEventListener("click",()=>{pickDoc(other.id);byId("inspector").focus({preventScroll:true});});box.append(b);root.append(box);});
- renderModelSignals(c,d,root);
+ const box=el("div","finding");const relation=e.relation==="derived"?(e.from===d.id?"本文引用了这篇":"这篇引用了本文"):(e.label||labels[e.relation]||"相关文章");box.append(el("strong","",relation));const lst=el("ul");for(const reason of e.reasons||[])lst.append(el("li","",textValue(reason)));box.append(lst);const b=el("button","jump","对照："+other.title);b.type="button";b.addEventListener("click",()=>{pickDoc(other.id);byId("inspector").focus({preventScroll:true});});box.append(b);more.append(box);});
+ renderModelSignals(c,d,more);
+ root.append(more);
 }
 function renderHero(c){
  const flow=byId("flow");
@@ -442,7 +460,7 @@ function renderHero(c){
  measure.classList.add("emphasis");
  tally.replaceChildren(part(c.stats.documents,"篇文章"),arrow,measure);
  if(c.stats.unresolved){
-  const pending=el("button","t-pending",c.stats.unresolved+" 篇待归组");
+  const pending=el("button","t-pending",c.stats.unresolved+" 篇未归组");
   pending.type="button";
   pending.onclick=()=>{
    byId("route-index").open=true;
@@ -470,8 +488,10 @@ function positionCaseIndicator(animate=false){
   {transform:"scaleX(1)"}
  ],{duration:430,easing:"cubic-bezier(.2,.75,.3,1)"});
 }
+function replay(node,name){node.classList.remove(name);void node.offsetWidth;node.classList.add(name);}
 function renderCase(i,animate=false){
  const c=state.data.cases[i];
+ replay(byId("hero-live"),"swap");
  const cited=c.edges.find(edge=>edge.relation==="derived")||c.edges.find(edge=>edge.relation==="reference");
  const mirror=c.documents.find(doc=>doc.kind==="mirror" && proofEdges(c,doc).length);
  state.case=c;
@@ -518,6 +538,33 @@ function showIntakeResult(result,example=false){
  trail.replaceChildren(again);trail.hidden=false;
  showCaseResult();
 }
+function setupMotion(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const ease="cubic-bezier(.2,.8,.2,1)";
+ document.addEventListener("click",event=>{
+  const summary=event.target.closest("summary");
+  const details=summary?.parentElement;
+  if(!details||details.tagName!=="DETAILS"||details.dataset.moving)return;
+  event.preventDefault();
+  const cs=getComputedStyle(details);
+  const closedHeight=summary.getBoundingClientRect().bottom-details.getBoundingClientRect().top+parseFloat(cs.paddingBottom)+parseFloat(cs.borderBottomWidth);
+  const opening=!details.open;
+  const from=details.offsetHeight;
+  if(opening)details.open=true;
+  const to=opening?details.offsetHeight:closedHeight;
+  details.dataset.moving="1";details.style.overflow="hidden";
+  const run=details.animate({height:[from+"px",to+"px"]},{duration:Math.min(360,180+Math.abs(to-from)*.6),easing:ease});
+  run.onfinish=run.oncancel=()=>{
+   if(!opening)details.open=false;
+   details.style.overflow="";delete details.dataset.moving;
+  };
+ });
+}
+const TOPIC_ALIASES=[
+ [/显卡|显存|gpu|英伟达|nvidia|rtx|n卡/i,["5060 Ti","5070 Ti"]],
+ [/苹果|集群|雷雳|mac|m3|rdma/i,["Mac 集群"]],
+ [/月|玄武岩|嫦娥|定年|岩屑/,["月背玄武岩"]]
+];
 function setupTopicSearch(provider){
  const form=byId("quick-topic"),input=byId("quick-query"),status=byId("quick-status"),submit=byId("quick-submit"),local=byId("quick-local");
  if(provider)submit.textContent="搜索"+provider;
@@ -535,11 +582,34 @@ function setupTopicSearch(provider){
   request?.abort();
   status.textContent="";
  };
- function searchLocal(query){
+ const QUOTA_NOTICE="知乎实时搜索暂时用不了，已改查本地资料。";
+ let quotaOut=false;
+ function searchLocal(query,notice=""){
   request?.abort();
-  const docs=LocalTrace.search(query,[...localLibrary.values()]);
-  if(!docs.length){status.textContent=`本地没有找到「${query}」。可以换个关键词或粘贴文章。`;return;}
-  show(LocalTrace.analyze(query,docs));
+  const library=[...localLibrary.values()];
+  let docs=LocalTrace.search(query,library),shown=query,related="";
+  if(!docs.length){
+   for(const [pattern,candidates] of TOPIC_ALIASES){
+    if(!pattern.test(query))continue;
+    for(const candidate of candidates){
+     docs=LocalTrace.search(candidate,library);
+     if(docs.length){shown=candidate;related=`没有直接匹配「${query}」，先看相关的「${candidate}」。`;break;}
+    }
+    if(docs.length)break;
+   }
+  }
+  const prefix=notice?notice+" ":"";
+  if(!docs.length){status.textContent=`${prefix}本地没有「${query}」，试试下面的示例词。`;return;}
+  show(LocalTrace.analyze(shown,docs));
+  status.textContent=[notice,related].filter(Boolean).join(" ");
+ }
+ function useLocalOnly(){
+  quotaOut=true;
+  submit.textContent="查本地";
+  local.hidden=true;
+ }
+ for(const chip of document.querySelectorAll("[data-example-query]")){
+  chip.onclick=()=>{input.value=chip.dataset.exampleQuery;searchLocal(chip.dataset.exampleQuery,quotaOut?QUOTA_NOTICE:"");};
  }
  async function searchOnline(query){
   request?.abort();
@@ -555,9 +625,12 @@ function setupTopicSearch(provider){
    await saveMaterials(result.case.documents,query,true);
    if(!current.signal.aborted)show(LocalTrace.restoreSources(result.case,[...localLibrary.values()]));
   }catch(error){
-   if(!current.signal.aborted)status.textContent="查询失败："+error.message;
+   if(current.signal.aborted)return;
+   useLocalOnly();
+   request=null;
+   searchLocal(query,QUOTA_NOTICE);
   }finally{
-   if(request===current){
+   if(request===current||request===null){
     request=null;submit.disabled=false;results.removeAttribute("aria-busy");
    }
   }
@@ -566,9 +639,10 @@ function setupTopicSearch(provider){
   event.preventDefault();
   const query=input.value.trim();
   if(query.length<2){status.textContent="输入至少两个字。";return;}
-  if(provider)void searchOnline(query);
-  else searchLocal(query);
+  if(provider&&!quotaOut)void searchOnline(query);
+  else searchLocal(query,quotaOut?QUOTA_NOTICE:"");
  };
+ byId("how-start").onclick=()=>{const lead=byId("open-lead");if(!lead.disabled)lead.click();};
  local.onclick=()=>{
   if(!form.reportValidity())return;
   const query=input.value.trim();
@@ -576,10 +650,25 @@ function setupTopicSearch(provider){
   searchLocal(query);
  };
 }
+function renderAccuracy(v){
+ if(!v?.engine)return;
+ const set=(id,text)=>{byId(id).textContent=text;};
+ set("acc-dev",`${v.engine.tp}/${v.positive}`);
+ set("acc-dev-note",`开发集 · 字符相似度基线只有 ${v.baseline.tp}/${v.positive}`);
+ set("acc-fp",String(v.engine.fp));
+ if(v.external){
+  const total=v.external.tp+v.external.fn;
+  set("acc-ext",`${v.external.tp}/${total}`);
+  set("acc-ext-note","规则写完后才加入的题 · 无引用链接的转述漏掉了");
+ }else{
+  byId("acc-ext").closest(".stat").hidden=true;
+ }
+ byId("accuracy").hidden=false;
+}
 function renderEvaluation(v){
  const p=byId("metrics");p.replaceChildren();if(!v){line(p,"note","还没有评估结果。");return;}
  const wrap=el("div","table-wrap"),table=el("table","result-table");table.append(el("caption","",v.pairs+" 对已标注文章对 · 同源 "+v.positive+" 对，非同源 "+v.negative+" 对"));const head=el("thead"),h=el("tr");for(const title of ["方法","查准率","召回率","F1","误合并","漏合并"]){const cell=el("th","",title);cell.scope="col";h.append(cell);}head.append(h);table.append(head);const body=el("tbody");
- for(const [name,x] of [["基线",v.baseline],["溯源算法",v.engine]]){if(!x)continue;const r=el("tr");const rowhead=el("th","",name);rowhead.scope="row";r.append(rowhead);for(const value of [percent(x.precision),percent(x.recall),percent(x.f1),x.fp,x.fn])r.append(el("td","",value??"—"));body.append(r);}table.append(body);wrap.append(table);p.append(wrap);
+ for(const [name,x] of [["基线",v.baseline],["溯源算法",v.engine]]){if(!x)continue;const r=el("tr");const rowhead=el("th","",name);rowhead.scope="row";r.append(rowhead);for(const value of [percent(x.precision),percent(x.recall),percent(x.f1),x.fp,x.fn])r.append(el("td","",value??"—"));body.append(r);}table.append(body);wrap.append(table);const full=el("details","metric-detail");full.append(el("summary","","完整指标表"),wrap);p.append(full);
  const bars=el("div","bars");bars.append(el("h3","","找回了多少对同源文章"));
  for(const [name,x,cls] of [["基线",v.baseline,""],["溯源算法",v.engine,"hi"]]){if(!x)continue;const row=el("div","bar "+cls),track=el("div","track"),fill=el("div","fill");fill.style.width=Math.round((x.recall||0)*100)+"%";track.append(fill);row.append(el("span","bn",name),track,el("strong","",percent(x.recall)),el("small","","误合并 "+x.fp));bars.append(row);}
 
@@ -594,16 +683,16 @@ function renderEvaluation(v){
     for(const [a,b] of c.pairs){const same=find(a)===find(b),ok=goldSet.has(a+"|"+b)||goldSet.has(b+"|"+a);if(ok)gold++;if(same&&ok)tp++;if(same&&!ok)fp++;}}
    out.textContent=t.toFixed(2);const r=gold?tp/gold:0;
    if(base){base.querySelector(".fill").style.width=Math.round(r*100)+"%";base.querySelector("strong").textContent=percent(r);base.querySelector("small").textContent="误合并 "+fp;}
-   res.textContent=`门槛 ${t.toFixed(2)}：找回 ${tp}/${gold} 对，误合并 ${fp} 对。调低门槛能多找回一些，误合并也会随之冒出来；溯源算法在同样的数据上是 ${v.engine.tp}/${gold} 对、误合并 ${v.engine.fp} 对。`;};
-  rng.addEventListener("input",run);run();bars.append(ctl);
+   res.textContent=`门槛 ${t.toFixed(2)}：找回 ${tp}/${gold} 对，误合并 ${fp} 对。本工具：${v.engine.tp}/${gold} 对，误合并 ${v.engine.fp} 对。`;};
+  rng.addEventListener("input",run);run();const tune=el("details","metric-detail");tune.append(el("summary","","拖动门槛试试"),ctl);bars.append(tune);
  }
  p.prepend(bars);
- const expl=el("details");expl.append(el("summary","","这些数字怎么读"));line(expl,"note","查准率：判为同源的文章对里，真正同源的比例。召回率：所有同源文章对里，被找出来的比例。F1 是两者的综合。误合并、漏合并都按文章对计数，不是按来源计数。");p.append(expl);
- const list=el("ul","method-notes");for(const n of v.notes||[])list.append(el("li","",textValue(n)));p.append(list);
+ const expl=el("details");expl.append(el("summary","","这些数字怎么读、怎么算"));line(expl,"note","查准率：判为同源的文章对里，真正同源的比例。召回率：所有同源文章对里，被找出来的比例。F1 是两者的综合。误合并、漏合并都按文章对计数，不是按来源计数。");p.append(expl);
+ const list=el("ul","method-notes");for(const n of v.notes||[])list.append(el("li","",textValue(n)));expl.append(list);
 }
 function renderModelEvaluation(v){
  if(!v)return;
- const section=byId("ranker-eval"), panel=byId("ranker-metrics");section.hidden=false;panel.replaceChildren();
+ const section=byId("ranker-eval"), panel=byId("ranker-metrics");section.hidden=false;byId("ranker-wrap").hidden=false;panel.replaceChildren();
  line(panel,"note",`训练 ${v.sizes.train} 对，校准 ${v.sizes.calibration} 对，留出测试 ${v.sizes.test} 对（${v.caseCount} 个训练时没见过的主题）。样本很小，同一主题内的文章对并不互相独立。`);
  const wrap=el("div","table-wrap"),t=el("table","result-table");
  const h=el("tr");for(const x of ["方法（留出集）","找回同源","误报","查准率","F1"]){const c=el("th","",x);c.scope="col";h.append(c);}
@@ -1039,10 +1128,12 @@ async function load(){
  byId("cases").addEventListener("change",e=>renderCase(Number(e.target.value)));
  for(const [button,view] of [["group-view","groups"],["list-view","list"]])byId(button).addEventListener("click",()=>{state.view=view;renderGraph();});
  byId("app").hidden=false;
- setupImport();setupTopicSearch(data.searchProvider);
+ setupImport();setupTopicSearch(data.searchProvider);setupMotion();
  byId("topic-search").hidden=false;
  samples.hidden=false;
  byId("first-proof-next").onclick=()=>showInspector();
+ byId("detail").addEventListener("click",event=>{const p=event.target.closest(".detail-summary");if(p)p.classList.toggle("open");});
+ byId("proof-spread").addEventListener("click",event=>{const page=event.target.closest(".proof-passage");if(page&&!event.target.closest("a"))page.classList.toggle("open");});
  byId("back-to-articles").onclick=()=>{
   const selected=byId("graph").querySelector("[aria-pressed=true]");
   focusSection(selected||byId("evidence-heading"),"center");
@@ -1051,6 +1142,7 @@ async function load(){
  void document.fonts.ready.then(()=>positionCaseIndicator());
  renderCase(0);
  renderEvaluation(data.evaluation);
+ renderAccuracy(data.evaluation);
  renderModelEvaluation(data.modelEvaluation);
  status.hidden=true;
  }catch(err){status.textContent="加载失败："+err.message+"。";}

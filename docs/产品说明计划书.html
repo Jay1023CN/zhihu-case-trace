@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>知乎案例溯源 · 产品说明计划书</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.75 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:#111;background:#fff}
+main{max-width:800px;margin:0 auto;padding:24px}
+h1,h2,h3{line-height:1.3;margin:0}
+h1{font-size:34px;font-weight:900}
+h2{font-size:22px;font-weight:900;margin:34px 0 12px;padding-bottom:6px;border-bottom:3px solid #111}
+h3{font-size:16px;font-weight:800;margin:18px 0 6px}
+p{margin:6px 0}
+.cover{padding:28px;background:#ffe600;border:3px solid #111;box-shadow:6px 6px #111;margin-bottom:18px}
+.cover p{font-size:17px;font-weight:700;margin-top:10px}
+.cover small{display:block;margin-top:14px;font-size:13px;font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.big div{border:3px solid #111;padding:12px;background:#fffef9}
+.big b{display:block;font-size:34px;line-height:1.1;font-weight:900}
+.big span{font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+th,td{border:2px solid #111;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#111;color:#fff;font-weight:800}
+ul,ol{margin:6px 0;padding-left:1.3em}
+li{margin:3px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow span{border:2px solid #111;padding:6px 10px;font-weight:800;background:#fff}
+.flow i{font-style:normal;font-weight:900}
+.note{border-left:5px solid #111;padding:6px 12px;background:#f4f2ea;margin:10px 0}
+.todo{border:2px dashed #888;padding:10px 12px;color:#555;margin:10px 0;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two>div{border:2px solid #111;padding:10px 12px}
+h2,h3,table,.big,.two{break-inside:avoid}
+</style>
+</head>
+<body>
+<main>
+
+<section class="cover">
+<h1>知乎案例溯源</h1>
+<p>几篇文章都说“实测”，其实可能是同一次。这个工具找出每篇文章引用的原始测试，告诉你背后到底有几份独立证据。</p>
+<small>知乎黑客松 S3 · 湾区共创季　赛道：AI × 知识与探索　|　团队：【填写】　|　体验链接：【填写公网地址】　|　代码仓库：【填写 GitHub / Gitee 地址】</small>
+</section>
+
+<h2>1. 一个真实的场景</h2>
+<p>想买一张 5060 Ti 跑本地大模型，你在知乎和各大站点搜到 6 篇“实测”。读完发现：其中几篇引用的是同一位作者的同一次测试，只是换了标题、换了平台重发。<b>6 篇文章，真正的独立实测只有 2 组。</b>如果把转述当成独立验证，读者会高估这个结论的可信度。</p>
+<p>这不是个例。Mac 集群、显卡显存、手机充电、科学发现，只要内容被反复转述，同一个读数就会被当成多次验证。读者今天只能逐篇点开、手动比对，既慢又容易漏。</p>
+
+<h2>2. 它做什么</h2>
+<div class="flow"><span>输入话题或文章</span><i>→</i><span>找到每篇的引用出处</span><i>→</i><span>同一次实测归为一组</span><i>→</i><span>逐句核对读数</span></div>
+<ul>
+<li><b>数清有几份独立证据。</b>同一次测试的原帖、重发、改写报道归到一组，每组附原文链接和归组理由。</li>
+<li><b>证据不够就不硬凑。</b>找不到引用关系的文章留在“未归组”，不会被强行并入。</li>
+<li><b>逐句核对。</b>选中一句话，沿引用路径找到出处，比较读数、单位和测试条件，数字被改过会当场标出，增幅可复算。</li>
+</ul>
+<div class="todo">【插入截图：首页 / 案例结果页 / 逐句核对页，各一张】</div>
+
+<h2>3. 谁会用，解决什么痛点</h2>
+<div class="two">
+<div><h3>技术选型者</h3><p>买硬件、选模型前想知道“这个数字有几个人独立验证过”。从逐篇比对变成看一眼分组。</p></div>
+<div><h3>内容读者与答主</h3><p>引用别人的实测前，先确认原始出处和数字有没有被改写，避免把转述当证据。</p></div>
+</div>
+<p>用户痛点有三点：转述难分辨、来源难回溯、数字难核对。产品价值是把这三件事压缩成一次点击，并且每个结论都能点开原文复核。</p>
+
+<h2>4. 核心创作思路</h2>
+<p>搜索告诉你“有哪些文章”，总结告诉你“大意是什么”，两者都不回答“这个结论背后有几份独立证据”。我们把问题换了一个角度：<b>不追求更长的回答，而是做一张证据关系图</b>，让读者直接看到谁引用了谁、谁是最初的测试。</p>
+<ul>
+<li><b>引用方向比文字相似更可靠。</b>文字相似会把不同测试的同题报道误并，引用链接则能给出可点击的依据。基线方法只找回 3/15，而本工具找回 15/15（见第 6 节）。</li>
+<li><b>宁可漏，不误合并。</b>两份测试条件冲突时不并组，宁愿留在“未归组”也不制造假的“多次验证”。</li>
+<li><b>每一步都能复核。</b>不输出“可信度分数”，只输出证据、路径和差异，读者自己能点开验证。</li>
+</ul>
+
+<h2>5. 技术实现</h2>
+<h3>5.1 处理流程</h3>
+<ol>
+<li><b>统一链接身份。</b>知乎文章、回答和移动端地址归一成同一个键，去掉追踪参数，保留引用方向。</li>
+<li><b>区分指纹与主题。</b>显卡型号只给低权重；测试提问、带单位的内存和生成速度更有辨识度。系统内存与显存分开看，桌面卡和 Laptop 卡不算同一个实验。</li>
+<li><b>约束归组。</b>引用边优先于指纹边；并组前检查两组之间是否有互不兼容的自述记录，避免一篇桥接文章把两个来源硬并。</li>
+<li><b>逐句核对。</b>沿引用路径定位片段，比较读数、单位和测量条件；两个读数齐全时复算增幅，并展示基线、终值和公式。</li>
+</ol>
+<h3>5.2 检索与模型</h3>
+<ul>
+<li><b>本地检索。</b>中文分词加相邻字对，在当前资料库上做加权 BM25，再补入命中文章明确引用的一跳出处。内置 150 篇不同来源的短材料，用户导入的文章保存在本机浏览器。</li>
+<li><b>候选排序层。</b>按主题隔开训练：85 对训练、23 对校准、20 对留出，用 L2 正则逻辑回归给“可能同源”的文章对打分，只输入标题和整理后的摘录，不输入链接、标签或答案。它只负责提示候选，归组仍由证据规则决定。</li>
+<li><b>可离线运行。</b>单个 HTML 内含检索、证据分析、资料、字体和图片，断网可用；另有本机 Python 服务（仅标准库）提供联网查找和候选模型。</li>
+</ul>
+<h3>5.3 与知乎开放能力的衔接</h3>
+<p>已按官方文档接入<b>知乎搜索</b>（只读）：把搜索得到的摘要和原文链接送进上述流程，回到原帖核对。密钥只放在本机服务端，不写进仓库或网页。</p>
+
+<h2>6. 效果与边界</h2>
+<div class="big">
+<div><b>15/15</b><span>开发集同源文章对找回（字符相似度基线 3/15）</span></div>
+<div><b>0</b><span>误合并</span></div>
+<div><b>11/13</b><span>逐句核对评审题吻合（字面基线 3/13）</span></div>
+</div>
+<table>
+<tr><th>评测</th><th>规模</th><th>结果</th><th>说明</th></tr>
+<tr><td>开发集</td><td>3 个案例，16 篇，30 个可判定文档对</td><td>找回 15/15，误合并 0</td><td>人工整理，不是盲测</td></tr>
+<tr><td>外部新题</td><td>规则写完后加入的 1 个主题，5 篇，其中 4 篇可判定</td><td>找回 1/3，误合并 0</td><td>未携带引用链接的转述漏掉了</td></tr>
+<tr><td>逐句核对</td><td>7 份公开出处，13 道评审题</td><td>吻合 11/13</td><td>运行前固定期望判词</td></tr>
+<tr><td>候选排序层 V2</td><td>20 对留出</td><td>找回 6/6，误报 7</td><td>只提示候选，不决定归组</td></tr>
+</table>
+<div class="note"><b>如实说明的边界。</b>开发集很小且由人工整理，不能据此宣称对任意主题成立；外部新题只找回 1/3，说明没有引用链接的转述仍然是难点；没有用真实硬件重跑这些帖子里的实验；本工具判断的是“引用与来源关系”，不判断一份实测本身的真伪。</div>
+<p>候选模型方面，我们还训练过 BGE 编码器和提升树等挑战者，在冻结的独立盲测上没有稳定胜过 V2，因此没有替换默认模型，相关记录保留在仓库中，可逐例复核。</p>
+
+<h2>7. 与知乎生态的契合</h2>
+<table>
+<tr><th>知乎的场景</th><th>痛点</th><th>我们怎么接</th></tr>
+<tr><td>回答和文章里大量引用“某某实测”</td><td>读者无法判断引用是否原样、是否独立</td><td>知乎搜索拿到候选，自动归到同一次实测，附原帖链接</td></tr>
+<tr><td>热榜上的数码、科技、科学话题</td><td>热点被反复转述，同一数据被多次放大</td><td>对热榜话题先做一次来源分组，再看讨论</td></tr>
+<tr><td>知乎直答的带来源回答</td><td>多个来源可能同出一源，被当成交叉验证</td><td>对直答引用的来源做同源检查，标注“这几条是一次测试”</td></tr>
+</table>
+<p>对知乎而言，它让“有实测、有出处”的优质内容更容易被识别：原作者的第一手测试被明确标为源头，二次转述被看作转述，而不是被淹没。</p>
+
+<h2>8. 后续落地设想</h2>
+<ol>
+<li><b>接入知乎搜索与热榜（近期）。</b>用参赛账号额度联调，让话题搜索直接返回带分组的结果。</li>
+<li><b>用直答 Agent 抽取读数（近期）。</b>目前读数靠规则提取，对没有标注的新文章，可用大模型把摘要整理成“设备、条件、读数”，再交给同一套证据规则核对，模型只负责抽取，不负责下结论。</li>
+<li><b>回答页“来源徽章”（中期）。</b>以浏览器插件的形式，在回答和文章里引用实测的地方显示“原始出处”和“同一次测试”标记。</li>
+<li><b>社区共建来源库（中期）。</b>让答主和读者补充出处、纠正归组，沉淀成可复用的来源库。</li>
+</ol>
+
+<h2>9. 体验方式</h2>
+<ul>
+<li><b>在线体验：</b>【填写公网地址】。打开后点“看示例”，或点首页任意案例封面，选“核对一句话”。</li>
+<li><b>本地运行：</b>双击 <code>打开参赛版.command</code>，或在项目目录运行 <code>python3 run.py</code>，打开 http://127.0.0.1:8767。</li>
+<li><b>断网版：</b>直接打开 <code>preview/知乎案例溯源.html</code>。</li>
+<li><b>复核：</b><code>python3 -m unittest -v test_trace</code>；<code>node --test test_claim_alignment.js test_local_index.js</code>；<code>node review_claims.cjs</code>。</li>
+</ul>
+
+<h2>10. 开发说明</h2>
+<p>技术栈：原生 HTML、CSS、JavaScript，后端仅用 Python 标准库，无第三方依赖。界面字体 Google Sans 与 Noto Sans SC，均为 SIL OFL 授权，许可文件随仓库提供。开发中使用了 AI 编程助手辅助，设计、数据整理、评测与取舍由团队完成。第三方来源均为公开页面，只保留标题、摘要与原文链接。</p>
+<p><b>参考与引用披露：</b>界面的视觉风格参考了《Opus 5.5 统一效果图鉴》006「独立唱片小报」，并沿用其 MIT 许可的界面源码（OpenVGLab / awesome-opus5.5-frontend-showcases），许可文件见 <code>docs/interface-licenses.txt</code>，页脚也有入口；案例插图为本项目生成。检索、证据归组、逐句核对、数据整理与评测均为本项目自研。</p>
+
+</main>
+</body>
+</html>

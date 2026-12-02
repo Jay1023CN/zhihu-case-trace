@@ -249,16 +249,16 @@
       [...p.b.context].map(([k,v])=>k+"="+v.value).sort().join(",")].join(":")).sort().join("|");
     const scopeKey=related.map(p=>[p.b.family,p.b.role,[...p.b.context].map(([k,v])=>k+"="+v.value).sort().join(",")].join(":")).sort().join("|");
     const result={rank:base,reading,scopeKey,lexical,leftSpans:claim.spans,rightSpans:highlights(pairs.map(p=>p.b)),
-      status:"uncertain",label:"待核对",reason:"找到相关片段。"};
+      status:"uncertain",label:"相关片段",reason:"找到相关片段，但读数没有对上。"};
     const computed=!ambiguousReading && recomputeIncrease(query,left,related);
     if (computed) return {...result,...computed,rank:base+24,rightSpans:highlights(related.map(p=>p.b))};
-    if (exact && left.some(m=>!m.role)) return {...result,rank:base+20,label:"原句相同，指标待核",reason:"该数字的指标未标明。"};
+    if (exact && left.some(m=>!m.role)) return {...result,rank:base+20,label:"原句相同，指标未写明",reason:"该数字的指标未标明。"};
     if (exact) return {...result,rank:base+30,status:"supported",label:"原句一致",reason:"出处收录了同一句。"};
     if (!subject && !pairs.some(p=>p.equal)) return null;
     if (!left.length) return lexical>=0.30 && overlap.length>=2?result:null;
     if (!related.length) {
       if (!pairs.length || (!pairs.some(p=>p.equal) && lexical<0.30)) return null;
-      return {...result,label:"计量口径待核",reason:"两句涉及不同或未标明的指标。"};
+      return {...result,label:"口径对不上",reason:"两句涉及不同或未标明的指标。"};
     }
     if (!subject) return null;
     if (ambiguousReading) return {...result,label:"多项读数待区分",reason:"同一出处给出多组匹配读数。"};
@@ -272,18 +272,18 @@
       return {...result,label:"测量条件不同",reason:[...new Set(differences)].join("、")+"。"};
     }
     if (related.some(p=>p.missing.length))
-      return {...result,label:"限定条件待核",reason:"两侧列出的测量条件不全。"};
+      return {...result,label:"条件对不上",reason:"两侧列出的测量条件不全。"};
     const quantifier=/全部|所有|均为|均是|无一例外|\ball\b|\bevery\b/i;
     if (quantifier.test(query)!==quantifier.test(candidate))
-      return {...result,label:"断言范围待核",reason:"两句的样本范围不同。"};
+      return {...result,label:"范围不同",reason:"两句的样本范围不同。"};
     const negation=/并非|未能|未达到|不适用|没有|并不|不能|\bnot\b|\bnever\b/i;
     if (negation.test(query)!==negation.test(candidate))
-      return {...result,label:"肯定与否定待核",reason:"两句的肯定与否定表述不同。"};
+      return {...result,label:"一肯定一否定",reason:"两句的肯定与否定表述不同。"};
     if (related.some(p=>p.a.op!==p.b.op))
       return {...result,status:"changed",label:"限定词变化",reason:"比较符或近似限定发生变化。"};
     const changed=related.filter(p=>!p.equal);
     if (changed.some(p=>p.a.op!=="eq"))
-      return {...result,label:"区间或近似值待核",reason:"两句给出的阈值或近似读数不同。"};
+      return {...result,label:"近似值与读数不同",reason:"两句给出的阈值或近似读数不同。"};
     if (changed.length) return {...result,status:"changed",label:"数值不同",reason:"当前句／出处读数　"+changed.map(p=>p.a.display+" / "+p.b.display).join("、")+"。"};
     return {...result,status:"supported",label:"读数一致",reason:"读数、单位和写明的条件可对齐。"};
   }
@@ -390,7 +390,7 @@
         ["changed","supported"].includes(m.status) && ["changed","supported"].includes(other.status) &&
         other.lexical>=Math.max(0.35,m.lexical-0.20);
     });
-    return {status:competing?"uncertain":m.status,label:competing?"多个出处仍待核对":m.label,
+    return {status:competing?"uncertain":m.status,label:competing?"多个出处读数不一致":m.label,
       reason:competing?"引用路径中有多条候选证据。":m.reason,
       ...(m.calculation && !competing?{calculation:m.calculation}:{}),
       ...(competing?{alternatives:[{docId:competing.entry.doc.id,title:competing.entry.doc.title,url:competing.entry.doc.url,

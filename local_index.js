@@ -39,8 +39,8 @@
     return [...new Set([doc.summary, doc.text, doc.content, doc.body].filter(value => typeof value === "string" && value.trim()))];
   }
 
-  const manualLabel = "用户补充出处 · 待复核";
-  const manualEvidence = "用户将此材料列为出处，引用关系仍待复核。";
+  const manualLabel = "用户补充出处";
+  const manualEvidence = "用户将此材料列为出处，引用关系未经系统核对。";
 
   function refsOf(doc) {
     const refs = new Map();
