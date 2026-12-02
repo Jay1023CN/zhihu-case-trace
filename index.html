@@ -11,15 +11,22 @@
 <nav aria-label="页面导航"><a href="#workspace">案例</a><a href="#evaluation">评估</a></nav>
 </div></header>
 <section class="hero" aria-labelledby="intro-title"><div class="frame hero-inner">
-<div class="hero-head"><h1 id="intro-title">这几篇测评，<br>是同一次实验吗？</h1>
-<p>转载、改写、引用，会让一次实测看起来像好几次。我们按引用关系把文章归到同一个来源，一次实验只算一次。</p></div>
+<div class="hero-head"><h1 id="intro-title">五篇测评，<br>可能只测了一次。</h1>
+<p>知乎上很多测评，其实出自同一次实验，只是被转载、改写、引用。这个工具按引用关系，把它们归到同一个来源，告诉你到底有几次真正独立的实测。</p>
+<div class="cta"><a class="btn primary" href="#try">看示例</a><button id="hero-import" class="btn" type="button" hidden>导入我的文章</button><span id="import-hint" class="hint" hidden>离线预览版不含导入功能；运行 python3 run.py 可导入自己的文章。</span></div></div>
 <p id="status" role="status" class="loading">正在加载案例…</p>
-<div id="hero-live" class="live" hidden>
+<div id="hero-live" class="live" hidden><span id="try"></span>
 <div class="live-bar"><div class="tally" id="tally" aria-live="polite"></div><div class="actions"><label class="case-switch">案例<select id="cases"></select></label><button id="open-import" type="button" hidden>导入我的材料</button></div></div>
+<div class="flow-head" aria-hidden="true"><span>收集到的文章</span><span>归并后的实测来源</span></div>
 <div class="flow" id="flow"></div>
-<p class="flow-hint">点任意一篇文章，查看它归在这里的理由。</p>
+<p class="flow-hint">几篇文章连到同一个金色来源，就说明它们是同一次实验，只能算一次。点任意一篇，下面会写明理由。</p>
 </div></div></section>
 <main class="frame" id="main">
+<ol class="steps" aria-label="使用方法">
+<li><strong>选案例</strong><span>用上方的下拉框切换，每个案例是一组讲同一件事的文章。</span></li>
+<li><strong>看归并</strong><span>左边是文章，右边是归并出的来源。连到同一块，就是同一次实验。</span></li>
+<li><strong>点文章</strong><span>下方“文章详情”写明为什么这样归，附原文链接可自行核对。</span></li>
+</ol>
 <div id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
 <h2 id="case-title"></h2><p id="description" class="lead"></p>
