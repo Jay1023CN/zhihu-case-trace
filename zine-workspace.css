@@ -451,3 +451,15 @@ details>summary:not(.cluster-title):hover::after{background:var(--yellow)}
 /* 高亮用底色，不用下划线 */
 .claim-comparison mark{text-decoration:none}
 .proof-page mark[data-kind=scope]{text-decoration:none;background:#e6e3fa}
+
+/* 新手引导 */
+#tour-start{min-height:36px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--yellow);color:var(--ink);font-weight:700;cursor:pointer}
+.tour-lit{outline:4px solid var(--yellow);outline-offset:6px;box-shadow:0 0 0 9999px rgba(20,20,20,.35);position:relative;z-index:40;transition:outline-color .2s}
+.tour-card{position:fixed;right:20px;bottom:20px;z-index:100;width:min(340px,calc(100vw - 32px));padding:16px 18px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:6px 6px 0 var(--ink);animation:tourIn .28s ease-out}
+.tour-card strong{display:block;font-size:17px;margin-bottom:6px}
+.tour-card p{margin:0 0 14px;font-size:15px;line-height:1.65}
+.tour-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--muted)}
+.tour-skip{min-height:32px;padding:4px 10px;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
+.tour-next{min-height:40px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+@keyframes tourIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.tour-card{animation:none}}
