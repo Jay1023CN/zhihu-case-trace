@@ -1,0 +1,6 @@
+{
+  "name": "zhihu-case-trace",
+  "private": true,
+  "engines": {"node": ">=20"},
+  "scripts": {"start": "node aiworks.mjs"}
+}

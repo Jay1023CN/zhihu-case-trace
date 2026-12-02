@@ -467,3 +467,6 @@ details>summary:not(.cluster-title):hover::after{background:var(--yellow)}
 @media (prefers-reduced-motion:reduce){.tour-card{animation:none}}
 .tour-card{width:min(600px,calc(100vw - 24px))}
 .tour-card p{flex:1 1 auto;min-width:0}
+.folder-list{display:flex;flex-direction:column;gap:8px;max-height:14rem;overflow:auto}
+.folder-list .sentence-option{width:100%}
+#zhihu-collection-options input{width:20px;height:20px;accent-color:var(--ink)}

@@ -109,6 +109,14 @@
   <div class="paste-actions"><button id="paste-submit" type="submit">分析两篇材料</button><button id="example" class="jump" type="button">先跑两篇示例</button></div>
 </form>
 <div id="import-modes" class="import-modes"><button id="show-fields" type="button" class="jump" aria-controls="import-form">逐项填写或增加文章</button><button id="enter-materials" class="jump" type="button" aria-controls="paste-form">返回两篇粘贴</button></div>
+<details id="zhihu-collections" class="file-exchange" hidden>
+  <summary>从知乎收藏导入</summary>
+  <p class="note">从公开收藏夹选文章，填入当前对照表单。</p>
+  <div class="form-tools"><a id="zhihu-collection-login" class="jump" href="./api/zhihu/login" target="_top" hidden>用知乎登录</a><button id="zhihu-collection-logout" type="button" hidden>退出知乎授权</button></div>
+  <div id="zhihu-collection-field" class="field" hidden><span class="field-label">公开收藏夹</span><div id="zhihu-collection-folder" class="folder-list" role="radiogroup" aria-label="公开收藏夹"></div></div>
+  <fieldset id="zhihu-collection-articles" hidden><legend>选择要对照的文章</legend><div id="zhihu-collection-options"></div><div class="form-tools"><button id="zhihu-collection-add" type="button" disabled>填入对照表单</button></div></fieldset>
+  <p id="zhihu-collection-status" class="note" role="status"></p>
+</details>
 <details id="file-exchange" class="file-exchange"><summary>JSON 文件</summary><div class="file-tools"><label class="field" for="import-file">从文件填入材料<input id="import-file" type="file" accept=".json,application/json"></label><button id="library-export" type="button">下载本地资料</button></div></details><form id="import-form" hidden><label class="field">案例标题（选填）<input id="import-title" maxlength="120" placeholder="例如：这几篇帖子是不是同一次跑分"></label><div id="official-search" class="input-source" hidden>
 <div class="fields"><label class="field wide">在知乎搜索<input id="official-query" type="search" maxlength="120" placeholder="例如：5060 Ti 本地跑 Qwen 32B"></label></div>
 <button type="button" id="official-search-run">搜索</button><p id="official-search-status" class="note" role="status"></p>

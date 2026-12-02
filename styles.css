@@ -300,6 +300,10 @@ body:has(dialog[open]){overflow:hidden}
 #first-proof:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .file-exchange,.claim-panel{margin-block:14px;border-block:1px solid var(--line);padding:4px 0}
 .file-exchange summary,.claim-panel>summary{min-height:44px;padding:10px 0;font-weight:650}
+#zhihu-collection-field select{width:100%;min-height:44px}
+#zhihu-collection-articles{margin:10px 0 0;min-width:0;border:1px solid var(--line);padding:8px 12px}
+#zhihu-collection-options{display:grid;max-height:14rem;overflow:auto}
+#zhihu-collection-options label{display:flex;align-items:center;gap:8px;min-height:36px;overflow-wrap:anywhere}
 .file-tools,.claim-actions{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px;margin-block:8px 12px}
 .file-tools .field{flex:1 1 220px}
 .file-tools input{min-height:44px;min-width:0}

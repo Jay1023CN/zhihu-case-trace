@@ -126,7 +126,7 @@ h2,h3,table,.big,.two{break-inside:avoid}
 <ul>
 <li><b>在线体验：</b>【填写公网地址】。打开后点“看示例”，或点首页任意案例封面，选“核对一句话”。</li>
 <li><b>本地运行：</b>双击 <code>打开参赛版.command</code>，或在项目目录运行 <code>python3 run.py</code>，打开 http://127.0.0.1:8767。</li>
-<li><b>说明：</b>公网版是纯静态页面，不含知乎实时搜索（访问密钥不能放进网页），搜索框查内置的 150 篇材料；实时搜索在本地运行版中可用。</li>
+<li><b>说明：</b>公网版是纯静态页面，不含知乎实时搜索（访问密钥不能放进网页），搜索框查内置的 150 篇材料；实时搜索在本地运行版中可用。接入知乎 OAuth 的版本（<code>npm start</code>，服务端配置授权）还能在“对照文章”里选自己的公开收藏夹，把收藏的回答或文章直接填入核对。</li>
 <li><b>断网版：</b>直接打开 <code>preview/知乎案例溯源.html</code>。</li>
 <li><b>复核：</b><code>python3 -m unittest -v test_trace</code>；<code>node --test test_claim_alignment.js test_local_index.js</code>；<code>node review_claims.cjs</code>。</li>
 </ul>

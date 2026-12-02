@@ -949,6 +949,87 @@ function downloadJSON(filename,record){
  download.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function setupZhihuCollections(trigger,onImport){
+ if(document.documentElement.dataset.zhihuCollections!=="enabled")return;
+ const panel=byId("zhihu-collections"),login=byId("zhihu-collection-login"),logout=byId("zhihu-collection-logout");
+ const field=byId("zhihu-collection-field"),folder=byId("zhihu-collection-folder"),articles=byId("zhihu-collection-articles");
+ const options=byId("zhihu-collection-options"),add=byId("zhihu-collection-add"),status=byId("zhihu-collection-status");
+ let request;
+ panel.hidden=false;
+ function showLogin(message){
+  login.hidden=false;logout.hidden=true;field.hidden=true;articles.hidden=true;
+  folder.replaceChildren();options.replaceChildren();
+  status.textContent=message;
+ }
+ async function readCollections(id){
+  request?.abort();
+  const current=new AbortController();
+  request=current;
+  articles.hidden=true;options.replaceChildren();add.disabled=true;
+  if(!id)field.hidden=true;
+  status.textContent=id?"正在读取收藏夹…":"正在检查知乎授权…";
+  try{
+   const query=id?"?"+new URLSearchParams({folder:id}):"";
+   const response=await fetch("./api/zhihu/collections"+query,{signal:current.signal});
+   const data=await response.json();
+   if(current.signal.aborted)return;
+   if(response.status===401){
+    showLogin(id?data.error:"");
+    return;
+   }
+   if(!response.ok)throw new Error(data.error);
+   login.hidden=true;logout.hidden=false;
+   if(!id){
+    folder.replaceChildren(...data.folders.map(item=>{
+     const b=el("button","sentence-option",item.title);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
+     b.onclick=()=>{for(const x of folder.children)x.setAttribute("aria-checked",String(x===b));void readCollections(item.id);};
+     return b;
+    }));
+    field.hidden=!data.folders.length;
+    status.textContent=data.folders.length?"":"该账号没有可导入的公开收藏夹。";
+    return;
+   }
+   for(const doc of data.documents){
+    const item=el("label"),checkbox=el("input");
+    checkbox.type="checkbox";
+    item.append(checkbox,el("span","",doc.title));
+    options.append(item);
+   }
+   articles.hidden=!data.documents.length;
+   status.textContent=data.documents.length?"仅显示该收藏夹前 50 项中的知乎回答和文章。":"这批收藏没有带摘要的知乎回答或文章。";
+   add.onclick=()=>{
+    const selected=[...options.querySelectorAll("input")].flatMap((input,index)=>input.checked?[data.documents[index]]:[]);
+    if(onImport(selected))panel.open=false;
+   };
+  }catch(error){
+   if(!current.signal.aborted)status.textContent=error.message;
+  }
+ }
+ options.onchange=()=>{add.disabled=!options.querySelector("input:checked");};
+ logout.onclick=async()=>{
+  request?.abort();
+  logout.disabled=true;
+  try{
+   const response=await fetch("./api/zhihu/logout",{method:"POST"});
+   if(!response.ok)throw new Error((await response.json()).error);
+   showLogin("已退出项目内的知乎授权。");
+  }catch(error){status.textContent=error.message;}
+  finally{logout.disabled=false;}
+ };
+ panel.addEventListener("toggle",()=>{
+  if(panel.open){if(login.hidden)void readCollections();return;}
+  request?.abort();
+ });
+ importDialog.addEventListener("close",()=>{panel.open=false;request?.abort();});
+ const url=new URL(location.href),result=url.searchParams.get("zhihu");
+ if(["ready","failed","unverified"].includes(result)){
+  url.searchParams.delete("zhihu");history.replaceState(history.state,"",url);
+  if(result!=="ready")showLogin(result==="unverified"?"知乎回调缺少有效的授权校验信息，本次授权未生效。":"知乎授权交换失败，请重新登录。");
+  trigger.click();
+  panel.open=true;panel.querySelector("summary").focus();
+ }
+ return panel;
+}
 function setupImport(){
  const trigger=byId("top-compare"),detailed=byId("import-form"),paste=byId("paste-form");
  const status=byId("import-status"),pasteStatus=byId("paste-status");
@@ -957,7 +1038,7 @@ function setupImport(){
  const [firstPaste,secondPaste]=pasteInputs,referenceContext=byId("reference-context");
  const referenceDrafts=new Map(),pasteHelp=byId("paste-help");
  const importHelp=pasteHelp.textContent;
- let analysisRequest,reference;
+ let analysisRequest,reference,collectionPanel;
  function activeInput(){
   return detailed.hidden?pasteInputs[0]:fields.querySelector("[name=title]");
  }
@@ -976,6 +1057,7 @@ function setupImport(){
   pasteHelp.textContent=isReference?"第一行贴出处的网址，下一行贴要核对的原文。":importHelp;
   byId("import-modes").hidden=isReference;
   byId("file-exchange").hidden=isReference;
+  if(collectionPanel)collectionPanel.hidden=isReference;
   byId("example").hidden=isReference;
   byId("paste-submit").textContent=isReference?"保存出处":"分析两篇材料";
   secondPaste.removeAttribute("aria-invalid");pasteStatus.textContent="";
@@ -1137,6 +1219,15 @@ function setupImport(){
   if(reference){void saveReference(rows[0].doc);return;}
   void analyzeImport(rows,"我的两篇文章",pasteStatus);
  };
+ collectionPanel=setupZhihuCollections(trigger,rows=>{
+  showMode(true);
+  const {added,remaining}=fillAvailableRows(rows);
+  status.textContent=added?`已填入 ${added} 篇，可修改后再分析。`:"所选文章已在表单。";
+  if(remaining)status.textContent=(added?status.textContent:"")+`当前表单最多 ${maxSources} 篇，有 ${remaining} 篇未填入。`;
+  if(added||remaining)focusSection(activeInput());
+  else byId("zhihu-collection-status").textContent=status.textContent;
+  return added>0||remaining>0;
+ });
 }
 async function load(){
  const status=byId("status");try{
