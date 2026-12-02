@@ -24,10 +24,10 @@ function pickDoc(id,nav=false){
  if(!byId("first-proof").hidden)showProof(doc);
  if(nav && matchMedia("(max-width:650px)").matches)focusSection(byId("inspector"));
 }
-function focusSection(section){
- section.tabIndex=-1;
+function focusSection(section,block="nearest"){
+ if(section.tabIndex<0)section.tabIndex=-1;
  section.focus({preventScroll:true});
- section.scrollIntoView({block:"nearest"});
+ section.scrollIntoView({block});
 }
 function startGroup(c){
  const candidates=c.groups.map(group=>({
@@ -164,11 +164,11 @@ function renderClaimPanel(c,doc,root){
  form.append(selection,rewrite,actions);
  const list=el("div");list.id="audit-results";list.hidden=true;
  const result=el("div");result.id="claim-result";result.hidden=true;
- function display(item,custom){
+ function display(item,custom,demo=false){
   result.dataset.mode=custom?"rewrite":"material";
   const status=el("p","claim-verdict",item.label);status.dataset.verdict=item.status;status.setAttribute("role","status");
   const comparison=el("div","claim-comparison");
-  comparison.append(claimExcerpt(custom?"你输入的说法":"文章中的说法",item.left,!custom));
+  comparison.append(claimExcerpt(demo?"示例改写":custom?"你输入的说法":"文章中的说法",item.left,!custom));
   if(item.right)comparison.append(claimExcerpt("出处片段",item.right));
   result.replaceChildren(status,el("p","note",item.reason),comparison);
   for(const alternative of item.alternatives||[])result.append(claimExcerpt(alternative.title,alternative));
@@ -189,16 +189,22 @@ function renderClaimPanel(c,doc,root){
   }
   const download=el("button","jump","下载核对记录");
   download.type="button";download.onclick=()=>downloadJSON("主张核对记录.json",{
-   schemaVersion:1,caseTitle:c.title,inputMode:custom?"user-rewrite":"material",...item
+   schemaVersion:1,caseTitle:c.title,inputMode:demo?"example-rewrite":custom?"user-rewrite":"material",...item
   });
-  result.append(download);result.hidden=false;
+  result.append(download);
+  if(demo){
+   const own=el("button","jump","分析我的材料");
+   own.type="button";own.onclick=openMaterialEditor;result.append(own);
+  }
+  result.hidden=false;
  }
  const clear=()=>{result.replaceChildren();result.hidden=true;};
  select.onchange=clear;
- input.oninput=()=>{input.setCustomValidity("");clear();};
+ input.oninput=()=>{delete input.dataset.demo;input.setCustomValidity("");clear();};
  rewrite.ontoggle=()=>{
   selection.hidden=rewrite.open;
   input.setCustomValidity("");
+  if(!rewrite.open)delete input.dataset.demo;
   if(result.dataset.mode!==(rewrite.open?"rewrite":"material"))clear();
  };
  form.onsubmit=event=>{
@@ -207,7 +213,9 @@ function renderClaimPanel(c,doc,root){
   if(custom&&ClaimAlignment.sentences(sentence).length!==1){
    input.setCustomValidity("请输入一句要核对的话。");input.reportValidity();return;
   }
-  display(ClaimAlignment.align(c,doc.id,sentence),custom);
+  selection.hidden=custom;
+  display(ClaimAlignment.align(c,doc.id,sentence),custom,custom&&input.dataset.demo==="true");
+  focusSection(result,"start");
  };
  audit.onclick=()=>{
   clear();
@@ -307,6 +315,7 @@ function renderCase(i,spotlight=false){
  byId("case-note").textContent=c.caseNote||"查看文章之间已收录的引用和原始实测。";
  byId("boundary").open=false;
  byId("first-proof").hidden=true;
+ byId("result-trail").hidden=true;
  renderHero(c);renderGraph();renderDetail();
 }
 function addCase(c){
@@ -330,13 +339,50 @@ function startDemo(){
  pickDoc(doc.id);
  showProof(doc,true);
 }
+function startClaimDemo(){
+ const index=state.data.cases.findIndex(c=>c.id==="rdma");
+ renderCase(index);
+ pickDoc("ithome");
+ const panel=byId("claim-check"),rewrite=byId("claim-rewrite"),input=byId("claim-text");
+ panel.open=true;rewrite.open=true;
+ input.value="Exo 四节点 325 tokens/s。";
+ input.dataset.demo="true";
+ panel.querySelector("form").requestSubmit();
+}
+function openMaterialEditor(){
+ byId("open-import").click();
+ focusSection(fields.querySelector("[name=title]"));
+}
+function showIntakeResult(result,example=false){
+ importDialog.close();
+ state.view="groups";
+ addCase(result);
+ const trail=byId("result-trail");
+ const edge=result.edges.find(item=>item.relation==="derived")||result.edges.find(item=>item.relation==="reference");
+ trail.replaceChildren();
+ if(edge){
+  const report=result.documents.find(doc=>doc.id===edge.from),source=result.documents.find(doc=>doc.id===edge.to);
+  pickDoc(report.id);
+  const route=el("p","result-route");
+  route.append(el("strong","",report.graphLabel||report.title)," 引用 ",el("strong","",source.graphLabel||source.title));
+  const inspect=el("button","jump","查看引用依据");
+  inspect.type="button";inspect.onclick=()=>focusSection(byId("inspector"),"start");
+  trail.append(route,inspect);
+ }else{
+  line(trail,"result-route",result.edges.length?"在下方选一篇文章查看关系。":"暂无已确认的引用。");
+ }
+ const again=el("button","jump",example?"换成我的材料":"编辑这组材料");
+ again.type="button";again.onclick=openMaterialEditor;
+ trail.append(again);trail.hidden=false;
+ focusSection(byId("case-title"),"start");
+}
 function setupTopicSearch(){
  const form=byId("quick-topic"),input=byId("quick-query"),status=byId("quick-status"),online=byId("quick-online");
  let request;
  function show(result){
   addCase(result);
   status.textContent=`找到 ${result.documents.length} 篇材料`;
-  focusSection(byId("case-title"));
+  focusSection(byId("case-title"),"start");
  }
  form.onsubmit=event=>{
   event.preventDefault();
@@ -603,22 +649,24 @@ function downloadJSON(filename,record){
 }
 function setupImport(){
  const trigger=byId("open-import"),status=byId("import-status");
+ let analysisRequest;
+ importDialog.addEventListener("close",()=>analysisRequest?.abort());
  trigger.hidden=false;
  if(!standalone)void setupSearch();
  trigger.onclick=()=>{
   if(!fields.children.length){sourceForm();sourceForm();}
+  status.textContent="";
   importDialog.showModal();
+  const draft=collectImportRows().find(({values})=>values.url||values.summary||values.title);
+  (draft?draft.card.querySelector("[name='title']"):byId("example")).focus();
  };
  byId("close-import").onclick=()=>importDialog.close();
+ byId("enter-materials").onclick=()=>focusSection(fields.querySelector("input"));
  byId("add-source").onclick=()=>{sourceForm();fields.lastElementChild.querySelector("input").focus();};
  byId("example").onclick=()=>{
-  const entries=state.data.cases.find(c=>c.id==="cascade").documents.slice(0,2).map(doc=>({...doc,
-   summary:doc.summary+(doc.refs?.length?"\n引用链接："+doc.refs.map(ref=>ref.url).join(" "):"")}));
-  try{
-   const {added}=fillAvailableRows(entries,true);
-   if(added&&!byId("import-title").value.trim())byId("import-title").value="两篇文章，一次实测";
-   status.textContent=added?`已填入 ${added} 篇，可直接分析。`:"示例已在表单中。";
-  }catch(error){status.textContent=error.message;}
+  const documents=state.data.cases.find(c=>c.id==="cascade").documents.slice(0,2);
+  const result=LocalTrace.analyze("两篇文章，一次实测",documents);
+  showIntakeResult(result,true);
  };
  byId("library-export").onclick=()=>downloadJSON("知乎案例溯源资料库.json",{type:"zhihu-trace-library",version:1,
   documents:[...localLibrary.values()].filter(doc=>doc.localOrigin)});
@@ -652,26 +700,39 @@ function setupImport(){
  };
  byId("import-form").onsubmit=async event=>{
   event.preventDefault();
-  const submit=byId("analyze");
+  const submit=byId("analyze"),request=new AbortController();
+  analysisRequest=request;
   submit.disabled=true;status.textContent="正在比对出处…";
   try{
-   const documents=collectImportRows().map(row=>row.values);
+   const rows=collectImportRows(),links=new Set();
+   for(const {card,values} of rows){
+    const key=LocalTrace.urlKey(values.url);
+    if(links.has(key)){
+     status.textContent="已填入同一篇原文，请换成另一篇。";
+     focusSection(card.querySelector("[name='url']"));
+     return;
+    }
+    links.add(key);
+   }
+   const documents=rows.map(row=>row.values);
    const title=byId("import-title").value.trim()||"我的材料";
    let result;
    if(standalone || !navigator.onLine)result=LocalTrace.analyze(title,documents);
    else{
-    const response=await fetch("./api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,documents})});
+    const response=await fetch("./api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,documents}),signal:request.signal});
     result=await response.json();
     if(!response.ok)throw new Error(result.error||"HTTP "+response.status);
    }
+   if(request.signal.aborted||!importDialog.open)return;
    const saved=await saveMaterials(result.documents,title);
-   importDialog.close();
-   state.view="groups";
-   addCase(result);
+   if(request.signal.aborted||!importDialog.open)return;
    status.textContent=saved?"已保存到本地资料库。":"保留在当前页面。";
-   focusSection(byId("case-title"));
-  }catch(error){status.textContent="分析失败："+error.message;}
-  finally{submit.disabled=false;}
+   showIntakeResult(result);
+  }catch(error){
+   if(!request.signal.aborted)status.textContent="分析失败："+error.message;
+  }finally{
+   if(analysisRequest===request){analysisRequest=null;submit.disabled=false;}
+  }
  };
 }
 async function load(){
@@ -688,6 +749,7 @@ async function load(){
  byId("start-demo").disabled=false;
  byId("start-demo").onclick=startDemo;
  byId("first-proof-next").onclick=()=>focusSection(byId("inspector"));
+ byId("first-proof-claim").onclick=startClaimDemo;
  renderCase(0,true);
  renderEvaluation(data.evaluation);
  renderModelEvaluation(data.modelEvaluation);
