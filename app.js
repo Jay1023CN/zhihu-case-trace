@@ -306,6 +306,17 @@ function renderHero(c,animate){
  const evidence=c.stats.experiments||!c.edges.length?part(c.stats.experiments,"次实测","emphasis"):part(c.edges.length,c.edges.some(edge=>edge.manual)?"条出处线索":"条引用关系","emphasis");
  tally.append(part(c.stats.documents,"篇文章"),el("span","t-arrow","→"),evidence);
  if(c.stats.unresolved)tally.append(el("span","t-pending",c.stats.unresolved+" 篇待确认"));
+ const distribution=byId("source-distribution");
+ distribution.replaceChildren();distribution.hidden=!c.groups.length;
+ if(c.groups.length){
+  const counts=c.groups.map(g=>[g.documents.length,map.get(g.id).graphLabel||map.get(g.id).title]);
+  if(c.stats.unresolved)counts.push([c.stats.unresolved,"来源待确认"]);
+  for(const [index,[count]] of counts.entries()){
+   const segment=el("span",index===c.groups.length?"unresolved":"");
+   segment.style.flexGrow=String(count);distribution.append(segment);
+  }
+  distribution.setAttribute("aria-label",counts.map(([count,label])=>`${label} ${count} 篇`).join("，"));
+ }
  requestAnimationFrame(()=>drawFlow(animate));
 }
 function drawFlow(animate){
@@ -347,13 +358,14 @@ function positionCaseIndicator(animate=false){
 function renderCase(i,animate=false){
  const c=state.data.cases[i];
  state.case=c;state.doc=c.documents[0]||null;
+ byId("case-tools").hidden=state.data.cases.length===state.sampleCount;
  byId("cases").selectedIndex=i;
  byId("result-provider").textContent=c.sourceProvider||(i<state.sampleCount?"内置案例":"导入的材料");
  byId("hero-result-title").textContent=i<state.sampleCount?c.title.split("：")[0]:c.title;
  for(const button of byId("sample-links").querySelectorAll("button"))button.setAttribute("aria-pressed",String(Number(button.dataset.caseIndex)===i));
  positionCaseIndicator(animate);
  byId("hero-live").hidden=false;
- byId("case-title").textContent=c.title;
+ byId("case-title").textContent=i<state.sampleCount?"全部文章":c.title;
  byId("description").textContent=c.description||"";
  byId("case-note").textContent=c.caseNote||"查看文章之间已收录的引用和原始实测。";
  byId("boundary").open=false;
