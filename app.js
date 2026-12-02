@@ -114,7 +114,7 @@ function drawArcs(){
    const p=document.createElementNS(ns,"path");p.setAttribute("d",`M0 ${y1}C${-bulge*1.7} ${y1} ${-bulge*1.7} ${y2} -1 ${y2}`);
    p.setAttribute("class","arc"+(e.relation==="duplicate"?" dup":""));if(e.relation==="derived")p.setAttribute("marker-end","url(#arrowhead)");svg.append(p);n++;}
   if(!n)continue;
-  const defs=document.createElementNS(ns,"defs");defs.innerHTML='<marker id="arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0a5cff"/></marker>';
+  const defs=document.createElementNS(ns,"defs");defs.innerHTML='<marker id="arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker>';
   svg.prepend(defs);rows.prepend(svg);
  }
 }
@@ -258,7 +258,7 @@ function renderDetail(){
  const box=el("div","finding");const relation=e.relation==="derived"?(e.from===d.id?"本文引用了这篇":"这篇引用了本文"):(e.label||labels[e.relation]||"相关文章");box.append(el("strong","",relation));const lst=el("ul");for(const reason of e.reasons||[])lst.append(el("li","",textValue(reason)));box.append(lst);const b=el("button","jump","对照："+other.title);b.type="button";b.addEventListener("click",()=>{pickDoc(other.id);byId("inspector").focus({preventScroll:true});});box.append(b);root.append(box);});
  renderModelSignals(c,d,root);
 }
-function renderHero(c){
+function renderHero(c,animate){
  const flow=byId("flow"),map=new Map(c.documents.map(d=>[d.id,d]));flow.replaceChildren();
  flow.classList.toggle("comparison-board",c.groups.length>1);
  function previewArticle(doc){
@@ -300,10 +300,10 @@ function renderHero(c){
  flow.prepend(el("svg","flow-lines"));
  const tally=byId("tally");tally.replaceChildren();
  const part=(value,label,style)=>{const span=el("span","t"+(style?" "+style:""));span.append(el("strong","",value),el("em","",label));return span;};
- const evidence=c.stats.experiments||!c.edges.length?part(c.stats.experiments,"次已识别实测","gold"):part(c.edges.length,c.edges.some(edge=>edge.manual)?"条出处线索":"条引用关系","gold");
+ const evidence=c.stats.experiments||!c.edges.length?part(c.stats.experiments,"次已识别实测","emphasis"):part(c.edges.length,c.edges.some(edge=>edge.manual)?"条出处线索":"条引用关系","emphasis");
  tally.append(part(c.stats.documents,"篇文章"),el("span","t-arrow","→"),evidence);
  if(c.stats.unresolved)tally.append(el("span","t-pending",c.stats.unresolved+" 篇待确认"));
- requestAnimationFrame(()=>drawFlow(true));
+ requestAnimationFrame(()=>drawFlow(animate));
 }
 function drawFlow(animate){
  const flow=byId("flow"),old=flow.querySelector(".flow-lines");if(!old)return;
@@ -346,7 +346,7 @@ function renderCase(i,animate=false){
  const c=state.data.cases[i];
  state.case=c;state.doc=c.documents[0]||null;
  byId("cases").selectedIndex=i;
- byId("result-provider").textContent=c.sourceProvider|| (i<state.sampleCount?"精选示例":"导入的材料");
+ byId("result-provider").textContent=c.sourceProvider||(i<state.sampleCount?"内置案例":"导入的材料");
  byId("hero-result-title").textContent=i<state.sampleCount?c.title.split("：")[0]:c.title;
  for(const button of byId("sample-links").querySelectorAll("button"))button.setAttribute("aria-pressed",String(Number(button.dataset.caseIndex)===i));
  positionCaseIndicator(animate);
@@ -358,7 +358,7 @@ function renderCase(i,animate=false){
  byId("first-proof").hidden=true;
  byId("result-trail").hidden=true;
  byId("back-to-articles").hidden=true;
- renderHero(c);renderGraph();renderDetail();
+ renderHero(c,animate);renderGraph();renderDetail();
 }
 function addCase(c){
  const i=state.data.cases.findIndex(item=>item.id===c.id);
