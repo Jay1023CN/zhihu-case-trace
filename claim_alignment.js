@@ -429,5 +429,10 @@
     return rows.sort((a,b)=>priority[a.result.status]-priority[b.result.status]);
   }
 
-  globalThis.ClaimAlignment=Object.freeze({sentences,align,audit});
+  function passage(text) {
+    const prepared=prepareText(text);
+    return {text:prepared.text,spans:prepared.spans};
+  }
+
+  globalThis.ClaimAlignment=Object.freeze({sentences,align,audit,passage});
 })();

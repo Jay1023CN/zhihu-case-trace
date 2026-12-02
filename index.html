@@ -20,7 +20,7 @@
 </div>
 <div class="cover-tools">
 <button type="button" class="cover-feature" id="open-lead" disabled aria-controls="hero-live">
-<span class="lead-sleeve" aria-hidden="true"></span><span class="lead-type"><small>本期案例</small><strong id="lead-title"></strong><span class="lead-play">▶ 打开案例</span></span>
+<span class="lead-sleeve" aria-hidden="true"></span><span class="lead-type"><small>本期案例</small><strong id="lead-title"></strong><span class="lead-play">▶ 打开案例</span><span class="lead-count" id="lead-count"></span></span>
 </button>
 <search id="topic-search" aria-labelledby="quick-label" hidden>
 <form id="quick-topic"><label id="quick-label" for="quick-query">查自己的话题</label><input id="quick-query" type="search" name="q" minlength="2" maxlength="120" required autocomplete="off" enterkeyhint="search" placeholder="输入说法或关键词"><button id="quick-submit" type="submit">查本地</button></form>
@@ -33,20 +33,35 @@
 </section>
 <div class="frame result-frame"><p id="status" role="status" class="loading">正在加载案例…</p>
 <section id="hero-live" class="live" aria-labelledby="hero-result-title" hidden>
-<div class="result-heading"><div><div class="result-tools"><span id="result-provider"></span><button id="open-citation" type="button" aria-controls="first-proof" hidden>看引用依据 ↓</button><a href="#editions">换案例 ↑</a></div><h2 id="hero-result-title" tabindex="-1" aria-live="polite"></h2></div><div class="tally" id="tally"></div></div>
-<div id="source-distribution" role="img" hidden></div>
-<div class="flow" id="flow"></div>
-<section id="first-proof" aria-label="引用依据" tabindex="-1" hidden>
-<h3 id="first-proof-heading"></h3><p id="first-proof-detail" role="status"></p>
-<div class="proof-actions"><a id="first-proof-source" target="_blank" rel="noopener noreferrer">打开出处 ↗</a><button data-add-reference="hero" type="button" aria-haspopup="dialog" aria-controls="import-dialog">补充出处</button><button id="first-proof-check" type="button">核对一句话</button><button id="first-proof-next" type="button">查看文章详情</button></div>
-<p id="first-proof-citations" class="proof-basis"></p></section>
-<a id="all-sources" href="#workspace">查看全部文章和来源 <span aria-hidden="true">↓</span></a>
+<header class="result-heading">
+<div><div class="result-tools"><span id="result-provider"></span><a id="change-edition" href="#editions">换案例 ↑</a></div><h2 id="hero-result-title" tabindex="-1" aria-live="polite"></h2></div>
+<div class="tally" id="tally"></div>
+</header>
+<div class="trace-layout">
+<details id="route-index" class="route-index"><summary>选择文章 <span id="route-count"></span></summary><nav id="flow" class="trace-index" aria-label="案例文章"></nav></details>
+<section id="first-proof" class="proof-sheet" aria-label="引用对照" tabindex="-1" hidden>
+<div class="proof-mast"><p id="first-proof-detail" role="status"></p><a id="first-proof-source" target="_blank" rel="noopener noreferrer">打开出处 ↗</a><div id="proof-choices" class="proof-choices" role="group" aria-label="切换出处" hidden></div></div>
+<div id="proof-spread" class="proof-spread">
+<article class="proof-page citing"><p class="proof-kind"></p><h3 id="first-proof-heading"></h3><p class="proof-passage"></p></article>
+<article id="proof-source-page" class="proof-page cited"><p class="proof-kind"></p><h3 class="proof-title"></h3><p class="proof-passage"></p></article>
+</div>
+<p id="first-proof-reason" class="proof-reason"></p>
+<section id="proof-recheck" class="proof-recheck" aria-labelledby="recheck-title" hidden>
+<h3 id="recheck-title">换基准，复算增幅</h3>
+<div id="recheck-choices" class="recheck-choices" role="group" aria-label="对比基准"></div>
+<div id="recheck-output" class="recheck-output"></div>
+</section>
+<div id="proof-claims"></div>
+<div class="proof-actions"><details class="proof-more"><summary>更多操作</summary><div><button data-add-reference="hero" type="button" aria-haspopup="dialog" aria-controls="import-dialog">补充出处</button><button id="first-proof-next" type="button">查看文章详情</button></div></details></div>
+
+</section>
+</div>
+<div class="result-footer"><a id="all-sources" href="#workspace">全部文章和关系 ↓</a><div id="result-trail" hidden></div></div>
 </section></div>
 <div class="frame" id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
 <div id="case-tools" class="case-tools" hidden><label class="case-switch">切换案例<select id="cases"></select></label></div>
 <header class="edition-heading"><h2 id="case-title"></h2><p id="description" class="lead"></p></header>
-<div id="result-trail" hidden></div>
 <div class="workgrid">
 <section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">来源列表</h3></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
 <section id="inspector" class="paper inspect" aria-labelledby="inspect-heading" tabindex="-1"><div class="paper-top"><h3 id="inspect-heading">文章详情</h3><button id="back-to-articles" class="jump" type="button" hidden>回到文章</button></div><div id="detail"></div></section>

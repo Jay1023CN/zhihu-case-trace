@@ -1,4 +1,4 @@
-#app, #import-dialog, .foot {
+#app, #import-dialog, .foot, #first-proof {
   --sheet: #f7f5f0;
   --print: #111;
   --blue-ink: #1d3cff;
@@ -71,18 +71,18 @@
 #app #back-to-articles {color: white}
 #detail .finding {border-top: 1px dashed #8b877f}
 #detail .facts dt, #detail .facts dd {border-color: #a7a39a}
-#app .boundary, #app .claim-panel {background: var(--sheet); border: 0; border-block: 2px solid var(--print); border-radius: 0; color: var(--print)}
+#app .boundary, .claim-panel {background: var(--sheet); border: 0; border-block: 2px solid var(--print); border-radius: 0; color: var(--print)}
 #app .boundary {padding: 12px 0}
-#app .claim-panel summary {font-weight: 750}
-#app .claim-actions button, #import-dialog :is(.file-tools,.form-tools,.dialog-head,.row-heading) button, #official-search-run, #app .case-switch select {
+.claim-panel summary {font-weight: 750}
+.claim-actions button, #import-dialog :is(.file-tools,.form-tools,.dialog-head,.row-heading) button, #official-search-run, #app .case-switch select {
   color: var(--print); background: var(--sheet); border: 2px solid var(--print); border-radius: 0; font-weight: 650;
 }
-#app .claim-actions button:hover, #import-dialog :is(.file-tools,.form-tools,.dialog-head,.row-heading) button:hover {background: var(--highlight); color: var(--print)}
-#app .claim-comparison {gap: 11px}
-#app .claim-passage {border-top: 2px solid var(--print); padding-top: 6px}
-#app .claim-passage mark {background: var(--highlight); color: var(--print)}
-#app .claim-verdict {display: inline-block; padding: 1px 6px; background: var(--highlight); color: var(--print); font-weight: 800}
-#app .claim-verdict[data-verdict=changed] {background: var(--pink-ink)}
+.claim-actions button:hover, #import-dialog :is(.file-tools,.form-tools,.dialog-head,.row-heading) button:hover {background: var(--highlight); color: var(--print)}
+.claim-comparison {gap: 11px}
+.claim-passage {border-top: 2px solid var(--print); padding-top: 6px}
+.claim-passage mark {background: var(--highlight); color: var(--print)}
+.claim-verdict {display: inline-block; padding: 1px 6px; background: var(--highlight); color: var(--print); font-weight: 800}
+.claim-verdict[data-verdict=changed] {background: var(--pink-ink)}
 #evaluation {
   border-top: 0;
   margin-top: clamp(32px,5vw,70px);
@@ -112,7 +112,7 @@ main:has(#evaluation) {padding-bottom: 0}
 #import-dialog .dialog-head {margin: 0 -21px 16px; padding: 13px 19px; background: var(--pink-ink); color: var(--print); border-bottom: 3px solid var(--print)}
 #import-dialog .dialog-head h3 {font: 850 clamp(22px,3vw,34px)/1.1 var(--type-caption); letter-spacing: -.045em}
 #import-dialog .field, #app .field, #import-dialog .note {color: #45443f}
-#import-dialog .field :is(input,textarea,select), #app .claim-panel :is(textarea,select) {border: 2px solid var(--print); border-radius: 0; color: var(--print); background: white}
+#import-dialog .field :is(input,textarea,select), .claim-panel :is(textarea,select) {border: 2px solid var(--print); border-radius: 0; color: var(--print); background: white}
 #import-dialog #paste-submit, #import-dialog #analyze {color: white; background: var(--blue-ink); border: 2px solid var(--print); border-radius: 0; box-shadow: 3px 3px 0 var(--print)}
 #import-dialog #paste-submit:hover, #import-dialog #analyze:hover {background: var(--print); color: var(--highlight)}
 #import-dialog .input-source, #import-dialog .file-exchange, #import-dialog .import-submit {background: var(--sheet); border-color: #7b786f; border-radius: 0}
@@ -158,5 +158,177 @@ footer.zine-colophon {
   #app .bars {padding: 12px}
   #import-dialog {width: calc(100% - 28px); padding: 0 13px 14px; box-shadow: 4px 4px 0 var(--print)}
   #import-dialog .dialog-head {margin-inline: -13px; padding: 10px 13px}
-  #app .claim-actions button {min-height: 44px}
+  .claim-actions button {min-height: 44px}
 }
+
+#hero-live :is(#change-edition,.t-pending,#all-sources) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#hero-live button.t-pending {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+#hero-live .trace-layout {
+  display: grid;
+  grid-template-columns: minmax(190px,.66fr) minmax(0,2fr);
+  align-items: start;
+  gap: clamp(16px,2.4vw,34px);
+}
+.route-index, .proof-sheet, .proof-page {min-width: 0}
+.route-index > summary, .proof-more > summary {min-height: 44px; line-height: 44px; font-weight: 750}
+.route-index > summary {border-block: 2px solid var(--ink); font-size: 16px}
+#route-count {font: 600 12px/1.5 "Google Sans","Noto Sans SC",sans-serif; color: var(--muted)}
+#flow.trace-index {display: grid; grid-template-columns: minmax(0,1fr); gap: 0}
+.trace-group {padding-block: 10px; border-bottom: 1px solid var(--line-strong)}
+.trace-group-title {margin: 0 0 4px; font-size: 13px; line-height: 1.4; font-weight: 820}
+.trace-index .fd {min-height: 44px; padding: 5px 6px; border-radius: 0}
+.trace-index .fd .document-symbol {width: 22px; height: 27px; border: 1px solid var(--ink); box-shadow: none}
+.trace-index .fd.root-doc .document-symbol {background: var(--accent); color: white}
+.trace-index .fd.root-doc .document-symbol::before {width: 12px; height: 16px}
+.trace-index .fd .document-title {font-size: 14px; white-space: normal; overflow-wrap: anywhere}
+.trace-index .fd[aria-pressed=true] {border-color: var(--ink); background: var(--yellow)}
+#first-proof.proof-sheet {
+  display: grid;
+  grid-template-areas: "mast" "spread" "reason" "recheck" "claims" "actions";
+  grid-template-columns: minmax(0,1fr);
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  background: #fffdf7;
+  box-shadow: 3px 3px #fffdf7,4px 4px var(--ink);
+  overflow-wrap: anywhere;
+}
+.proof-mast {
+  grid-area: mast;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 0 clamp(12px,2vw,24px);
+  background: var(--ink);
+  color: white;
+}
+.proof-mast #first-proof-detail {padding-block: 7px}
+.proof-mast #first-proof-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  min-height: 44px;
+  color: var(--yellow);
+  font-size: 14px;
+  font-weight: 750;
+  text-underline-offset: 4px;
+}
+.proof-mast #first-proof-source:focus-visible {outline-color: var(--yellow)}
+.proof-mast .proof-basis {grid-column: 1/-1; color: var(--yellow)}
+.proof-mast .proof-choices {grid-column: 1/-1; margin: 0 0 8px}
+.proof-mast #first-proof-detail {font-size: clamp(16px,1.4vw,21px); line-height: 1.4; font-weight: 750; color: inherit}
+.proof-spread {grid-area: spread; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); position: relative}
+.proof-page {padding: clamp(15px,1.9vw,30px); background: #fffdf7}
+.proof-page.citing {background: #f6f3ec}
+.proof-page.cited {border-inline-start: 1px solid #807d73; box-shadow: inset 8px 0 9px -10px #413e33}
+.proof-spread:has(.cited:not([hidden]))::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  bottom: 12px;
+  width: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(var(--ink),var(--ink)) center top / 10px 2px no-repeat,
+              linear-gradient(var(--ink),var(--ink)) center bottom / 10px 2px no-repeat;
+}
+.proof-spread:has(.cited[hidden]) {grid-template-columns: minmax(0,1fr)}
+.proof-kind {display: inline-block; padding: 2px 6px; background: var(--pink); color: var(--ink); font-size: 12px; line-height: 1.45; font-weight: 800}
+.cited .proof-kind {background: var(--yellow)}
+.proof-page :is(#first-proof-heading,.proof-title) {
+  margin: 8px 0;
+  font-size: clamp(18px,1.8vw,27px);
+  font-weight: 850;
+  line-height: 1.21;
+  letter-spacing: -.035em;
+}
+.proof-passage {font-size: clamp(14px,1.17vw,17px); line-height: 1.65}
+.proof-page mark {background: var(--yellow); color: var(--ink)}
+.passage-full summary {min-height: 44px; line-height: 44px; font-size: 13px; font-weight: 650; color: var(--accent)}
+.passage-full > p {font-size: 14px; line-height: 1.65}
+.proof-reason, .proof-recheck, #proof-claims, .proof-sheet .proof-actions {padding-inline: clamp(12px,2vw,24px)}
+.proof-reason {grid-area: reason; padding-block: 10px; margin: 0; border-top: 1px solid #9b988e; color: var(--ink); font-size: 14px; line-height: 1.5}
+.proof-reason:empty {display: none}
+#proof-claims {grid-area: claims; border-top: 1px solid #bbb6aa}
+#proof-claims .claim-panel {margin: 0; border: 0; padding: 0; background: transparent}
+#proof-claims .claim-panel[open] {padding-bottom: 12px}
+#proof-claims .claim-panel > summary {text-decoration: underline; text-underline-offset: 4px}
+.proof-sheet .proof-actions {grid-area: actions; align-items: start; margin: 0; gap: 0 14px; border-top: 1px solid #bbb6aa}
+.proof-sheet .proof-actions :is(a,button,summary) {min-height: 44px; font-size: 14px; line-height: 1.4}
+.proof-sheet .proof-more > summary {line-height: 44px; text-decoration: underline; text-underline-offset: 4px}
+.proof-more[open] {flex-basis: 100%}
+.proof-more button {margin-inline-end: 15px}
+.proof-choices, .recheck-choices {display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px}
+.proof-choices button, .recheck-choices button {min-height: 44px; max-width: 100%; border: 1px solid var(--ink); border-radius: 0; padding: 4px 10px; background: #fffdf7; color: var(--ink); font-size: 14px; font-weight: 650; overflow-wrap: anywhere}
+.proof-choices button[aria-pressed=true], .recheck-choices button[aria-pressed=true] {background: var(--yellow); color: var(--ink); box-shadow: inset 0 -3px var(--ink)}
+.proof-recheck {grid-area: recheck; padding-block: 15px; border-top: 3px solid var(--ink); background: #f4f2ff}
+.proof-recheck h3 {font-size: clamp(18px,1.7vw,25px); line-height: 1.2}
+.recheck-output {margin-top: 10px; font-variant-numeric: tabular-nums}
+@media (max-width: 760px) {
+  #hero-live .trace-layout {grid-template-columns: minmax(0,1fr); gap: 8px}
+  .route-index > summary {padding-inline: 6px; border-block-width: 1px}
+  .route-index[open] > summary {background: var(--yellow)}
+}
+@media (max-width: 560px) {
+  #hero-live .result-heading {padding-bottom: 8px; margin-bottom: 6px}
+  .proof-mast {padding-inline: 10px}
+  .proof-mast #first-proof-source {font-size: 13px}
+  .proof-spread {grid-template-columns: minmax(0,1fr)}
+  .proof-page {padding: 8px 10px}
+  .proof-page.cited {border-inline-start: 0; border-top: 1px dashed #858278; box-shadow: none}
+  .proof-spread:has(.cited:not([hidden]))::after {content: none}
+  .proof-page .proof-kind {float: left; margin: 1px 7px 2px 0}
+  .proof-page :is(#first-proof-heading,.proof-title) {margin: 0 0 4px; font-size: 16px; line-height: 1.4}
+  .proof-page .proof-passage {clear: both; font-size: 14px; line-height: 1.5}
+  .proof-reason, .proof-recheck, #proof-claims, .proof-sheet .proof-actions {padding-inline: 10px}
+  .proof-reason {padding-block: 7px; font-size: 13px}
+  .proof-sheet .proof-actions {gap: 0 12px}
+  .proof-sheet .proof-actions :is(a,button,summary) {font-size: 13px}
+}
+
+@media (max-width: 360px) {
+  .result-frame {padding-inline: 9px}
+  #hero-live {padding-inline: 8px}
+  .proof-page {padding-inline: 8px}
+}
+
+.recheck-output{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 18px}
+.reading-bars{display:grid;gap:10px;margin:0}
+.reading-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 8px;color:var(--ink)}
+.reading-row dt,.reading-row dd{font-size:14px;font-weight:750;margin:0;line-height:1.3}
+.reading-row dd{font-variant-numeric:tabular-nums}
+.reading-track{grid-column:1/-1;display:block;height:13px;border:1px solid var(--ink);background:#fffdf8}
+.reading-track i{display:block;height:100%;background:var(--pink);border-right:1px solid var(--ink);transform-origin:left;animation:ink-compare 240ms ease-out both}
+.reading-row + .reading-row .reading-track i{background:var(--accent)}
+.reading-result{display:grid;justify-items:start;padding:8px 11px;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px var(--ink)}
+.reading-result span,.reading-result small{font-weight:750;font-size:12px;line-height:1.35}
+.reading-result strong{font-size:clamp(29px,4.5vw,60px);letter-spacing:-.07em;line-height:1.04;white-space:nowrap}
+.reading-formula{grid-column:1/-1;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.35}
+@keyframes ink-compare{from{transform:scaleX(.45)}}
+@media(max-width:520px){
+ .recheck-output{grid-template-columns:minmax(0,1fr);gap:8px}
+ .reading-result{display:flex;align-items:center;gap:10px;grid-row:1;justify-self:start}
+ .reading-result strong{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){.reading-track i{animation:none}}
+
+.proof-article{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.proof-article span{color:var(--accent);font-size:.72em}
+.proof-page mark[data-kind=scope]{background:transparent;color:inherit;text-decoration:underline;text-decoration-color:#827dbc;text-underline-offset:2px}
+.proof-page mark[data-kind=qualifier]{background:#ffb6df;color:var(--ink)}
+.proof-reason strong{font-weight:850;margin-inline-end:5px}
+[data-relation=peer] .proof-page.citing .proof-kind{background:var(--accent);color:white}
