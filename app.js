@@ -65,17 +65,50 @@ function renderDetail(){
  const box=el("div","finding");const relation=e.relation==="derived"?(e.from===d.id?"本文引用了这篇":"这篇引用了本文"):(e.label||labels[e.relation]||"相关文章");box.append(el("strong","",relation));const lst=el("ul");for(const reason of e.reasons||[])lst.append(el("li","",textValue(reason)));box.append(lst);const b=el("button","jump","对照："+other.title);b.type="button";b.addEventListener("click",()=>{pickDoc(other.id);byId("inspector").focus({preventScroll:true});});box.append(b);root.append(box);});
  renderModelSignals(c,d,root);
 }
+function renderHero(c){
+ const flow=byId("flow"),map=new Map(c.documents.map(d=>[d.id,d]));flow.replaceChildren();
+ const seen=new Set();let n=0;
+ const add=(docs,unresolved,label)=>{
+  if(!docs.length)return;
+  const g=el("div","fg"+(unresolved?" pending":""));const col=el("div","fg-docs");
+  for(const d of docs){const b=el("button","fd");b.type="button";b.dataset.doc=String(d.id);b.append(el("small","",[d.platform,labels[d.kind]].filter(Boolean).join(" · ")),el("span","",d.title));
+   b.addEventListener("click",()=>{pickDoc(d.id,true);byId("workspace").scrollIntoView({behavior:"smooth",block:"start"});});col.append(b);}
+  const node=el("div","fn");node.append(el("b","",label),el("small","",unresolved?"来源待确认":docs.length>1?docs.length+" 篇 → 1 次实测":"1 篇 = 1 次实测"));
+  g.append(col,node);flow.append(g);
+ };
+ c.groups.forEach((g,i)=>{const docs=g.documents.map(id=>map.get(id)).filter(Boolean);docs.forEach(d=>seen.add(d.id));add(docs,false,"来源 "+(++n));});
+ add(c.documents.filter(d=>!seen.has(d.id)),true,"未归组");
+ flow.prepend(el("svg","flow-lines"));
+ const t=byId("tally");t.replaceChildren();
+ const part=(v,l,cls)=>{const s=el("span","t"+(cls?" "+cls:""));s.append(el("strong","",v),el("em","",l));return s;};
+ t.append(part(c.stats.documents,"篇文章"),el("span","t-arrow","→"),part(c.stats.experiments,"个独立来源","gold"));
+ if(c.stats.unresolved)t.append(el("span","t-pending","另有 "+c.stats.unresolved+" 篇待确认"));
+ requestAnimationFrame(()=>drawFlow(true));
+}
+function drawFlow(animate){
+ const flow=byId("flow"),old=flow.querySelector(".flow-lines");if(!old)return;
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("class","flow-lines");svg.setAttribute("aria-hidden","true");
+ const box=flow.getBoundingClientRect();svg.setAttribute("viewBox","0 0 "+box.width+" "+box.height);
+ let k=0;
+ for(const g of flow.querySelectorAll(".fg")){const nb=g.querySelector(".fn").getBoundingClientRect(),ex=nb.left-box.left,ey=nb.top+nb.height/2-box.top;
+  for(const d of g.querySelectorAll(".fd")){const r=d.getBoundingClientRect(),sx=r.right-box.left,sy=r.top+r.height/2-box.top,mx=sx+(ex-sx)*.55;
+   const p=document.createElementNS(ns,"path");p.setAttribute("d",`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`);p.setAttribute("class",g.classList.contains("pending")?"ln pend":"ln");
+   if(animate){p.style.setProperty("--len","600");p.style.animationDelay=(k++*70)+"ms";p.classList.add("draw");}svg.append(p);}}
+ old.replaceWith(svg);
+}
+addEventListener("resize",()=>{if(byId("flow")?.children.length)drawFlow(false);});
 function renderCase(i){
  const c=state.data.cases[i];state.case=c;state.doc=c.documents[0]||null;byId("cases").selectedIndex=i;byId("case-title").textContent=c.title;byId("description").textContent=c.description||"";byId("case-note").textContent=c.caseNote||"归组只回答“这些文章是不是同一次实测”，不判断测试结果是否属实、能否复现。";byId("boundary").open=false;
- const counts=byId("counts");counts.replaceChildren();
- for(const [label,value,emph] of [["篇文章",c.stats.documents,false],["个独立来源",c.stats.experiments,true],["篇待确认",c.stats.unresolved,false]]){
- if(typeof value!=="number")continue;const row=el("span","count"+(emph?" emph":""));row.append(el("strong","",value),el("span","",label));counts.append(row);}
+ renderHero(c);
  renderGraph();renderDetail();
 }
 function renderEvaluation(v){
  const p=byId("metrics");p.replaceChildren();if(!v){line(p,"note","还没有评估结果。");return;}
  const wrap=el("div","table-wrap"),table=el("table","result-table");table.append(el("caption","",v.pairs+" 对已标注文章对 · 同源 "+v.positive+" 对，非同源 "+v.negative+" 对"));const head=el("thead"),h=el("tr");for(const title of ["方法","查准率","召回率","F1","误合并","漏合并"]){const cell=el("th","",title);cell.scope="col";h.append(cell);}head.append(h);table.append(head);const body=el("tbody");
  for(const [name,x] of [["基线",v.baseline],["溯源算法",v.engine]]){if(!x)continue;const r=el("tr");const rowhead=el("th","",name);rowhead.scope="row";r.append(rowhead);for(const value of [percent(x.precision),percent(x.recall),percent(x.f1),x.fp,x.fn])r.append(el("td","",value??"—"));body.append(r);}table.append(body);wrap.append(table);p.append(wrap);
+ const bars=el("div","bars");bars.append(el("h3","","找回了多少对同源文章"));
+ for(const [name,x,cls] of [["基线",v.baseline,""],["溯源算法",v.engine,"hi"]]){if(!x)continue;const row=el("div","bar "+cls),track=el("div","track"),fill=el("div","fill");fill.style.width=Math.round((x.recall||0)*100)+"%";track.append(fill);row.append(el("span","bn",name),track,el("strong","",percent(x.recall)),el("small","","误合并 "+x.fp));bars.append(row);}
+ p.prepend(bars);
  const expl=el("details");expl.append(el("summary","","这些数字怎么读"));line(expl,"note","查准率：判为同源的文章对里，真正同源的比例。召回率：所有同源文章对里，被找出来的比例。F1 是两者的综合。误合并、漏合并都按文章对计数，不是按来源计数。");p.append(expl);
  const list=el("ul","method-notes");for(const n of v.notes||[])list.append(el("li","",textValue(n)));p.append(list);
 }
@@ -153,7 +186,7 @@ async function load(){
  const data=window.__TRACE_DATA__??await (async()=>{const res=await fetch("./api/workbench",{headers:{Accept:"application/json"}});if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})();if(!Array.isArray(data.cases)||!data.cases.length)throw new Error("没有案例");state.data=data;
  data.cases.forEach((c,i)=>{const o=el("option","",c.title);o.value=String(i);byId("cases").append(o);});byId("cases").addEventListener("change",e=>renderCase(Number(e.target.value)));
  for(const [button,view] of [["group-view","groups"],["list-view","list"]])byId(button).addEventListener("click",()=>{state.view=view;renderGraph();});
- setupImport();renderCase(0);renderEvaluation(data.evaluation);renderModelEvaluation(data.modelEvaluation);status.hidden=true;byId("app").hidden=false;
+ byId("hero-live").hidden=false;setupImport();renderCase(0);renderEvaluation(data.evaluation);renderModelEvaluation(data.modelEvaluation);status.hidden=true;byId("app").hidden=false;
  }catch(err){status.textContent="加载失败："+err.message+"。请用 python3 run.py 启动本地服务后刷新页面。";}
 }
 load();

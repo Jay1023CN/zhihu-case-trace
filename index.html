@@ -11,21 +11,18 @@
 <nav aria-label="页面导航"><a href="#workspace">案例</a><a href="#evaluation">评估</a></nav>
 </div></header>
 <section class="hero" aria-labelledby="intro-title"><div class="frame hero-inner">
-<div class="hero-copy"><h1 id="intro-title">这几篇测评，<br>是同一次实验吗？</h1>
-<p>转载、改写、引用，会让一次实测看起来像好几次。这里按引用关系把文章归到同一个来源，一次实验只算一次。</p></div>
-<svg class="diagram" viewBox="0 0 360 220" role="img" aria-label="多篇文章汇聚到同一个实验来源的示意图">
-<g class="d-lines" fill="none" stroke-width="2" stroke-linecap="round"><path d="M24 30C150 30 170 82 262 100"/><path d="M24 76C130 76 170 92 262 100"/><path d="M24 122C130 122 170 108 262 100"/><path d="M24 168C150 168 170 118 262 100"/><path class="d-alone" d="M24 204H262" stroke-dasharray="3 7"/></g>
-<g class="d-dots"><circle cx="24" cy="30" r="6"/><circle cx="24" cy="76" r="6"/><circle cx="24" cy="122" r="6"/><circle cx="24" cy="168" r="6"/><circle class="d-alone-dot" cx="24" cy="204" r="6"/></g>
-<circle class="d-halo" cx="262" cy="100" r="26"/><circle class="d-core" cx="262" cy="100" r="13"/>
-<text x="300" y="105" class="d-text">1 次实测</text>
-</svg></div></section>
-<main class="frame" id="main">
+<div class="hero-head"><h1 id="intro-title">这几篇测评，<br>是同一次实验吗？</h1>
+<p>转载、改写、引用，会让一次实测看起来像好几次。我们按引用关系把文章归到同一个来源，一次实验只算一次。</p></div>
 <p id="status" role="status" class="loading">正在加载案例…</p>
+<div id="hero-live" class="live" hidden>
+<div class="live-bar"><div class="tally" id="tally" aria-live="polite"></div><div class="actions"><label class="case-switch">案例<select id="cases"></select></label><button id="open-import" type="button" hidden>导入我的材料</button></div></div>
+<div class="flow" id="flow"></div>
+<p class="flow-hint">点任意一篇文章，查看它归在这里的理由。</p>
+</div></div></section>
+<main class="frame" id="main">
 <div id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
-<div class="section-nav"><label class="case-switch">案例<select id="cases"></select></label><button id="open-import" type="button" hidden>导入我的材料</button></div>
 <h2 id="case-title"></h2><p id="description" class="lead"></p>
-<div class="counts" id="counts"></div>
 <div class="workgrid">
 <section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">文章与来源</h3><p>点一篇文章，看它为什么归在这里。</p></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
 <section id="inspector" class="paper inspect" aria-labelledby="inspect-heading" tabindex="-1"><div class="paper-top"><h3 id="inspect-heading">文章详情</h3></div><div id="detail"></div></section>
