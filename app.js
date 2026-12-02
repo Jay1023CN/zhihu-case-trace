@@ -22,12 +22,16 @@ function pickDoc(id,nav=false){
  }
  renderDetail();
  if(!byId("first-proof").hidden)showProof(doc);
- if(nav && matchMedia("(max-width:650px)").matches)focusSection(byId("inspector"));
+ if(nav && matchMedia("(max-width:860px)").matches)showInspector();
 }
 function focusSection(section,block="nearest"){
  if(section.tabIndex<0)section.tabIndex=-1;
  section.focus({preventScroll:true});
  section.scrollIntoView({block});
+}
+function showInspector(section=byId("inspector")){
+ if(matchMedia("(max-width:860px)").matches)byId("back-to-articles").hidden=false;
+ focusSection(section,"start");
 }
 function showProof(doc,focus=false){
  const c=state.case,proof=byId("first-proof"),detail=byId("first-proof-detail"),link=byId("first-proof-source");
@@ -256,6 +260,7 @@ function renderDetail(){
 }
 function renderHero(c){
  const flow=byId("flow"),map=new Map(c.documents.map(d=>[d.id,d]));flow.replaceChildren();
+ flow.classList.toggle("comparison-board",c.groups.length>1);
  function previewArticle(doc){
   const button=el("button","fd");button.type="button";button.dataset.doc=doc.id;
   button.setAttribute("aria-pressed",String(state.doc?.id===doc.id));
@@ -267,6 +272,8 @@ function renderHero(c){
   const group=el("div",isReference?"fg reference":"fg"),articles=el("div","fg-docs");
   articles.append(...docs.slice(0,4).map(previewArticle));
   const node=el("div","fn");
+  node.id=`source-group-${flow.childElementCount+1}`;
+  group.setAttribute("role","group");group.setAttribute("aria-labelledby",node.id);
   node.append(el("b","",title),el("small","",caption));
   group.append(articles,node);flow.append(group);
  }
@@ -302,21 +309,47 @@ function drawFlow(animate){
  const flow=byId("flow"),old=flow.querySelector(".flow-lines");if(!old)return;
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("class","flow-lines");svg.setAttribute("aria-hidden","true");
  const box=flow.getBoundingClientRect();svg.setAttribute("viewBox","0 0 "+box.width+" "+box.height);
+ const columns=flow.classList.contains("comparison-board")&&matchMedia("(max-width:560px)").matches;
  let k=0;
  for(const g of flow.querySelectorAll(".fg")){const nb=g.querySelector(".fn").getBoundingClientRect(),ex=nb.left-box.left,ey=nb.top+nb.height/2-box.top;
   for(const d of g.querySelectorAll(".fd")){const r=d.getBoundingClientRect(),sx=r.right-box.left,sy=r.top+r.height/2-box.top,mx=sx+(ex-sx)*.55;
-   const p=document.createElementNS(ns,"path");p.setAttribute("d",`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`);p.setAttribute("class","ln");
+   const p=document.createElementNS(ns,"path");
+   if(columns){
+    const rail=ex+1,start=nb.bottom-box.top,left=r.left-box.left;
+    p.setAttribute("d",`M${rail} ${start}V${sy-4}Q${rail} ${sy} ${rail+4} ${sy}H${left}`);
+   }else p.setAttribute("d",`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`);
+   p.setAttribute("class","ln");
    if(animate){p.style.setProperty("--len","600");p.style.animationDelay=(k++*70)+"ms";p.classList.add("draw");}svg.append(p);}}
  old.replaceWith(svg);
 }
 addEventListener("resize",()=>{if(byId("flow")?.children.length)drawFlow(false);});
-function renderCase(i){
+function positionCaseIndicator(animate=false){
+ const samples=byId("sample-links"),indicator=samples.querySelector(".case-indicator");
+ const button=samples.querySelector("button[aria-pressed=true]");
+ if(!button){indicator.hidden=true;return;}
+ const start=indicator.getBoundingClientRect();
+ indicator.getAnimations().forEach(animation=>animation.cancel());
+ indicator.style.setProperty("--indicator-x",`${button.offsetLeft}px`);
+ indicator.style.setProperty("--indicator-y",`${button.offsetTop+button.offsetHeight-2}px`);
+ indicator.style.setProperty("--indicator-width",`${button.offsetWidth}px`);
+ indicator.hidden=false;
+ if(!animate||!start.width||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const end=indicator.getBoundingClientRect();
+ if(!end.width)return;
+ indicator.animate([
+  {transform:`translate(${start.left-end.left}px, ${start.top-end.top}px) scaleX(${start.width/end.width})`},
+  {offset:.72,transform:"scaleX(1.14)"},
+  {transform:"scaleX(1)"}
+ ],{duration:430,easing:"cubic-bezier(.2,.75,.3,1)"});
+}
+function renderCase(i,animate=false){
  const c=state.data.cases[i];
  state.case=c;state.doc=c.documents[0]||null;
  byId("cases").selectedIndex=i;
  byId("result-provider").textContent=c.sourceProvider|| (i<state.sampleCount?"精选示例":"导入的材料");
  byId("hero-result-title").textContent=i<state.sampleCount?c.title.split("：")[0]:c.title;
  for(const button of byId("sample-links").querySelectorAll("button"))button.setAttribute("aria-pressed",String(Number(button.dataset.caseIndex)===i));
+ positionCaseIndicator(animate);
  byId("hero-live").hidden=false;
  byId("case-title").textContent=c.title;
  byId("description").textContent=c.description||"";
@@ -324,6 +357,7 @@ function renderCase(i){
  byId("boundary").open=false;
  byId("first-proof").hidden=true;
  byId("result-trail").hidden=true;
+ byId("back-to-articles").hidden=true;
  renderHero(c);renderGraph();renderDetail();
 }
 function addCase(c){
@@ -367,6 +401,7 @@ function setupTopicSearch(provider){
  const form=byId("quick-topic"),input=byId("quick-query"),status=byId("quick-status"),submit=byId("quick-submit"),local=byId("quick-local");
  if(provider)submit.textContent="搜索"+provider;
  local.hidden=!provider;
+ const results=byId("hero-live");
  let request;
  function show(result){
   state.view="groups";
@@ -388,7 +423,8 @@ function setupTopicSearch(provider){
   request?.abort();
   const current=new AbortController();
   request=current;
-  submit.disabled=true;status.textContent=`正在搜索${provider}…`;
+  submit.disabled=true;
+  results.setAttribute("aria-busy","true");status.textContent=`正在搜索${provider}…`;
   try{
    const response=await fetch("./api/topic?"+new URLSearchParams({q:query}),{signal:current.signal});
    const result=await response.json();
@@ -399,7 +435,9 @@ function setupTopicSearch(provider){
   }catch(error){
    if(!current.signal.aborted)status.textContent="查询失败："+error.message;
   }finally{
-   if(request===current){request=null;submit.disabled=false;}
+   if(request===current){
+    request=null;submit.disabled=false;results.removeAttribute("aria-busy");
+   }
   }
  }
  form.onsubmit=event=>{
@@ -806,7 +844,7 @@ function setupImport(){
    pickDoc(context.article.id);
    const placement=context.location==="hero"?byId("first-proof-detail"):byId("document-relations");
    if(context.location==="hero")showProof(state.doc,true);
-   else focusSection(placement,"start");
+   else showInspector(placement);
    if(!saved){
     const feedback=el("p",context.location==="hero"?"proof-basis":"note","本页已添加，浏览器未保存。");
     feedback.setAttribute("role","status");placement.after(feedback);
@@ -851,8 +889,8 @@ async function load(){
  data.cases.forEach((c,i)=>{
   byId("cases").add(new Option(c.title,String(i)));
   const button=el("button","",c.title.split("：")[0]);
-  button.type="button";button.dataset.caseIndex=String(i);
-  button.onclick=()=>{renderCase(i);focusSection(byId("hero-result-title"));};
+  button.type="button";button.dataset.caseIndex=String(i);button.setAttribute("aria-controls","hero-live");
+  button.onclick=()=>{renderCase(i,true);byId("hero-result-title").scrollIntoView({block:"nearest"});};
   samples.append(button);
  });
  byId("cases").addEventListener("change",e=>renderCase(Number(e.target.value)));
@@ -861,7 +899,13 @@ async function load(){
  setupImport();setupTopicSearch(data.searchProvider);
  byId("topic-search").hidden=false;
  samples.hidden=false;
- byId("first-proof-next").onclick=()=>focusSection(byId("inspector"),"start");
+ byId("first-proof-next").onclick=()=>showInspector();
+ byId("back-to-articles").onclick=()=>{
+  const selected=byId("graph").querySelector("[aria-pressed=true]");
+  focusSection(selected||byId("evidence-heading"),"center");
+ };
+ addEventListener("resize",()=>positionCaseIndicator());
+ void document.fonts.ready.then(()=>positionCaseIndicator());
  renderCase(0);
  renderEvaluation(data.evaluation);
  renderModelEvaluation(data.modelEvaluation);
