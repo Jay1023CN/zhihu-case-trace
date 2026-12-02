@@ -255,7 +255,7 @@ def workbench():
     evaluation = {**counts, "sweep": sweep, "baseline": metrics(g, b, u), "engine": metrics(g, e, u),
         "notes": ["数据是 3 组人工整理的开发集，不是盲测；链接和测试指纹由人工从公开页面提取。",
                   "基线：用标题或标题加摘要的字符二元组相似度（Jaccard ≥ 0.62）连通归组，没有调用大模型。",
-                  "指标按文章对计算：两篇是否沿用同一项测试。来源未确认的不计入。",
+                  "指标按文章对计算：两篇是否沿用同一项测试。没找到出处的不计入。",
                   "没有用真实硬件复测，也没有做外部评测或模型微调。"]}
     from intake import analyze
     from local_library import load_library

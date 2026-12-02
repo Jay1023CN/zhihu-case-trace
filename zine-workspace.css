@@ -441,3 +441,13 @@ details>summary:not(.cluster-title):hover::after{background:var(--yellow)}
 .issue-seal{animation:seal .5s cubic-bezier(.2,.9,.3,1.2) .5s both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .proof-article span,#app h3 a span,#app h4 a span{color:inherit!important}
+
+/* 案例切换：按钮组代替原生下拉 */
+.case-switch{flex-wrap:wrap}
+.case-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.case-tabs button{min-height:36px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;transition:background .18s,transform .18s}
+.case-tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.case-tabs button:not([aria-pressed=true]):hover{background:var(--yellow);transform:translateY(-1px)}
+/* 高亮用底色，不用下划线 */
+.claim-comparison mark{text-decoration:none}
+.proof-page mark[data-kind=scope]{text-decoration:none;background:#e6e3fa}

@@ -257,6 +257,9 @@
     if (!subject && !pairs.some(p=>p.equal)) return null;
     if (!left.length) return lexical>=0.30 && overlap.length>=2?result:null;
     if (!related.length) {
+      const growth=left.find(m=>m.family==="percent" && m.role==="improvement" && ["eq","approx"].includes(m.op));
+      if (growth && !pairs.some(p=>p.same))
+        return {...result,label:"只写了增幅，没写读数",reason:"这句话只给出增幅 "+growth.display+"，没有写出两个对比读数，不能直接对上。到“换基准，复算增幅”选一个基准，用出处的读数重新算。"};
       if (!pairs.length || (!pairs.some(p=>p.equal) && lexical<0.30)) return null;
       return {...result,label:"口径对不上",reason:"两句涉及不同或未标明的指标。"};
     }

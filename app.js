@@ -140,7 +140,7 @@ function proofLabel(c,doc,edge){
  if(edge?.relation==="peer")return "两组第一手实测";
  if(group?.id===doc.id)return "第一手实测";
  if(c.edges.some(item=>item.to===doc.id && item.relation!=="duplicate"))return "其他文章指向的材料";
- return "来源不明";
+ return "没找到引用";
 }
 function showProof(doc,focus=false,sourceId){
  const c=state.case,proof=byId("first-proof"),left=proof.querySelector(".citing"),right=byId("proof-source-page");
@@ -207,7 +207,7 @@ function caseGroups(c){
  const linked=other.filter(doc=>references.has(doc.id));
  const unresolved=other.filter(doc=>!references.has(doc.id));
  if(linked.length)groups.push({title:"有出处线索",docs:linked,pending:true});
- if(unresolved.length)groups.push({title:"来源不明",docs:unresolved,pending:true,unresolved:true});
+ if(unresolved.length)groups.push({title:"没找到引用",docs:unresolved,pending:true,unresolved:true});
  return groups;
 }
 function renderGraph(){
@@ -460,7 +460,7 @@ function renderHero(c){
  measure.classList.add("emphasis");
  tally.replaceChildren(part(c.stats.documents,"篇文章"),arrow,measure);
  if(c.stats.unresolved){
-  const pending=el("button","t-pending",c.stats.unresolved+" 篇未归组");
+  const pending=el("button","t-pending",c.stats.unresolved+" 篇没找到引用");
   pending.type="button";
   pending.onclick=()=>{
    byId("route-index").open=true;
@@ -489,6 +489,16 @@ function positionCaseIndicator(animate=false){
  ],{duration:430,easing:"cubic-bezier(.2,.75,.3,1)"});
 }
 function replay(node,name){node.classList.remove(name);void node.offsetWidth;node.classList.add(name);}
+function syncCaseTabs(active){
+ const box=byId("case-tabs");if(!box)return;
+ box.replaceChildren();
+ state.data.cases.forEach((c,index)=>{
+  const raw=(index>=state.sampleCount?"搜索：":"")+c.title.split("：")[0],name=raw.length>16?raw.slice(0,16)+"…":raw;
+  const b=el("button","",name);b.type="button";b.title=c.title;
+  b.setAttribute("aria-pressed",String(index===active));
+  b.onclick=()=>renderCase(index,true);box.append(b);
+ });
+}
 function renderCase(i,animate=false){
  const c=state.data.cases[i];
  replay(byId("hero-live"),"swap");
@@ -498,6 +508,7 @@ function renderCase(i,animate=false){
  state.doc=c.documents.find(doc=>doc.id===cited?.from)||mirror||c.documents[0]||null;
  byId("case-tools").hidden=state.data.cases.length===state.sampleCount;
  byId("cases").selectedIndex=i;
+ syncCaseTabs(i);
  byId("result-provider").textContent=c.sourceProvider||(i<state.sampleCount?"内置案例":"导入的材料");
  byId("hero-result-title").textContent=c.title;
  byId("route-index").open=!matchMedia("(max-width:760px)").matches;
@@ -609,7 +620,12 @@ function setupTopicSearch(provider){
   local.hidden=true;
  }
  for(const chip of document.querySelectorAll("[data-example-query]")){
-  chip.onclick=()=>{input.value=chip.dataset.exampleQuery;searchLocal(chip.dataset.exampleQuery,quotaOut?QUOTA_NOTICE:"");};
+  chip.onclick=()=>{
+   const name=chip.dataset.exampleQuery;input.value=name;
+   const index=(state.data?.cases||[]).findIndex(c=>c.title.split("：")[0]===name);
+   if(index>=0){renderCase(index,true);showCaseResult();return;}
+   searchLocal(name,quotaOut?QUOTA_NOTICE:"");
+  };
  }
  async function searchOnline(query){
   request?.abort();
@@ -654,12 +670,12 @@ function renderAccuracy(v){
  if(!v?.engine)return;
  const set=(id,text)=>{byId(id).textContent=text;};
  set("acc-dev",`${v.engine.tp}/${v.positive}`);
- set("acc-dev-note",`开发集 · 字符相似度基线只有 ${v.baseline.tp}/${v.positive}`);
- set("acc-fp",String(v.engine.fp));
+ set("acc-dev-note",`同一批题上，字符相似度基线只有 ${v.baseline.tp}/${v.positive}。题目是我们自己整理的`);
+ set("acc-fp",String(v.engine.fp+(v.external?.fp||0)));
  if(v.external){
   const total=v.external.tp+v.external.fn;
   set("acc-ext",`${v.external.tp}/${total}`);
-  set("acc-ext-note","规则写完后才加入的题 · 无引用链接的转述漏掉了");
+  set("acc-ext-note","规则写完后才加入的题。没带引用链接的转述我们漏掉了，没有误合并");
  }else{
   byId("acc-ext").closest(".stat").hidden=true;
  }

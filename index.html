@@ -14,7 +14,7 @@
 <main id="main">
 <section class="cover-page" aria-labelledby="home-title"><div class="frame cover-grid">
 <div class="cover-name">
-<h1 id="home-title" aria-label="知乎溯源小报"><span class="english-title" aria-hidden="true">S<i>O</i>URCE</span><span class="chinese-title">溯源小报</span><span class="title-imprint" aria-hidden="true">ZHIHU CASE FILES</span></h1>
+<h1 id="home-title" aria-label="知乎案例溯源"><span class="english-title" aria-hidden="true">S<i>O</i>URCE</span><span class="chinese-title">案例溯源</span><span class="title-imprint" aria-hidden="true">ZHIHU CASE FILES</span></h1>
 <div class="issue-seal" aria-hidden="true"><small>黑客松</small><b>S3</b></div>
 <p class="cover-deck">几篇文章说了同一件事，<br><strong>最初是谁测的？</strong></p>
 <p class="cover-what"><b>这是什么？</b>输入一个话题，找出每篇“实测”文章引用的原始测试，告诉你背后到底有几份<mark>独立证据</mark>。</p>
@@ -42,9 +42,9 @@
 <section id="accuracy" class="frame accuracy" aria-labelledby="accuracy-heading" hidden>
 <h2 id="accuracy-heading">准确率</h2>
 <div class="stat-row">
-<a class="stat" href="#evaluation"><b id="acc-dev">—</b><strong>同源文章对找回</strong><small id="acc-dev-note"></small></a>
-<a class="stat" href="#evaluation"><b id="acc-fp">—</b><strong>误合并</strong><small>把不同实测并成一组的次数</small></a>
-<a class="stat" href="#evaluation"><b id="acc-ext">—</b><strong>外部新题找回</strong><small id="acc-ext-note"></small></a>
+<a class="stat" href="#evaluation"><b id="acc-dev">—</b><strong>开发集（非盲测）找回同源文章对</strong><small id="acc-dev-note"></small></a>
+<a class="stat" href="#evaluation"><b id="acc-fp">—</b><strong>误合并（两处评测合计）</strong><small>把不同实测并成一组的次数</small></a>
+<a class="stat" href="#evaluation"><b id="acc-ext">—</b><strong>外部新题找回（只做对了三分之一）</strong><small id="acc-ext-note"></small></a>
 </div>
 </section>
 <section id="editions" class="frame editions" aria-labelledby="editions-heading">
@@ -80,7 +80,7 @@
 </section></div>
 <div class="frame" id="app" hidden>
 <section id="workspace" aria-labelledby="case-title">
-<div id="case-tools" class="case-tools" hidden><label class="case-switch">切换案例<select id="cases"></select></label></div>
+<div id="case-tools" class="case-tools" hidden><div class="case-switch"><span>切换案例</span><div id="case-tabs" class="case-tabs" role="group" aria-label="切换案例"></div><select id="cases" hidden></select></div></div>
 <header class="edition-heading"><h2 id="case-title"></h2><p id="description" class="lead"></p></header>
 <div class="workgrid">
 <section class="paper evidence" aria-labelledby="evidence-heading"><div class="paper-top"><div><h3 id="evidence-heading">来源列表</h3></div><div class="seg" role="group" aria-label="排列方式"><button id="group-view" type="button" aria-pressed="true">按来源</button><button id="list-view" type="button" aria-pressed="false">按文章</button></div></div><div id="graph"></div></section>
