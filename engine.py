@@ -228,10 +228,10 @@ def workbench():
         counts.update(pairs=len(universe), positive=len(gold), negative=len(universe) - len(gold))
     g, e, b, u = ({(cid, *pair) for cid, *sets in reports for pair in sets[i]} for i in range(4))
     evaluation = {**counts, "baseline": metrics(g, b, u), "engine": metrics(g, e, u),
-        "notes": ["这是 3 组人工核对的开发集，不是独立盲测；链接和测试指纹由人工从公开材料抽取。",
-                  "基线：标题或标题＋摘要的字符二元组相似度（Jaccard ≥ 0.62）后做连通归组，不是大模型 API。",
-                  "指标评估两篇材料是否沿用同一项测试；来源未确认的建议不计入正负对。",
-                  "没有验证真实硬件性能，也没有完成外部评测或模型微调。"]}
+        "notes": ["数据是 3 组人工整理的开发集，不是盲测；链接和测试指纹由人工从公开页面提取。",
+                  "基线：用标题或标题加摘要的字符二元组相似度（Jaccard ≥ 0.62）连通归组，没有调用大模型。",
+                  "指标按文章对计算：两篇是否沿用同一项测试。来源未确认的不计入。",
+                  "没有用真实硬件复测，也没有做外部评测或模型微调。"]}
     result = {"cases": cases, "evaluation": evaluation}
     if (DATA / MODEL_REPORT).is_file():
         report = load(MODEL_REPORT)
