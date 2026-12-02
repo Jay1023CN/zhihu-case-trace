@@ -189,3 +189,18 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:560px){.fg{grid-template-columns:minmax(0,1.6fr) minmax(0,.62fr);gap:34px}.fn small{font-size:11px}.fn{box-shadow:0 0 0 4px #ffb02033}}
 .fg-docs{grid-template-columns:minmax(0,1fr)}
 .fd{min-width:0;max-width:100%;overflow:hidden}
+
+.cluster .rows{position:relative;margin-left:8px;padding-left:34px}
+.arcs{position:absolute;left:34px;top:0;width:1px;height:100%;overflow:visible;pointer-events:none}
+.arc{fill:none;stroke:var(--blue);stroke-width:1.6;opacity:.8}
+.arc.dup{stroke:#8a96ab;stroke-dasharray:3 4}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.lg:before{content:"";display:inline-block;width:18px;margin-right:7px;vertical-align:middle;border-top:2px solid var(--blue)}
+.lg-dash:before{border-top:2px dashed #8a96ab}
+.sweep{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.sweep label{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:12px;font-size:14px;font-weight:600}
+.sweep strong{font-variant-numeric:tabular-nums;color:var(--blue);min-width:2.6em}
+.sweep input{width:100%;accent-color:var(--blue)}
+.sweep .note{margin-top:10px}
+.fill{transition:width .12s}
+@media(max-width:560px){.sweep label{grid-template-columns:auto auto;}.sweep input{grid-column:1/-1}}

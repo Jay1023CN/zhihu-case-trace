@@ -36,8 +36,28 @@ function renderGraph(){
  }
  c.groups.forEach((g,i)=>{const docs=g.documents.map(id=>map.get(id)).filter(Boolean);docs.forEach(d=>shown.add(d.id));cluster("来源 "+(i+1),docs);});
  cluster("未归组",c.documents.filter(d=>!shown.has(d.id)),true);
- if(!root.children.length)line(root,"empty","这个案例里还没有文章。");
+if(!root.children.length)line(root,"empty","这个案例里还没有文章。");
+ else{const key=el("p","legend");key.append(el("span","lg lg-arrow","实线箭头：引用"),el("span","lg lg-dash","虚线：内容重复"));root.append(key);}
+ requestAnimationFrame(drawArcs);
 }
+function drawArcs(){
+ const root=byId("graph"),c=state.case;if(!c||state.view!=="groups")return;
+ const ns="http://www.w3.org/2000/svg";
+ for(const rows of root.querySelectorAll(".cluster .rows")){
+  rows.querySelector(".arcs")?.remove();
+  const btn=new Map([...rows.querySelectorAll("[data-doc]")].map(b=>[b.dataset.doc,b])),box=rows.getBoundingClientRect();
+  const svg=document.createElementNS(ns,"svg");svg.setAttribute("class","arcs");svg.setAttribute("aria-hidden","true");
+  let n=0;
+  for(const e of c.edges){const a=btn.get(String(e.from)),b=btn.get(String(e.to));if(!a||!b||!["derived","duplicate"].includes(e.relation))continue;
+   const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),y1=ra.top+ra.height/2-box.top,y2=rb.top+rb.height/2-box.top,bulge=8+Math.min(10,Math.abs(y2-y1)/16);
+   const p=document.createElementNS(ns,"path");p.setAttribute("d",`M0 ${y1}C${-bulge*1.7} ${y1} ${-bulge*1.7} ${y2} -1 ${y2}`);
+   p.setAttribute("class","arc"+(e.relation==="duplicate"?" dup":""));if(e.relation==="derived")p.setAttribute("marker-end","url(#arrowhead)");svg.append(p);n++;}
+  if(!n)continue;
+  const defs=document.createElementNS(ns,"defs");defs.innerHTML='<marker id="arrowhead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0a5cff"/></marker>';
+  svg.prepend(defs);rows.prepend(svg);
+ }
+}
+addEventListener("resize",drawArcs);
 function renderModelSignals(c,d,root){
  const offers=(c.suggestions||[]).filter(x=>x.from===d.id||x.to===d.id);
  if(!offers.length)return;
@@ -108,6 +128,21 @@ function renderEvaluation(v){
  for(const [name,x] of [["基线",v.baseline],["溯源算法",v.engine]]){if(!x)continue;const r=el("tr");const rowhead=el("th","",name);rowhead.scope="row";r.append(rowhead);for(const value of [percent(x.precision),percent(x.recall),percent(x.f1),x.fp,x.fn])r.append(el("td","",value??"—"));body.append(r);}table.append(body);wrap.append(table);p.append(wrap);
  const bars=el("div","bars");bars.append(el("h3","","找回了多少对同源文章"));
  for(const [name,x,cls] of [["基线",v.baseline,""],["溯源算法",v.engine,"hi"]]){if(!x)continue;const row=el("div","bar "+cls),track=el("div","track"),fill=el("div","fill");fill.style.width=Math.round((x.recall||0)*100)+"%";track.append(fill);row.append(el("span","bn",name),track,el("strong","",percent(x.recall)),el("small","","误合并 "+x.fp));bars.append(row);}
+
+ if(v.sweep){
+  const ctl=el("div","sweep"),lab=el("label","",""),out=el("strong","",""),rng=el("input");rng.type="range";rng.min="10";rng.max="90";rng.step="1";rng.value="62";
+  lab.append("相似度门槛 ",out,rng);ctl.append(lab);const res=el("p","note");ctl.append(res);
+  const base=bars.querySelector(".bar:not(.hi)");
+  const run=()=>{const t=Number(rng.value)/100;let tp=0,fp=0,gold=0;
+   for(const c of v.sweep){const par=Object.fromEntries(c.known.map(k=>[k,k])),find=k=>par[k]===k?k:(par[k]=find(par[k]));
+    for(const [a,b,sc] of c.pairs)if(sc>=t)par[find(a)]=find(b);
+    const goldSet=new Set();for(const g of c.gold)for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)goldSet.add(g[i]+"|"+g[j]);
+    for(const [a,b] of c.pairs){const same=find(a)===find(b),ok=goldSet.has(a+"|"+b)||goldSet.has(b+"|"+a);if(ok)gold++;if(same&&ok)tp++;if(same&&!ok)fp++;}}
+   out.textContent=t.toFixed(2);const r=gold?tp/gold:0;
+   if(base){base.querySelector(".fill").style.width=Math.round(r*100)+"%";base.querySelector("strong").textContent=percent(r);base.querySelector("small").textContent="误合并 "+fp;}
+   res.textContent=`门槛 ${t.toFixed(2)}：找回 ${tp}/${gold} 对，误合并 ${fp} 对。调低门槛能多找回一些，误合并也会随之冒出来；溯源算法在同样的数据上是 ${v.engine.tp}/${gold} 对、误合并 ${v.engine.fp} 对。`;};
+  rng.addEventListener("input",run);run();bars.append(ctl);
+ }
  p.prepend(bars);
  const expl=el("details");expl.append(el("summary","","这些数字怎么读"));line(expl,"note","查准率：判为同源的文章对里，真正同源的比例。召回率：所有同源文章对里，被找出来的比例。F1 是两者的综合。误合并、漏合并都按文章对计数，不是按来源计数。");p.append(expl);
  const list=el("ul","method-notes");for(const n of v.notes||[])list.append(el("li","",textValue(n)));p.append(list);
