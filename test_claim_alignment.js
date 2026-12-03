@@ -36,7 +36,7 @@ test("align within an engine and node configuration before comparing numbers",()
   assert.equal(align(mac,"ithome","Exo 四节点 32.5 tokens/s。").status,"supported");
   assert.equal(align(mac,"ithome","Exo 八节点 32.5 tokens/s。").label,"测量条件不同");
   assert.equal(align(mac,"ithome","Exo 四节点运行 GPT-4，速度为32.5 tokens/s。").status,"uncertain");
-  assert.equal(align(mac,"ithome","四节点速度为32.5 tokens/s。").label,"多项读数待区分");
+  assert.equal(align(mac,"ithome","四节点速度为32.5 tokens/s。").label,"出处有多组读数");
   const other=align(mac,"ithome","llama.cpp 四节点 32.5 tokens/s。");
   assert.equal(other.status,"changed");
   assert(other.right.spans.some(s=>other.right.text.slice(s.start,s.end)==="14.6"));
@@ -164,4 +164,36 @@ test("a long article visits the graph once and keeps distant, near-duplicate obs
 test("an article containing only navigation and non-assertive questions yields an empty audit",()=>{
   const c=fixture([["没有数值标注","参见目录。北岸站水深是12米吗？请看 https://example.org/19ms 。"]]);
   assert.deepEqual(ClaimAlignment.audit(c,"local-1"),[]);
+});
+
+test("5080 regression keeps SUPER and FE as separate denominator readings",()=>{
+  const source={title:"影驰 RTX 5080 HOF Extreme 测试",url:"https://field.example/5080",
+    summary:"DeepSeek-R1 14B 测试中，这张卡生成速度为72.39 tokens/s，RTX 4080 SUPER为59.7 tokens/s，RTX 4080 FE为57.48 tokens/s。"};
+  const article={title:"临时核对输入",url:"https://field.example/review",summary:"测试出处见 "+source.url};
+  const c=LocalTrace.analyze("分母回归",[article,source]);
+  const check=(kind,value,percent)=>align(c,c.documents[0].id,
+    `从 RTX 4080 ${kind} 的 ${value} tokens/s 到 RTX 5080 的 72.39 tokens/s，速度提升${percent}%。`);
+  for(const [kind,value,percent] of [["SUPER",59.7,21.26],["FE",57.48,25.94]]){
+    const r=check(kind,value,percent);
+    assert.equal(r.status,"supported");
+    assert.equal(r.calculation.calculated.toFixed(2),String(percent));
+    assert.deepEqual(r.calculation.alternatives.map(option=>option.baseline).sort(),[57.48,59.7]);
+  }
+  assert.equal(check("SUPER",59.7,25.94).label,"增幅复算不符");
+  assert.equal(check("FE",57.48,21.26).label,"增幅复算不符");
+  assert.equal(check("SUPER",57.48,25.94).label,"基准读数冲突");
+  assert.equal(check("FE",59.7,21.26).label,"基准读数冲突");
+  assert.equal(check("",59.7,21.26).status,"uncertain");
+});
+
+test("a single common benchmark reading does not mark a passage as repeated",()=>{
+  const title="某型号公开测试";
+  const docs=[
+    {title,id:"a",summary:"DeepSeek-R1 14B 下生成速度为72.39 tokens/s，响应延迟为127毫秒。"},
+    {title,id:"b",summary:"DeepSeek-R1 14B 下生成速度为72.39 tokens/s，响应延迟为95毫秒。"},
+    {title,id:"c",summary:"DeepSeek-R1 14B 下生成速度为72.39 tokens/s，响应延迟为127毫秒。"}
+  ];
+  const matches=ClaimAlignment.benchmarkRepeats({documents:docs});
+  assert.deepEqual(matches.map(x=>[x.left.docId,x.right.docId]),[["a","c"]]);
+  assert.deepEqual(ClaimAlignment.benchmarkRepeats({documents:docs,publicationGroups:[["a","c"]]}),[]);
 });

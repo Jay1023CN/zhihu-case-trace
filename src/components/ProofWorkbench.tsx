@@ -53,22 +53,45 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
 
   const selectedDoc = docMap.get(selectedDocId) || activeCase.documents[0];
 
-  // Find outgoing edges from selectedDoc (cited sources) or incoming edges
-  const outgoingEdges = useMemo(
-    () => activeCase.edges.filter((e) => e.from === selectedDoc?.id),
-    [activeCase.edges, selectedDoc?.id]
-  );
+  const outgoingEdges = useMemo(() => activeCase.edges.flatMap(edge => {
+    if (edge.from === selectedDoc?.id) return [edge];
+    if (edge.relation === 'duplicate' && edge.to === selectedDoc?.id) {
+      return [{ ...edge, from: edge.to, to: edge.from }];
+    }
+    return [];
+  }), [activeCase.edges, selectedDoc?.id]);
 
   const [edgeIdx, setEdgeIdx] = useState(0);
   useEffect(() => {
     setEdgeIdx(0);
-  }, [activeCase.id, selectedDoc?.id]);
+  }, [activeCase, selectedDoc?.id]);
 
   const activeEdge = outgoingEdges[edgeIdx] || outgoingEdges[0] || null;
   const sourceDoc = activeEdge ? docMap.get(activeEdge.to) || null : null;
 
   // Passage highlighting via ClaimAlignment.passage
   const claimEngine = useMemo(() => getClaimAlignment(), []);
+  const benchmarkMatches = useMemo(() => claimEngine.benchmarkRepeats(activeCase), [claimEngine, activeCase]);
+  const repeats = useMemo(() => {
+    const publications = new Map((activeCase.publicationGroups || []).flatMap(group =>
+      group.map(id => [id, group[0]] as const)
+    ));
+    const unique = new Map<string, (typeof benchmarkMatches)[number]>();
+    for (const match of benchmarkMatches) {
+      if (match.left.docId !== selectedDoc?.id && match.right.docId !== selectedDoc?.id) continue;
+      const other = match.left.docId === selectedDoc.id ? match.right : match.left;
+      const key = [publications.get(other.docId) || other.docId, ...match.readings].join('|');
+      if (!unique.has(key)) unique.set(key, match);
+    }
+    return [...unique.values()];
+  }, [activeCase.publicationGroups, benchmarkMatches, selectedDoc?.id]);
+  const sameVersion = activeEdge?.relation === 'duplicate';
+  const proofHeading = sourceDoc
+    ? sameVersion ? '同一评测的发布版本'
+      : activeEdge?.relation === 'derived' ? `「${docDisplayTitle(selectedDoc)}」转述自「${docDisplayTitle(sourceDoc)}」`
+      : activeEdge?.manual ? '你补充的出处' : '出处线索'
+    : selectedDoc?.kind === 'original' || selectedDoc?.kind === 'first_person' || selectedDoc?.kind === 'official'
+      ? '这是本组的第一手原始出处' : '暂未发现指向已收录出处的引用';
   const citingPassage = useMemo(
     () => (selectedDoc ? claimEngine.passage(selectedDoc.summary) : { text: '', spans: [] }),
     [claimEngine, selectedDoc]
@@ -108,7 +131,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
     setRecheckAltIdx(0);
     setExpandCiting(false);
     setExpandCited(false);
-  }, [activeCase.id, selectedDoc?.id]);
+  }, [activeCase, selectedDoc?.id]);
 
   // Programmatically open & demo claim check when triggered by Spotlight Tour or Step 3
   useEffect(() => {
@@ -138,31 +161,8 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
     return null;
   }, [activeCase, claimEngine, selectedDoc, sentences]);
 
-  const activeCalc = claimResult?.calculation || autoCalculation;
-  const activeCalcOption = useMemo(() => {
-    if (!activeCalc) return null;
-    if (activeCalc.alternatives && activeCalc.alternatives.length > 0) {
-      return activeCalc.alternatives[recheckAltIdx] || activeCalc.alternatives[0];
-    }
-    if (
-      typeof activeCalc.baselineValue === 'number' &&
-      typeof activeCalc.currentValue === 'number' &&
-      typeof activeCalc.computed === 'number'
-    ) {
-      return {
-        id: 'default',
-        label: activeCalc.baselineLabel || '默认基准',
-        baselineLabel: activeCalc.baselineLabel || '基准值',
-        currentLabel: activeCalc.currentLabel || '对比值',
-        baselineValue: activeCalc.baselineValue,
-        currentValue: activeCalc.currentValue,
-        unit: activeCalc.unit || '',
-        computed: activeCalc.computed,
-        formula: activeCalc.formula || '',
-      };
-    }
-    return null;
-  }, [activeCalc, recheckAltIdx]);
+  const activeCalc = claimResult ? claimResult.calculation : autoCalculation;
+  const activeCalcOption = activeCalc?.alternatives[recheckAltIdx] || activeCalc?.alternatives[0];
 
   const handleCheckSentence = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -171,6 +171,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
     if (!text) return;
     try {
       const res = claimEngine.align(activeCase, selectedDoc.id, text);
+      setRecheckAltIdx(0);
       setClaimResult(res);
     } catch {
       setClaimResult(null);
@@ -229,6 +230,15 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
           rootId: rId,
         });
       }
+    });
+    (activeCase.publicationGroups || []).forEach((group, index) => {
+      const docs = group.flatMap(id => {
+        const doc = docMap.get(id);
+        return doc && !used.has(id) ? [doc] : [];
+      });
+      if (docs.length < 2) return;
+      docs.forEach(doc => used.add(doc.id));
+      sections.push({ title: `同一评测 · 多站刊载 #${index + 1}`, docs });
     });
     const rest = activeCase.documents.filter((d) => !used.has(d.id));
     if (rest.length > 0) {
@@ -370,12 +380,8 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
             {/* Dark Proof Mast */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--ink)] bg-[#121215] px-4 py-3 text-white sm:px-6">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-extrabold leading-snug sm:text-base">
-                  {sourceDoc
-                    ? `「${docDisplayTitle(selectedDoc)}」转述自「${docDisplayTitle(sourceDoc)}」`
-                    : selectedDoc.kind === 'first_person' || selectedDoc.kind === 'official'
-                    ? `这是本组的第一手原始出处`
-                    : `暂未发现指向已收录出处的引用`}
+                <p data-proof-relation={activeEdge?.relation} className="text-sm font-extrabold leading-snug sm:text-base">
+                  {proofHeading}
                 </p>
                 {outgoingEdges.length > 1 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -392,7 +398,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
                               : 'border-white/40 bg-transparent text-white/85 hover:border-white'
                           }`}
                         >
-                          出处 {i + 1}: {target ? docDisplayTitle(target) : edge.to}
+                          {target ? docDisplayTitle(target) : edge.to}
                         </button>
                       );
                     })}
@@ -407,7 +413,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[34px] shrink-0 items-center gap-1 border-2 border-[#ffe500] bg-[#ffe500] px-3 py-1 text-xs font-black text-[#121215] no-underline transition-all hover:-translate-y-0.5 hover:bg-white hover:border-white"
                 >
-                  打开出处
+                  {sameVersion ? '打开另一版本' : sourceDoc ? '打开出处' : '打开原文'}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
@@ -433,7 +439,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
               {/* Left Page: Selected Article */}
               <article className="bg-[var(--surface-alt)] p-5 sm:p-6">
                 <span className="inline-block border-[1.5px] border-[var(--ink)] bg-[#ff3898] px-2.5 py-0.5 text-xs font-black text-white shadow-[2px_2px_0_var(--shadow-ink)]">
-                  {kindLabel(selectedDoc.kind)}
+                  {sameVersion ? '刊载版本' : kindLabel(selectedDoc.kind)}
                   {selectedDoc.platform ? ` / ${selectedDoc.platform}` : ''}
                 </span>
                 <h3 className="mt-3 text-lg font-black leading-snug tracking-tight sm:text-xl">
@@ -461,7 +467,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
               {sourceDoc && (
                 <article className="border-t-2 border-dashed border-[var(--line-strong)] bg-[var(--surface)] p-5 sm:p-6 md:border-l md:border-t-0 md:border-solid md:shadow-[inset_16px_0_20px_-18px_rgba(0,0,0,0.28)]">
                   <span className="inline-block border-[1.5px] border-[var(--ink)] bg-[#ffe500] px-2.5 py-0.5 text-xs font-black text-[#121215] shadow-[2px_2px_0_var(--shadow-ink)]">
-                    出处{sourceDoc.platform ? ` / ${sourceDoc.platform}` : ''}
+                    {sameVersion ? '刊载版本' : '出处'}{sourceDoc.platform ? ` / ${sourceDoc.platform}` : ''}
                   </span>
                   <h3 className="mt-3 text-lg font-black leading-snug tracking-tight sm:text-xl">
                     <a
@@ -489,13 +495,35 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
             {/* Edge Basis / Reason */}
             {activeEdge && (activeEdge.reason || activeEdge.reasons?.length || activeEdge.label) && (
               <div className="border-t border-[var(--line)] bg-[var(--surface-alt)] px-5 py-3 text-sm text-[var(--ink)] sm:px-6">
-                <strong className="mr-2 font-black">归组依据：</strong>
+                <strong className="mr-2 font-black">{sameVersion ? '同稿依据' : '关系依据'}</strong>
                 <span>
                   {activeEdge.reason ||
                     activeEdge.reasons?.join('；') ||
                     activeEdge.label}
                 </span>
               </div>
+            )}
+
+            {repeats.length > 0 && (
+              <details data-evidence-layer="benchmark" className="border-t border-[var(--line)] bg-[var(--surface-alt)] px-5 py-3 text-sm sm:px-6">
+                <summary className="cursor-pointer py-2 font-black">这些跑分读数在别处也出现过</summary>
+                <ul className="divide-y divide-[var(--line)]">
+                  {repeats.map(match => {
+                    const other = match.left.docId === selectedDoc.id ? match.right : match.left;
+                    const article = docMap.get(other.docId)!;
+                    const passage = claimEngine.passage(other.text);
+                    return (
+                      <li key={`${match.left.docId}:${match.left.paragraph}:${match.right.docId}:${match.right.paragraph}`} className="space-y-1 py-2">
+                        <a href={article.url} target="_blank" rel="noopener noreferrer" className="font-bold text-[var(--accent)] underline">
+                          {docDisplayTitle(article)}
+                        </a>
+                        <p className="font-mono text-xs">{match.readings.join(' · ')}</p>
+                        <p className="text-[var(--ink-soft)]"><HighlightedText text={passage.text} spans={passage.spans} /></p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
             )}
 
             {/* Interactive Increase Recalculation Widget (增幅复算) */}
@@ -510,8 +538,9 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
                     <div className="flex flex-wrap gap-1.5">
                       {activeCalc.alternatives.map((alt, idx) => (
                         <button
-                          key={alt.id || idx}
+                          key={alt.baselineLabel}
                           type="button"
+                          aria-pressed={idx === recheckAltIdx}
                           onClick={() => setRecheckAltIdx(idx)}
                           className={`border-2 border-[var(--ink)] px-2.5 py-1 text-xs font-extrabold transition-all ${
                             idx === recheckAltIdx
@@ -519,7 +548,7 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
                               : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--yellow-soft)]'
                           }`}
                         >
-                          {alt.label}
+                          {alt.baselineLabel}
                         </button>
                       ))}
                     </div>
@@ -531,18 +560,18 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
                     {[
                       {
                         label: activeCalcOption.baselineLabel,
-                        val: activeCalcOption.baselineValue,
+                        val: activeCalcOption.baseline,
                         color: 'bg-[#ff3898]',
                       },
                       {
                         label: activeCalcOption.currentLabel,
-                        val: activeCalcOption.currentValue,
+                        val: activeCalcOption.current,
                         color: 'bg-[var(--accent)]',
                       },
                     ].map((row) => {
                       const maxVal = Math.max(
-                        activeCalcOption.baselineValue,
-                        activeCalcOption.currentValue,
+                        activeCalcOption.baseline,
+                        activeCalcOption.current,
                         0.001
                       );
                       const pct = Math.min(100, Math.max(8, (row.val / maxVal) * 100));
@@ -571,8 +600,8 @@ export const ProofWorkbench: React.FC<ProofWorkbenchProps> = ({
                   <div className="border-[2.5px] border-[var(--ink)] bg-[#ffe500] px-4 py-2.5 text-[#121215] shadow-[4px_4px_0_var(--shadow-ink)]">
                     <span className="block text-xs font-extrabold">按此基准复算</span>
                     <strong className="font-mono text-3xl font-black leading-tight sm:text-5xl">
-                      {activeCalcOption.computed > 0 ? '+' : ''}
-                      {activeCalcOption.computed.toFixed(1)}%
+                      {activeCalcOption.calculated > 0 ? '+' : ''}
+                      {activeCalcOption.calculated.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}%
                     </strong>
                   </div>
 

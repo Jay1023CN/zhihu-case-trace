@@ -35,6 +35,7 @@ export async function loadWorkbench(): Promise<WorkbenchData> {
   if (typeof window !== 'undefined' && window.__TRACE_DATA__) {
     return window.__TRACE_DATA__;
   }
+  if (location.protocol === 'file:') return staticWorkbench as unknown as WorkbenchData;
   try {
     const res = await fetch('/api/workbench', { headers: { Accept: 'application/json' } });
     if (res.ok) {
@@ -64,19 +65,19 @@ export async function analyzeRemoteCase(payload: {
   title?: string;
   documents: TraceDoc[];
 }): Promise<TraceCase> {
-  try {
-    const res = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      return (await res.json()) as TraceCase;
-    }
-  } catch {
-    // Fallback to local JS analyzer
-  }
-  return getLocalTrace().analyze(payload);
+  const { title = '', documents } = payload;
+  if (documents.length < 2 || documents.length > 20) throw new Error('一次导入 2 至 20 篇材料。');
+  if (location.protocol === 'file:' || window.__TRACE_DATA__) return getLocalTrace().analyze(title, documents);
+
+  const res = await fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (res.status === 404) return getLocalTrace().analyze(title, documents);
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.error || `分析失败（HTTP ${res.status}）`);
+  return result;
 }
 
 export const COVER_KEYS: Record<string, { key: 'cascade' | 'mirror' | 'rdma' | 'lunar'; shortTitle: string; tag: string }> = {
@@ -110,7 +111,8 @@ export function getCaseCounts(c: TraceCase) {
   return { totalDocs, sources, unresolved };
 }
 
-export function getRootId(g: { id?: string; root?: string; rootId?: string; documents?: string[]; members?: string[] }): string {
+export function getRootId(g: { id?: string; root?: string; rootId?: string | null; documents?: string[]; members?: string[] }): string {
+  if (g.rootId === null) return '';
   const list = getGroupMembers(g);
   return g.root || g.rootId || (g.id && list.includes(g.id) ? g.id : list[0] || '');
 }
@@ -159,12 +161,16 @@ export function evaluateSweepThreshold(
 
 export function kindLabel(kind?: string): string {
   switch (kind) {
+    case 'original':
     case 'first_person':
       return '第一手自述';
     case 'official':
       return '官方 / 论文原源';
     case 'report':
       return '转述 / 报道';
+    case 'repost':
+    case 'mirror':
+      return '同稿刊载';
     default:
       return '没找到引用的材料';
   }

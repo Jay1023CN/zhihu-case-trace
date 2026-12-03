@@ -16,7 +16,7 @@ export interface TraceDoc {
   kind: 'first_person' | 'report' | 'official' | 'unknown' | string;
   summary: string;
   facts?: Record<string, string | string[] | number | boolean>;
-  signals?: Record<string, unknown>;
+  signals?: string[];
   anchors?: Record<string, unknown>;
   refs?: (string | DocRef)[];
   excerpt?: string;
@@ -28,7 +28,7 @@ export interface TraceGroup {
   id: string;
   label?: string;
   root?: string;
-  rootId?: string;
+  rootId?: string | null;
   documents?: string[];
   members?: string[];
   kind?: string;
@@ -38,7 +38,9 @@ export interface TraceGroup {
 export interface TraceEdge {
   from: string;
   to: string;
-  type: 'reference' | 'fingerprint' | 'duplicate' | string;
+  type?: string;
+  relation?: 'reference' | 'derived' | 'duplicate' | string;
+  symmetric?: boolean;
   label?: string;
   reason?: string;
   reasons?: string[];
@@ -75,6 +77,7 @@ export interface TraceCase {
   candidateModel?: string;
   documents: TraceDoc[];
   groups: TraceGroup[];
+  publicationGroups?: string[][];
   edges: TraceEdge[];
   unresolved?: string[];
   suggestions?: TraceSuggestion[];
@@ -153,27 +156,23 @@ export interface ClaimComparisonResult {
   left?: ClaimSide;
   right?: ClaimSide | null;
   path?: string[];
-  calculation?: {
-    claimed?: number;
-    computed?: number;
-    formula?: string;
-    baselineLabel?: string;
-    currentLabel?: string;
-    baselineValue?: number;
-    currentValue?: number;
-    unit?: string;
-    alternatives?: Array<{
-      id: string;
-      label: string;
-      baselineLabel: string;
-      currentLabel: string;
-      baselineValue: number;
-      currentValue: number;
-      unit: string;
-      computed: number;
-      formula: string;
-    }>;
-  };
+  calculation?: ClaimGrowth & { claimed: number; alternatives: ClaimGrowth[] };
+}
+
+export interface ClaimGrowth {
+  baseline: number;
+  current: number;
+  calculated: number;
+  baselineLabel: string;
+  currentLabel: string;
+  unit: string;
+  formula: string;
+}
+
+export interface BenchmarkRepeat {
+  left: { docId: string; paragraph: number; text: string };
+  right: { docId: string; paragraph: number; text: string };
+  readings: string[];
 }
 
 export interface AuditRow {
@@ -186,11 +185,11 @@ export interface AuditRow {
 
 export interface LocalTraceAPI {
   urlKey: (url: string) => string;
-  search: (query: string, docs: TraceDoc[]) => TraceCase | null;
+  search: (query: string, docs: TraceDoc[]) => TraceDoc[];
   related: (doc: TraceDoc, docs: TraceDoc[]) => TraceDoc[];
   prepare: (docs: TraceDoc[]) => TraceDoc[];
-  analyze: (payload: { id?: string; title?: string; documents: TraceDoc[]; description?: string }) => TraceCase;
-  attachSource: (currentCase: TraceCase, article: TraceDoc, target: TraceDoc, excerpt?: string) => {
+  analyze: (title: string, documents: TraceDoc[]) => TraceCase;
+  attachSource: (currentCase: TraceCase, articleId: string, target: TraceDoc) => {
     result: TraceCase;
     records: [TraceDoc, TraceDoc];
   };
@@ -202,6 +201,7 @@ export interface ClaimAlignmentAPI {
   align: (c: TraceCase, fromDocId: string, sentenceText: string) => ClaimComparisonResult;
   audit: (c: TraceCase, docId: string) => AuditRow[];
   passage: (text: string) => { text: string; spans: ClaimSpan[] };
+  benchmarkRepeats: (c: TraceCase) => BenchmarkRepeat[];
 }
 
 export interface PasteImportAPI {

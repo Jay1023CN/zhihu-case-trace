@@ -235,6 +235,42 @@
     return [...docs.values()];
   }
 
+  function publicationIdentity(doc) {
+    const title=doc.title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+    const text=Array.from(doc.summary.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,""));
+    return {title,grams:new Set(text.slice(1).map((ch,index)=>text[index]+ch))};
+  }
+
+  function collectPublications(documents,edges) {
+    const signatures=documents.map(publicationIdentity);
+    const parents=new Map(documents.map(doc=>[doc.id,doc.id]));
+    function root(id) {
+      const parent=parents.get(id);
+      return parent===id?id:root(parent);
+    }
+    for(let i=0;i<documents.length;i++){
+      const a=documents[i],left=signatures[i];
+      if(left.title.length<5 || !left.grams.size)continue;
+      for(let j=i+1;j<documents.length;j++){
+        const b=documents[j],right=signatures[j];
+        if(left.title!==right.title || !right.grams.size)continue;
+        const intersect=[...left.grams].filter(value=>right.grams.has(value)).length;
+        if(intersect/(left.grams.size+right.grams.size-intersect)<0.68)continue;
+        edges.push({from:a.id,to:b.id,relation:"duplicate",symmetric:true,
+          label:"同一评测的发布版本",reasons:["标题一致，正文摘录高度重合"]});
+        parents.set(root(b.id),root(a.id));
+      }
+    }
+    for(const edge of edges)if(edge.relation==="duplicate")parents.set(root(edge.to),root(edge.from));
+    const groups=new Map();
+    for(const doc of documents){
+      const key=root(doc.id);
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(doc.id);
+    }
+    return [...groups.values()].filter(group=>group.length>1);
+  }
+
   function analyze(title, rows) {
     const documents = normalizeDocuments(rows);
     const byURL = new Map(documents.map(doc => [urlKey(doc.url), doc]));
@@ -272,12 +308,22 @@
                     ...(ref.sourceUrl ? {sourceUrl: ref.sourceUrl} : {})});
       }
     }
+    const publicationGroups=collectPublications(documents,edges);
+    for(const versions of publicationGroups){
+      const originals=groups.filter(group=>versions.includes(group.id));
+      if(!originals.length)continue;
+      const [retained,...merged]=originals;
+      retained.documents=[...new Set([...originals.flatMap(group=>group.documents),...versions])];
+      if(merged.length)retained.rootId=null;
+      for(const id of retained.documents)roots.set(id,retained.id);
+      for(const group of merged)groups.splice(groups.indexOf(group),1);
+    }
     const unresolved = documents.filter(doc => !roots.get(doc.id)).map(doc => doc.id);
     const heading = String(title || "").trim() || "本地材料";
     return {id: "local-" + stableHash([heading, ...byURL.keys()].join("\n")), title: heading, sourceProvider: "本地资料库",
             description: "根据本地材料中的明确网址和来源标注整理。",
             caseNote: "相同原文网址只计一次。明确标作一手的材料单独成组；有唯一可追溯出处的转述或转载可以随该组展示。文中提及、互引、多来源和文本近似均保留核查空间。",
-            documents, groups, edges, unresolved, suggestions: [],
+            documents, groups, publicationGroups, edges, unresolved, suggestions: [],
             stats: {documents: documents.length, baseline: documents.length, experiments: groups.length, unresolved: unresolved.length}};
   }
 

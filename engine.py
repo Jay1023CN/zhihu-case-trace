@@ -99,13 +99,12 @@ def compare(a, b):
     title = similarity(a["title"], b["title"])
     body = similarity(a["summary"], b["summary"])
     fingerprint = sum(WEIGHTS[k] for k, _ in matching)
-    has_anchor = any(k in {"probe", "speed", "ram"} for k, _ in matching)
+    if len(normalize(a["title"])) >= 5 and normalize(a["title"]) == normalize(b["title"]) and body >= 0.68:
+        return Pair("duplicate", 0.99, ("标题一致，正文摘录高度重合",))
     if a["kind"] == b["kind"] == "original" and (a.get("author") != b.get("author") or title < 0.9):
         return Pair("independent", 0, ("两份材料均为自述测试；没有足够的同源证据",))
-    if title >= 0.88 and (fingerprint >= 2.3 or body > 0.80):
-        return Pair("duplicate", 0.99, ("归一化标题高度重合", *names))
-    if has_anchor and fingerprint >= 4.8:
-        return Pair("duplicate", 0.89, ("多项测试指纹吻合；首发顺序未判定", *names))
+    if title >= 0.88 and "mirror" in (a["kind"], b["kind"]) and fingerprint >= 2.3:
+        return Pair("duplicate", 0.99, ("有同稿标注且标题与测试条件吻合", *names))
     return Pair("unknown", 0, tuple(names[:2]) or ("没有足够的同源证据",))
 
 
@@ -175,7 +174,8 @@ def solve(case, independent_baseline=False, *, citations_only=False):
         for a, b, match in matches:
             if previous[a] == previous[b] or previous[a] in accepted:
                 edges.append({"from": a, "to": b, "relation": match.relation, "label": LABELS[match.relation],
-                              "score": match.score, "reasons": list(match.reasons)})
+                              "score": match.score, "reasons": list(match.reasons),
+                              **({"symmetric": True} if match.relation == "duplicate" else {})})
         members = next_groups
     confirmed_refs = {(edge["from"], edge["to"]) for edge in edges if edge["relation"] == "derived"}
     sources = {url_key(d["url"]): d["id"] for d in docs}
@@ -194,10 +194,17 @@ def solve(case, independent_baseline=False, *, citations_only=False):
         ids = [d["id"] for d in docs if d["id"] in member_ids]
         originals = [k for k in ids if by_id[k]["kind"] == "original"]
         if originals:
-            groups.append({"id": originals[0], "documents": originals + [k for k in ids if k not in originals]})
+            groups.append({"id": originals[0], "documents": originals + [k for k in ids if k not in originals],
+                           **({"rootId": None} if len(originals) > 1 else {})})
         else:
             unresolved.extend(ids)
-    found = {**case, "groups": groups, "edges": edges, "unresolved": unresolved,
+    publication_links = [(edge["from"], edge["to"]) for edge in edges if edge["relation"] == "duplicate"]
+    publication_groups = [
+        sorted(group, key=order.get)
+        for group in connected_groups(by_id, publication_links) if len(group) > 1
+    ]
+    found = {**case, "groups": groups, "publicationGroups": publication_groups,
+             "edges": edges, "unresolved": unresolved,
              "suggestions": [] if citations_only else model_candidates(docs, groups, edges),
              "stats": {"documents": len(docs), "baseline": len(docs),
                        "experiments": len(groups), "unresolved": len(unresolved)}}

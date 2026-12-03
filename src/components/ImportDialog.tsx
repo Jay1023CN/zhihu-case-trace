@@ -45,9 +45,9 @@ export const ImportDialog: React.FC<ImportDialogProps> = ({
           title: parsed.title,
           url: parsed.url,
           summary: parsed.summary,
-          kind: 'first_person',
+          kind: parsed.kind,
         };
-        const attached = getLocalTrace().attachSource(activeCase, referenceDoc, doc, parsed.summary);
+        const attached = getLocalTrace().attachSource(activeCase, referenceDoc.id, doc);
         onCaseCreated(attached.result);
         setFirstText('');
         onClose();
@@ -82,8 +82,8 @@ export const ImportDialog: React.FC<ImportDialogProps> = ({
     try {
       const raw = await file.text();
       const parsed = JSON.parse(raw);
-      const docs: TraceDoc[] = Array.isArray(parsed) ? parsed : parsed.documents || [];
-      if (!docs.length) throw new Error('JSON 中未找到有效的 documents 数组。');
+      const docs: TraceDoc[] = Array.isArray(parsed) ? parsed : parsed?.documents;
+      if (!Array.isArray(docs) || !docs.length) throw new Error('JSON 中未找到有效的 documents 数组。');
       const result = await analyzeRemoteCase({
         title: parsed.title || `JSON 导入：${file.name}`,
         documents: docs,

@@ -21,7 +21,10 @@
     ["length", 1e3, "kilomet(?:er|re)s?\\b|km\\b|千米|公里"], ["length", 0.01, "cm\\b|厘米"],
     ["length", 1, "met(?:er|re)s?\\b|m\\b|米"], ["count", 1, "颗|枚|份样本|件样品"]
   ];
-  const unitPatterns = units.map(([type, scale, pattern]) => ({type, scale, regex: new RegExp("^(?:" + pattern + ")", "i")}));
+  const unitPatterns = units.map(([type, scale, pattern]) => ({
+    type, scale, regex: new RegExp("^(?:" + pattern + ")", "i"),
+    prefix: new RegExp("((?:" + pattern + "))\\s*(?:为|是|[:=]|is)\\s*$", "i")
+  }));
   const percentRoles = [
     ["success", /success|通过率|成功率/i], ["accuracy", /accuracy|准确率|正确率/i],
     ["grade", /grade|坡比|坡度/i], ["improvement", /提升|提高|增长|增幅|降低|下降|improvement|speedup|increase|decrease/i],
@@ -44,8 +47,8 @@
   };
   const scopes = [
     ["engine", /\b(?:vllm|llama\.cpp|hibana|ollama|tensorrt(?:-llm)?|mlx|exo)\b/gi],
-    ["model", /\b(?:gpt[- ]?[0-9][a-z0-9.]*|(?:deepseek|qwen|gemma|mistral|nemotron|llama(?!\.cpp))(?:[- ]?(?:v?\d+(?:\.\d+)*|r\d+)(?:-[a-z0-9]+)*)?)/gi],
-    ["gpu", /(?:rtx\s*)?[345]0[56789]0(?:\s*ti)?|jetson(?: agx)? thor|dgx spark|gb10|\b[ah]100\b/gi],
+    ["model", /\b(?:gpt[- ]?[0-9][a-z0-9.]*|(?:deepseek|qwen|gemma|mistral|nemotron|llama(?!\.cpp))(?:[- ]?(?:v?\d+(?:\.\d+)*|r\d+)(?:-[a-z0-9]+)*)?)(?:[ :：-]*\d+(?:\.\d+)?\s*b\b)?/gi],
+    ["gpu", /(?:\b(?:rtx|gtx)\s*\d{4}|(?<![\w.])[345]0[56789]0)(?!\d)(?:\s*(?:ti\b(?:\s*super\b)?|super\b|fe\b|founders\s+edition\b|laptop\b|笔记本版))?|jetson(?: agx)? thor|dgx spark|gb10|\b[ah]100\b/gi],
     ["version", /(?:\bversion\s*|\bbuild\s+|版本\s*|\bv)(\d+(?:\.\d+)+)/gi],
     ["nodes", /(?:单|双|[一二两三四五六七八九十\d]+)\s*节点|\b\d+\s*nodes?\b/gi],
     ["stat", /平均|中位数?|峰值|最大值?|最小值?|average|mean|median|peak|maximum|minimum/gi],
@@ -88,9 +91,10 @@
       for (const m of text.matchAll(regex)) {
         let value=(m[1] || m[0]).toLowerCase().replace(/\s+/g,"");
         if (key==="nodes") value=value.replace(/节点|nodes?$/,"");
-        if (key==="gpu") value=value.replace(/^rtx/,"");
-        if (key==="model") value=value.replace(/-/g,"");
-        matches.push({key,value:scopeAliases[value] || value,start:m.index,end:m.index+m[0].length,kind:"scope"});
+        if (key==="gpu") value=value.replace(/^(?:rtx|gtx)(?=\d)/,"").replace(/foundersedition$/,"fe").replace(/笔记本版$/,"laptop");
+        if (key==="model") value=value.replace(/[-:：]/g,"");
+        if (key==="version" && matches.some(frame=>frame.key==="model" && frame.start<=m.index && frame.end>=m.index+m[0].length)) continue;
+        matches.push({key,value:scopeAliases[value] || value,start:m.index,end:m.index+m[0].length,label:m[0],kind:"scope"});
       }
     }
     return matches;
@@ -121,13 +125,18 @@
     return {op:"eq"};
   }
 
-  function measurements(text) {
+  function measurements(text,title) {
     const clauses=[...text.matchAll(/(?:[^，,、；;。！？!?]|,(?=\d{3}(?:\D|$)))+/g)];
     const frames=scopeValues(text), measures=[], bare=[];
+    const titleCards=new Map(scopeValues(title).filter(frame=>frame.key==="gpu").map(frame=>[frame.value,frame]));
+    const titleCard=titleCards.size===1?[...titleCards.values()][0]:null;
     for (const m of text.matchAll(/(?<![\w.])[-+]?\d+(?:,\d{3})*(?:\.\d+)?/g)) {
       const at=m.index,endNum=at+m[0].length;
       const suffix=text.slice(endNum),space=suffix.length-suffix.trimStart().length;
-      const unit=unitPatterns.find(item=>item.regex.test(suffix.slice(space)));
+      const trailingUnit=unitPatterns.find(item=>item.regex.test(suffix.slice(space)));
+      const before=text.slice(Math.max(0,at-40),at);
+      const leadingUnit=trailingUnit?null:unitPatterns.find(item=>item.prefix.test(before));
+      const unit=trailingUnit||leadingUnit;
       if (!unit && /^[a-zA-Z\d_.]/.test(suffix)) continue;
       if (unit?.type==="year" && unit.scale===1 && /^(?:19|20)\d\d$/.test(m[0])) continue;
       const clause=clauses.find(c=>at>=c.index && at<c.index+c[0].length);
@@ -137,23 +146,28 @@
       const context=new Map();
       for (const frame of local) {
         const old=context.get(frame.key);
-        if (!old || Math.abs(frame.end-at)<Math.abs(old.end-at)) context.set(frame.key,frame);
+        const distance=frame.end<=at?at-frame.end:frame.start-at+clause[0].length;
+        const oldDistance=old&&(old.end<=at?at-old.end:old.start-at+clause[0].length);
+        if (!old || distance<oldDistance) context.set(frame.key,frame);
       }
       if (!context.has("engine") && text[clause.index-1]==="、") {
         const previous=frames.filter(f=>f.key==="engine" && f.end<=clause.index).pop();
         if (previous) context.set("engine",previous);
       }
+      if (titleCard && !context.has("gpu") && /(?:这张卡|这款显卡|该卡|该显卡|本卡|\bthis card\b|\bthis gpu\b)/i.test(clause[0])) {
+        context.set("gpu",{...titleCard,start:null,end:null});
+      }
       for (const key of ["engine","nodes","gpu","model"]) {
         const values=frames.filter(frame=>frame.key===key);
         if (!context.has(key) && values.length && new Set(values.map(f=>f.value)).size===1) context.set(key,values[0]);
       }
-      const unitText=unit?.regex.exec(suffix.slice(space))?.[0] || "";
-      const end=endNum+(unit?space+unitText.length:0),value=Number(m[0].replaceAll(",",""));
+      const unitText=trailingUnit?.regex.exec(suffix.slice(space))?.[0]||leadingUnit?.prefix.exec(before)?.[1]||"";
+      const end=endNum+(trailingUnit?space+unitText.length:0),value=Number(m[0].replaceAll(",",""));
       const q=qualifier(text,at,end);
       const role=unit?.type==="year" && /^\s*(?:前|以前|ago)/i.test(text.slice(end)) ? "event_age" :
         (unit?roleOf(unit.type,clause[0],at-clause.index):"");
       const measure={family:unit?.type,role,value:value*(unit?.scale || 1),
-        display:text.slice(at,end),start:at,end,op:q.op,qualifier:q.span,context};
+        unit:unitText,scale:unit?.scale||1,display:text.slice(at,end),start:at,end,op:q.op,qualifier:q.span,context};
       if (unit) measures.push(measure);
       else if (context.has("nodes") && /\d\.\d/.test(m[0])) bare.push(measure);
     }
@@ -189,38 +203,100 @@
     for (const m of measures) {
       ranges.push({start:m.start,end:m.end,kind:"value"});
       if (m.qualifier) ranges.push(m.qualifier);
-      for (const {start,end} of m.context.values()) ranges.push({start,end,kind:"scope"});
+      for (const {start,end} of m.context.values()) if(start!==null)ranges.push({start,end,kind:"scope"});
     }
     ranges.sort((a,b)=>a.start-b.start || b.end-a.end);
     return ranges.filter((r,i)=>!i || ranges.slice(0,i).every(p=>r.start>=p.end));
   }
 
-  function recomputeIncrease(query, measures, aligned) {
-    const rates=aligned.filter(p=>p.a.family==="speed"), percent=measures.find(m=>m.family==="percent" && m.role==="improvement");
-    if (measures.length!==3 || !percent || rates.length!==2 || !["eq","approx"].includes(percent.op)) return null;
-    const [baseline,current]=rates;
-    if (!/(?:从|由|\bfrom\b)/i.test(query.slice(0,baseline.a.start)) ||
-        !/(?:到|至|\bto\b)/i.test(query.slice(baseline.a.end,current.a.start)) ||
-        !/(?:提升|提高|增长|增幅|increas)/i.test(query) || percent.start<current.a.end) return null;
-    if (baseline.a.value<=0 || baseline.b.start===current.b.start || current.a.value<=baseline.a.value) return null;
-    if (rates.some(p=>!p.same || !p.equal || p.a.op!=="eq" || p.b.op!=="eq" || p.different.length || p.missing.length)) return null;
-    if (baseline.b.context.get("model")?.value!==current.b.context.get("model")?.value) return null;
-    const distinct=["engine","nodes","gpu"].some(k=>baseline.a.context.has(k) && current.a.context.has(k) &&
-      baseline.a.context.get(k).value!==current.a.context.get(k).value);
-    if (!distinct) return null;
-    const raw=(current.b.value-baseline.b.value)/baseline.b.value*100;
-    const decimals=Math.min(8,percent.display.match(/\.(\d+)/)?.[1].length || 0);
-    const rounded=Number(raw.toFixed(decimals)),equal=Math.abs(rounded-percent.value)<1e-8;
-    return {status:equal?"supported":"changed",label:equal?"增幅可复算":"增幅复算不符",
-      reason:"("+current.b.value+" − "+baseline.b.value+") ÷ "+
-        baseline.b.value+" × 100% = "+raw.toFixed(Math.max(2,decimals))+"%，句中写作 "+percent.display+"。",
-      calculation:{baseline:baseline.b.value,current:current.b.value,calculated:raw,claimed:percent.value}};
+  const comparisonKeys=["engine","nodes","gpu","model","version","station","stat","load","environment"];
+  const sharedConditions=["model","version","stat","load","environment"];
+
+  function sameContext(a,b,keys) {
+    return keys.every(key=>a.context.get(key)?.value===b.context.get(key)?.value);
   }
 
-  function prepareText(text) {
+  function readingName(measure) {
+    return ["gpu","engine","nodes","model","version","station","stat","load","environment"]
+      .map(key=>measure.context.get(key)?.label).filter(Boolean).join(" ");
+  }
+
+  function directedIncrease(text,measures) {
+    const percent=measures.find(m=>m.family==="percent" && m.role==="improvement");
+    if(measures.length!==3 || !percent || !["eq","approx"].includes(percent.op) ||
+       !/提升|提高|增长|增幅|增速|increas|faster/i.test(text))return null;
+    const [first,second]=measures.filter(m=>m!==percent);
+    if(!first.role || first.family!==second.family || first.role!==second.role ||
+       !["speed","fps","time","power","length","memory"].includes(first.family) ||
+       first.op!=="eq" || second.op!=="eq")return null;
+    const gap=text.slice(first.end,second.start),begin=text.slice(0,first.start);
+    let baseline,current;
+    if(/(?:从|由|\bfrom\b)/i.test(begin) && /(?:到|至|→|\bto\b)/i.test(gap)){
+      baseline=first;current=second;
+    }else if(/相比|相对|对比|较|比|compared\s+(?:with|to)|\bthan\b|\bversus\b/i.test(gap)){
+      baseline=second;current=first;
+    }else if(/按|以|baseline/i.test(begin) && /为基准|作基准|作为基准|\bbaseline\b/i.test(gap)){
+      baseline=first;current=second;
+    }else return null;
+    if(!comparisonKeys.some(key=>baseline.context.has(key) && current.context.has(key) &&
+      baseline.context.get(key).value!==current.context.get(key).value))return null;
+    return {baseline,current,percent};
+  }
+
+  function readingOptions(expected,readings) {
+    const matches=readings.filter(reading=>{
+      if(reading.family!==expected.family || reading.role!==expected.role || reading.op!=="eq")return false;
+      const match=pairing(expected,reading);
+      return !match.different.length && !match.missing.length;
+    });
+    const values=new Map(matches.map(reading=>[reading.value,reading]));
+    return values.size===1?[...values.values()][0]:null;
+  }
+
+  function growthCalculation(baseline,current) {
+    const base=baseline.value/current.scale,target=current.value/current.scale;
+    const calculated=(target-base)/base*100;
+    return {baseline:base,current:target,calculated,unit:current.unit||"tokens/s",
+      baselineLabel:readingName(baseline),currentLabel:readingName(current),
+      formula:`(${target} − ${base}) ÷ ${base} × 100% = ${calculated.toFixed(2)}%`};
+  }
+
+  function recomputeIncrease(directed,source) {
+    const {baseline,current,percent}=directed;
+    const base=readingOptions(baseline,source.measures),target=readingOptions(current,source.measures);
+    if(!base || !target || base.start===target.start || base.value<=0 || !sameContext(base,target,sharedConditions))return null;
+    const rightSpans=highlights([base,target]);
+    const wrong= [[baseline,base,"基准"],[current,target,"目标"]].filter(([stated,actual])=>!pairing(stated,actual).equal);
+    if(wrong.length){
+      return {status:"changed",label:wrong[0][2]+"读数冲突",rightSpans,
+        reason:wrong.map(([stated,actual,role])=>`${role} ${readingName(actual)} 写作 ${stated.display}，出处读数为 ${actual.value/actual.scale} ${actual.unit}。`).join(" ")};
+    }
+    if(target.value<=base.value)return {status:"changed",label:"增幅方向冲突",rightSpans,reason:"出处的目标读数低于或等于基准。"};
+    const calculation=growthCalculation(base,target);
+    const precision=Math.min(8,percent.display.match(/\.(\d+)/)?.[1].length||0);
+    const rounded=Number(calculation.calculated.toFixed(precision));
+    const alternatives=[calculation];
+    for(const candidate of source.measures){
+      if(candidate.start===base.start || candidate.family!==base.family || candidate.role!==base.role ||
+        candidate.op!=="eq" || candidate.value<=0 || candidate.value>=target.value ||
+        !sameContext(candidate,target,sharedConditions) || sameContext(candidate,base,comparisonKeys) ||
+        sameContext(candidate,target,comparisonKeys) || !readingName(candidate))continue;
+      const equivalent=source.measures.filter(m=>m.family===candidate.family &&
+        m.role===candidate.role && sameContext(candidate,m,comparisonKeys));
+      if(equivalent.some(m=>!pairing(m,candidate).equal || m.op!=="eq"))continue;
+      const alternate=growthCalculation(candidate,target);
+      if(!alternatives.some(item=>item.baselineLabel===alternate.baselineLabel))alternatives.push(alternate);
+    }
+    const agrees=Math.abs(rounded-percent.value)<1e-8;
+    return {status:agrees?"supported":"changed",label:agrees?"增幅可复算":"增幅复算不符",rightSpans,
+      reason:calculation.formula+"，句中写作 "+percent.display+"。",
+      calculation:{...calculation,claimed:percent.value,alternatives}};
+  }
+
+  function prepareText(text,title="") {
     const visible=text.replace(/https?:\/\/[^\s<>，。；）】]+/gi,url=>" ".repeat(url.length))
       .replace(/[０-９．＋－％]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xfee0));
-    const measures=measurements(visible);
+    const measures=measurements(visible,title);
     for (const measure of measures) measure.display=text.slice(measure.start,measure.end);
     return {text, measures, words:words(visible), spans:highlights(measures)};
   }
@@ -250,8 +326,12 @@
     const scopeKey=related.map(p=>[p.b.family,p.b.role,[...p.b.context].map(([k,v])=>k+"="+v.value).sort().join(",")].join(":")).sort().join("|");
     const result={rank:base,reading,scopeKey,lexical,leftSpans:claim.spans,rightSpans:highlights(pairs.map(p=>p.b)),
       status:"uncertain",label:"相关片段",reason:"找到相关片段，但读数没有对上。"};
-    const computed=!ambiguousReading && recomputeIncrease(query,left,related);
-    if (computed) return {...result,...computed,rank:base+24,rightSpans:highlights(related.map(p=>p.b))};
+    const directed=directedIncrease(query,left);
+    if(directed){
+      const computed=recomputeIncrease(directed,source);
+      if(computed)return {...result,...computed,rank:base+24};
+      if(related.length)return {...result,label:"没找到唯一的基准和目标",reason:"出处中没有找到唯一且同口径的基准和目标读数。"};
+    }
     if (exact && left.some(m=>!m.role)) return {...result,rank:base+20,label:"原句相同，指标未写明",reason:"该数字的指标未标明。"};
     if (exact) return {...result,rank:base+30,status:"supported",label:"原句一致",reason:"出处收录了同一句。"};
     if (!subject && !pairs.some(p=>p.equal)) return null;
@@ -264,13 +344,13 @@
       return {...result,label:"口径对不上",reason:"两句涉及不同或未标明的指标。"};
     }
     if (!subject) return null;
-    if (ambiguousReading) return {...result,label:"多项读数待区分",reason:"同一出处给出多组匹配读数。"};
+    if (ambiguousReading && !related.some(p=>p.different.length)) return {...result,label:"出处有多组读数",reason:"同一出处给出多组匹配读数。"};
     if (related.length!==left.length || new Set(related.map(p=>p.b.start)).size!==related.length)
       return {...result,label:"仅部分读数可对齐",reason:"出处覆盖了其中部分读数。"};
     if (related.some(p=>p.different.length)) {
       const differences=related.flatMap(p=>p.different.map(key=>{
         const leftScope=p.a.context.get(key),rightScope=p.b.context.get(key);
-        return query.slice(leftScope.start,leftScope.end)+" ／ "+candidate.slice(rightScope.start,rightScope.end);
+        return leftScope.label+" ／ "+rightScope.label;
       }));
       return {...result,label:"测量条件不同",reason:[...new Set(differences)].join("、")+"。"};
     }
@@ -352,8 +432,9 @@
       if (!path) continue;
       const signalTieBreak=(doc.signals || []).some(signal=>setupSignals.has(signal))?0.1:0;
       for (const sentence of documentSentences(doc,path.at(-1).excerpt)) {
-        if (!texts.has(sentence.text)) texts.set(sentence.text,prepareText(sentence.text));
-        const prepared=texts.get(sentence.text);
+        const textKey=doc.title+"\n"+sentence.text;
+        if (!texts.has(textKey)) texts.set(textKey,prepareText(sentence.text,doc.title));
+        const prepared=texts.get(textKey);
         const entry={doc,path,sentence,prepared,offset:signalTieBreak-(path.length-1)*0.5-(sentence.origin==="title"?1:0)};
         for (const key of searchKeys(prepared)) {
           if (!index.has(key)) index.set(key,[]);
@@ -406,7 +487,7 @@
   function align(c,fromDocId,sentenceText) {
     const doc=findDocument(c,fromDocId),text=String(sentenceText || "").trim();
     const origin=text && sourceFields(doc).find(field=>doc[field].includes(text));
-    return compareSources(doc,prepareText(text),origin,origin?doc[origin].indexOf(text):null,prepareSources(c,doc));
+    return compareSources(doc,prepareText(text,origin?doc.title:""),origin,origin?doc[origin].indexOf(text):null,prepareSources(c,doc));
   }
 
   function detectable(claim) {
@@ -419,7 +500,7 @@
   function audit(c,docId) {
     const doc=findDocument(c,docId),claims=[];
     for (const sentence of documentSentences(doc)) {
-      const prepared=prepareText(sentence.text);
+      const prepared=prepareText(sentence.text,doc.title);
       if (detectable(prepared)) claims.push({sentence,prepared});
     }
     if (!claims.length) return [];
@@ -432,10 +513,52 @@
     return rows.sort((a,b)=>priority[a.result.status]-priority[b.result.status]);
   }
 
+  const benchmarkFamilies=new Set(["speed","fps","time","power","temperature","concentration","length"]);
+
+  function benchmarkBlocks(doc) {
+    return (doc.summary||"").split(/\r?\n+/).map((text,index)=>{
+      const prepared=prepareText(text,doc.title);
+      const readings=new Map();
+      for(const m of prepared.measures){
+        if(!benchmarkFamilies.has(m.family) || m.op!=="eq" || !m.unit || m.value<=0)continue;
+        readings.set([m.family,m.role,m.value].join(":"),m);
+      }
+      const frames=scopeValues(text);
+      const models=new Set(frames.filter(frame=>frame.key==="model").map(frame=>frame.value));
+      const setups=new Set(frames.filter(frame=>frame.key==="model" || frame.key==="engine")
+        .map(frame=>frame.key+":"+frame.value));
+      return {index,text,readings,models,setups,words:prepared.words};
+    }).filter(block=>block.readings.size>=2);
+  }
+
+  function benchmarkRepeats(c) {
+    const publications=new Map((c.publicationGroups||[]).flatMap((group,index)=>group.map(id=>[id,index])));
+    const blocks=c.documents.map(benchmarkBlocks),matches=[];
+    for(let i=0;i<c.documents.length;i++){
+      const leftDoc=c.documents[i];
+      for(let j=i+1;j<c.documents.length;j++){
+        const rightDoc=c.documents[j];
+        if(publications.has(leftDoc.id) && publications.get(leftDoc.id)===publications.get(rightDoc.id))continue;
+        for(const left of blocks[i])for(const right of blocks[j]){
+          const shared=[...left.readings].filter(([key])=>right.readings.has(key)).map(([,m])=>m);
+          if(shared.length<2 || !shared.some(m=>!Number.isInteger(m.value/m.scale)))continue;
+          if(left.models.size && right.models.size && ![...left.models].some(model=>right.models.has(model)))continue;
+          const setupMatch=[...left.setups].some(key=>right.setups.has(key));
+          const overlap=[...left.words].filter(word=>right.words.has(word)).length;
+          if(!setupMatch && (shared.length<3 || overlap/(left.words.size+right.words.size-overlap)<0.5))continue;
+          matches.push({left:{docId:leftDoc.id,paragraph:left.index,text:left.text},
+            right:{docId:rightDoc.id,paragraph:right.index,text:right.text},
+            readings:shared.map(m=>`${m.value/m.scale} ${m.unit}`)});
+        }
+      }
+    }
+    return matches;
+  }
+
   function passage(text) {
     const prepared=prepareText(text);
     return {text:prepared.text,spans:prepared.spans};
   }
 
-  globalThis.ClaimAlignment=Object.freeze({sentences,align,audit,passage});
+  globalThis.ClaimAlignment=Object.freeze({sentences,align,audit,passage,benchmarkRepeats});
 })();

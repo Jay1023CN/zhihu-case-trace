@@ -123,13 +123,14 @@ export const App: React.FC = () => {
 
   const handleSearchLocal = (query: string) => {
     setSearchStatus('');
-    const result = getLocalTrace().search(query, libraryDocs);
-    if (!result || result.documents.length === 0) {
+    const trace = getLocalTrace();
+    const documents = trace.search(query, libraryDocs);
+    if (!documents.length) {
       setSearchStatus(`本地资料库中未找到与「${query}」相关的材料。`);
       return;
     }
     const newCase: TraceCase = {
-      ...result,
+      ...trace.analyze(query, documents),
       id: `local-${Date.now()}`,
       title: `本地检索：${query}`,
       provider: '本地资料库',

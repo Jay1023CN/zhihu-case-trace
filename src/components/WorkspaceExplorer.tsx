@@ -156,7 +156,7 @@ export const WorkspaceExplorer: React.FC<WorkspaceExplorerProps> = ({
                       <div className="mb-3 flex flex-wrap items-center gap-2.5">
                         <span className="inline-block h-3 w-3 border-[1.5px] border-[var(--ink)] bg-[var(--accent)] shadow-[2px_2px_0_var(--shadow-ink)]" />
                         <strong className="text-[15px] font-black">
-                          {group.label || `独立实测来源 #${gIdx + 1}`}
+                          {group.label || `实测来源 #${gIdx + 1}`}
                         </strong>
                         <small className="font-mono text-xs font-bold text-[var(--muted)]">
                           {members.length} 篇文章
@@ -296,7 +296,7 @@ export const WorkspaceExplorer: React.FC<WorkspaceExplorerProps> = ({
             <h3 className="text-xl font-black tracking-tight sm:text-2xl">文章详情</h3>
             {selectedDoc && (
               <span className="border border-white/40 bg-white/15 px-2 py-0.5 font-mono text-[11px] font-bold">
-                {kindLabel(selectedDoc.kind)}
+                {relatedEdges.some(edge => edge.relation === 'duplicate') ? '同稿刊载' : kindLabel(selectedDoc.kind)}
               </span>
             )}
           </div>
@@ -363,7 +363,9 @@ export const WorkspaceExplorer: React.FC<WorkspaceExplorerProps> = ({
                       return (
                         <div key={`${edge.from}-${edge.to}-${idx}`} className="py-3 text-sm">
                           <div className="font-bold">
-                            {isOutgoing ? '引用自 → ' : '被引用 ← '}
+                            {edge.relation === 'duplicate' ? '另一刊载版本 '
+                              : edge.relation === 'derived' ? (isOutgoing ? '引用自 ' : '被引用 ')
+                              : '出处线索 '}
                             <button
                               type="button"
                               onClick={() => other && onSelectDoc(other.id)}
