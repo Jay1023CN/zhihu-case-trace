@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.png" alt="知乎案例溯源：6 篇实测，其实只有 2 份独立证据" width="100%" />
+<img src="docs/assets/banner.svg" alt="知乎案例溯源：6 篇实测，其实只有 2 份独立证据" width="100%" />
 
 <br />
 

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+<title id="title">知乎案例溯源 · Zhihu Case Files</title>
+<desc id="desc">把转述、重发和改写的文章归回原始出处：6 篇文章，其实只有 2 份独立证据。放大镜轻轻摆动，转述卡片依次闪亮，指向两份原始出处。</desc>
+<defs>
+<pattern id="zgrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#e4e1d8" stroke-width="1"/></pattern><pattern id="zdots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7.0" cy="7.0" r="1.8" fill="#c9c5ba"/></pattern>
+</defs>
+<style>
+.r1,.r2,.r3,.r4,.r5{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.r2{animation-delay:.12s}.r3{animation-delay:.24s}.r4{animation-delay:.36s}.r5{animation-delay:.5s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fb{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.lens{transform-origin:188px 152px;animation:lens 5s ease-in-out infinite}
+@keyframes lens{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg) scale(1.04)}70%{transform:rotate(6deg)}}
+.bx{animation:bx 6s ease-in-out infinite}
+.bx1{animation-delay:0s}.bx2{animation-delay:.35s}.bx3{animation-delay:.7s}.bx4{animation-delay:1.05s}.bx5{animation-delay:1.4s}.bx6{animation-delay:1.75s}
+@keyframes bx{0%,8%,100%{fill:#fff}3%{fill:#ffe500}}
+.arw{animation:arw 1.4s ease-in-out infinite}
+@keyframes arw{0%,100%{transform:none}50%{transform:translateX(8px)}}
+.src{transform-box:fill-box;transform-origin:center;animation:src 6s ease-in-out infinite}
+.srcB{animation-delay:1s}
+@keyframes src{0%,30%,100%{transform:none}36%{transform:scale(1.08) rotate(-2deg)}42%{transform:none}}
+.tick{animation:tick 3s steps(1) infinite}
+@keyframes tick{0%,50%{opacity:1}51%,100%{opacity:.25}}
+</style>
+<rect width="1280" height="360" fill="#f6f4ee"/>
+<rect x="0" y="0" width="1280" height="360" fill="url(#zgrid)" opacity="1"/><rect x="470" y="40" width="220" height="160" fill="url(#zdots)" opacity="1"/>
+<rect width="1280" height="30" fill="#121215"/><rect x="24" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="74" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="124" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="174" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="224" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="274" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="324" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="374" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="424" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="474" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="524" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="574" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="624" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="674" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="724" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="774" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="824" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="874" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="924" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="974" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="1024" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="1074" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="1124" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="1174" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="1224" y="10" width="3" height="10" fill="#f6f4ee"/><rect x="1274" y="10" width="3" height="10" fill="#f6f4ee"/>
+<g class="r1">
+<text x="60" y="210" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="128" font-weight="900" fill="#121215" textLength="82" lengthAdjust="spacingAndGlyphs">S</text>
+<g class="lens"><line x1="218" y1="186" x2="250" y2="222" stroke="#121215" stroke-width="16" stroke-linecap="round"/>
+<circle cx="188" cy="152" r="46" fill="none" stroke="#ff3898" stroke-width="30"/></g>
+<text x="252" y="210" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="128" font-weight="900" fill="#121215" textLength="360" lengthAdjust="spacingAndGlyphs">URCE</text>
+</g>
+<g class="r2" transform="rotate(-1.2 300 260)">
+<rect x="66" y="232" width="430" height="80" fill="#121215"/>
+<rect x="58" y="224" width="430" height="80" fill="#1b3bff"/>
+<text x="84" y="286" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="56" font-weight="900" fill="#fff" textLength="250" lengthAdjust="spacingAndGlyphs">案例溯源</text>
+</g>
+<g class="r3"><rect x="64" y="300" width="290" height="38" fill="#ffe500" stroke="#121215" stroke-width="3"/>
+<text x="80" y="327" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="21" font-weight="800" fill="#121215" textLength="256" lengthAdjust="spacingAndGlyphs">ZHIHU CASE FILES</text></g>
+<g class="r4">
+<rect x="708" y="66" width="530" height="270" fill="#121215"/>
+<rect x="698" y="56" width="530" height="270" fill="#fff" stroke="#121215" stroke-width="4"/>
+<text x="742" y="122" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="22" font-weight="900" fill="#121215">十篇“实测”刷屏，背后可能只有一次测试。</text>
+<rect x="747" y="155" width="98" height="40" fill="#121215"/><rect class="bx bx1" x="742" y="150" width="98" height="40" fill="#fff" stroke="#121215" stroke-width="3"/><text x="791" y="176" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#121215" text-anchor="middle">转述 1</text><rect x="857" y="155" width="98" height="40" fill="#121215"/><rect class="bx bx2" x="852" y="150" width="98" height="40" fill="#fff" stroke="#121215" stroke-width="3"/><text x="901" y="176" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#121215" text-anchor="middle">转述 2</text><rect x="967" y="155" width="98" height="40" fill="#121215"/><rect class="bx bx3" x="962" y="150" width="98" height="40" fill="#fff" stroke="#121215" stroke-width="3"/><text x="1011" y="176" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#121215" text-anchor="middle">转述 3</text><rect x="747" y="213" width="98" height="40" fill="#121215"/><rect class="bx bx4" x="742" y="208" width="98" height="40" fill="#fff" stroke="#121215" stroke-width="3"/><text x="791" y="234" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#121215" text-anchor="middle">转述 4</text><rect x="857" y="213" width="98" height="40" fill="#121215"/><rect class="bx bx5" x="852" y="208" width="98" height="40" fill="#fff" stroke="#121215" stroke-width="3"/><text x="901" y="234" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#121215" text-anchor="middle">转述 5</text><rect x="967" y="213" width="98" height="40" fill="#121215"/><rect class="bx bx6" x="962" y="208" width="98" height="40" fill="#fff" stroke="#121215" stroke-width="3"/><text x="1011" y="234" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#121215" text-anchor="middle">转述 6</text>
+<g class="arw"><path d="M1058 199h20m-8-9 10 9-10 9" fill="none" stroke="#1b3bff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="src "><rect x="1096" y="152" width="118" height="44" fill="#121215"/><rect x="1090" y="146" width="118" height="44" fill="#ffe500" stroke="#121215" stroke-width="3"/><text x="1149" y="175" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#121215" text-anchor="middle">原始出处 A</text></g><g class="src srcB"><rect x="1096" y="210" width="118" height="44" fill="#121215"/><rect x="1090" y="204" width="118" height="44" fill="#ffe500" stroke="#121215" stroke-width="3"/><text x="1149" y="233" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#121215" text-anchor="middle">原始出处 B</text></g>
+<text x="742" y="300" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="19" font-weight="800" fill="#1b3bff">6 篇文章，其实只有 2 份独立证据</text>
+<circle cx="1190" cy="290" r="7" fill="#22d688" class="tick"/>
+</g>
+<g class="r5"><circle cx="704" cy="58" r="42" fill="#ff3898" stroke="#121215" stroke-width="4"/>
+<text x="704" y="48" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="800" fill="#121215" text-anchor="middle">黑客松</text><text x="704" y="78" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="30" font-weight="900" fill="#121215" text-anchor="middle">S3</text></g>
+</svg>
