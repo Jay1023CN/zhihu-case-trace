@@ -154,6 +154,12 @@ def solve(case, independent_baseline=False, *, citations_only=False):
         if match.relation == "derived":
             target_map.setdefault(a, set()).add(b)
     ambiguous = {x for x, targets in target_map.items() if len(targets) > 1}
+    # A missing source is still a declared target. Do not infer a unique
+    # origin merely because only one of several cited documents was loaded.
+    ambiguous.update(d["id"] for d in docs
+                     if d["kind"] in {"report", "mirror", "repost"}
+                     and len({url_key(ref["url"]) for ref in d.get("refs", [])}
+                             - {url_key(d["url"])}) > 1)
     members = [{k} for k in by_id]
     edges = []
     ranked = sorted((link for link in links if not ambiguous.intersection(link[:2])),
