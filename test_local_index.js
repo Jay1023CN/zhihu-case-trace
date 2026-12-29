@@ -138,3 +138,128 @@ test("only reachable supplements return after refresh, with stable IDs, and offi
   const again = LocalTrace.attachSource(collided,collided.documents[0].id,original);
   assert.notEqual(again.records[1].id,target.id);
 });
+
+const pubBase = "https://fixture.invalid/";
+const pubDoc = (name, kind, summary, refs = []) => ({
+  name, title: "共同的合成发布版本标题", url: pubBase + name, kind, summary,
+  refs: refs.map(ref => typeof ref === "string" ? {url: pubBase + ref, evidence: "合成出处 " + ref,
+    sourceUrl: pubBase + "notes#" + ref} : ref)
+});
+const pubShared = "这份完全相同的合成摘录用于核对发布版本关系，并不证明测量来源唯一。".repeat(8);
+const pubNames = (result, ids) => ids.map(id => result.documents.find(doc => doc.id === id).name).sort();
+const pubGroups = c => c.groups.map(g => pubNames(c, g.documents)).sort((a,b)=>a.join().localeCompare(b.join()));
+const pubVersions = c => c.publicationGroups.map(g => pubNames(c,g)).sort((a,b)=>a.join().localeCompare(b.join()));
+const pubUnresolved = c => pubNames(c,c.unresolved);
+function pubEdge(c, from, to, relation) {
+  return c.edges.find(e=>c.documents.find(d=>d.id===e.from).name===from &&
+    c.documents.find(d=>d.id===e.to).name===to && e.relation===relation);
+}
+
+test("same publication fingerprint cannot force a multiple-source report into an experiment", () => {
+  const a=pubDoc("a","original",pubShared);
+  const b=pubDoc("b","original","另一个独立来源的不同摘录");
+  for (const kind of ["report","mirror","repost"]) {
+    const r=pubDoc("r",kind,pubShared,["a","b"]);
+    for (const rows of [[a,r],[r,a],[a,b,r]]) {
+      const c=analyze("合成多目标同稿",rows);
+      assert.deepEqual(pubGroups(c),rows.includes(b)?[["a"],["b"]]:[["a"]]);
+      assert.deepEqual(pubUnresolved(c),["r"]);
+      assert.deepEqual(pubVersions(c),[["a","r"]],"publication relationship remains visible");
+      const source=pubEdge(c,"r","a","reference");
+      assert.equal(source?.sourceUrl,pubBase+"notes#a");
+      assert.deepEqual(source?.reasons,["合成出处 a"]);
+      if(rows.includes(b))assert.equal(pubEdge(c,"r","b","reference")?.sourceUrl,pubBase+"notes#b");
+      assert.equal(c.stats.experiments,rows.includes(b)?2:1);
+      assert.equal(c.stats.unresolved,1);
+    }
+  }
+});
+
+test("a multi-source identical-publication bridge cannot merge independent originals", () => {
+  // All titles match. A and B are below the duplicate threshold, but each overlaps
+  // R above it; publication graph transitivity alone cannot join their experiments.
+  const chunk=(start,n)=>Array.from({length:n},(_,i)=>String.fromCodePoint(start+i)).join("");
+  const base=chunk(0x4e00,70),left=chunk(0x5100,25),right=chunk(0x5200,25);
+  const a=pubDoc("a","original",base+left), b=pubDoc("b","original",base+right);
+  const r=pubDoc("r","report",base+left+right,["a","b"]);
+  const alone=analyze("独立基线",[a,b]);
+  assert.deepEqual(pubVersions(alone),[]);assert.deepEqual(pubGroups(alone),[["a"],["b"]]);
+  for(const rows of [[a,r,b],[b,a,r],[r,b,a]]){
+    const c=analyze("桥接多目标",rows);
+    assert.deepEqual(pubVersions(c),[["a","b","r"]],"same-publication graph is retained");
+    assert.deepEqual(pubGroups(c),[["a"],["b"]]);assert.deepEqual(pubUnresolved(c),["r"]);
+    assert(pubEdge(c,"r","a","reference"));assert(pubEdge(c,"r","b","reference"));
+  }
+});
+
+test("an eligible identical publication remains grouped around a blocked report", () => {
+  const a=pubDoc("a","original",pubShared);
+  const r=pubDoc("r","report",pubShared,["a","missing"]);
+  const s=pubDoc("s","mirror",pubShared,["a"]);
+  const c=analyze("同稿局部隔离",[a,r,s]);
+  assert.deepEqual(pubVersions(c),[["a","r","s"]]);
+  assert.deepEqual(pubGroups(c),[["a","s"]]);
+  assert.deepEqual(pubUnresolved(c),["r"]);
+  assert(pubEdge(c,"s","a","duplicate"));
+  assert(pubEdge(c,"r","a","reference"));
+});
+
+test("unique canonical citation, duplicate and self links, and manual note retain ordinary grouping", () => {
+  const a=pubDoc("a","original",pubShared);
+  const r=pubDoc("r","mirror",pubShared,[
+    "a",{url:pubBase+"a?utm_medium=x",evidence:"同址追踪参数"},
+    {url:pubBase+"r?spm=self",evidence:"自身链接"},
+    {url:pubBase+"manual",manual:true,excerpt:"人工补录",evidence:"仅提示"}]);
+  const manual=pubDoc("manual","original","独立材料的不同正文");
+  const c=analyze("唯一出处",[a,r,manual]);
+  assert.deepEqual(pubGroups(c),[["a","r"],["manual"]]);
+  assert.deepEqual(pubUnresolved(c),[]);
+  assert.deepEqual(pubVersions(c),[["a","r"]]);
+  assert.equal(pubEdge(c,"r","manual","reference")?.manual,true);
+  assert.equal(pubEdge(c,"r","a","duplicate")?.reasons[0],"合成出处 a");
+});
+
+test("two normal originals sharing an identical publication still form one non-unique-root group", () => {
+  const a=pubDoc("a","original",pubShared),b=pubDoc("b","original",pubShared);
+  const c=analyze("正常同稿",[a,b]);
+  assert.deepEqual(pubGroups(c),[["a","b"]]);
+  assert.deepEqual(pubVersions(c),[["a","b"]]);
+  assert.equal(c.groups[0].rootId,null);
+  assert.deepEqual(pubUnresolved(c),[]);
+});
+
+test("unrelated unknown or no-original publication behavior remains unchanged", () => {
+  const a=pubDoc("a","original",pubShared),u=pubDoc("u","unknown",pubShared,["a","missing"]);
+  const c=analyze("未指定类型",[a,u]);
+  assert.deepEqual(pubGroups(c),[["a","u"]],"outside this report/mirror/repost scope");
+  assert.deepEqual(pubVersions(c),[["a","u"]]);
+  const r=pubDoc("r","report",pubShared,["missing","other"]);
+  const s=pubDoc("s","report",pubShared,["missing"]);
+  const noOriginal=analyze("无原始来源",[r,s]);
+  assert.deepEqual(pubGroups(noOriginal),[]);
+  assert.deepEqual(pubVersions(noOriginal),[["r","s"]]);
+  assert.deepEqual(pubUnresolved(noOriginal),["r","s"]);
+});
+
+test("explicit single-source descendants of an ambiguous same-publication report remain unresolved", () => {
+  const a=pubDoc("a","original",pubShared);
+  const r=pubDoc("r","report",pubShared,["a","missing"]);
+  const s=pubDoc("s","mirror",pubShared,["r"]);
+  const t=pubDoc("t","repost",pubShared,["s"]);
+  const positive=pubDoc("positive","report",pubShared,["a"]);
+  // Give the manually supplemented report the same publication text, but no automatic citation.
+  const manual=pubDoc("manual","report",pubShared,[{url:r.url,manual:true,evidence:"人工出处，不是已核实引用"}]);
+  const originalOther=pubDoc("z","original","另一原始测量的不同正文",["r"]);
+  for(const rows of [[a,r,s,t,positive,manual,originalOther],[t,manual,s,r,originalOther,positive,a]]){
+    const c=analyze("明确单源歧义传递",rows);
+    assert.deepEqual(pubGroups(c),[["a","manual","positive"],["z"]]);
+    assert.deepEqual(pubUnresolved(c),["r","s","t"]);
+    assert.deepEqual(pubVersions(c),[["a","manual","positive","r","s","t"]]);
+    assert(pubEdge(c,"r","a","reference"));
+    assert(pubEdge(c,"s","r","reference"));
+    assert(pubEdge(c,"t","s","reference"));
+    assert.equal(pubEdge(c,"manual","r","reference")?.manual,true);
+    assert(pubEdge(c,"positive","a","derived"));
+    assert(pubEdge(c,"z","r","reference"));
+  }
+});

@@ -243,11 +243,6 @@
 
   function collectPublications(documents,edges) {
     const signatures=documents.map(publicationIdentity);
-    const parents=new Map(documents.map(doc=>[doc.id,doc.id]));
-    function root(id) {
-      const parent=parents.get(id);
-      return parent===id?id:root(parent);
-    }
     for(let i=0;i<documents.length;i++){
       const a=documents[i],left=signatures[i];
       if(left.title.length<5 || !left.grams.size)continue;
@@ -258,10 +253,20 @@
         if(intersect/(left.grams.size+right.grams.size-intersect)<0.68)continue;
         edges.push({from:a.id,to:b.id,relation:"duplicate",symmetric:true,
           label:"同一评测的发布版本",reasons:["标题一致，正文摘录高度重合"]});
-        parents.set(root(b.id),root(a.id));
       }
     }
-    for(const edge of edges)if(edge.relation==="duplicate")parents.set(root(edge.to),root(edge.from));
+    return publicationComponents(documents,edges);
+  }
+
+  function publicationComponents(documents,edges) {
+    const parents=new Map(documents.map(doc=>[doc.id,doc.id]));
+    function root(id) {
+      const parent=parents.get(id);
+      return parent===id?id:root(parent);
+    }
+    for(const edge of edges)if(edge.relation==="duplicate" && parents.has(edge.from) && parents.has(edge.to)) {
+      parents.set(root(edge.to),root(edge.from));
+    }
     const groups=new Map();
     for(const doc of documents){
       const key=root(doc.id);
@@ -309,7 +314,30 @@
       }
     }
     const publicationGroups=collectPublications(documents,edges);
-    for(const versions of publicationGroups){
+    // Keep the publication graph visible, but a multi-source report cannot establish
+    // a unique experimental origin or join two experiments through a duplicate chain.
+    const ambiguous=new Set(documents.filter(doc=>["report","mirror"].includes(doc.kind)
+      && recorded.get(doc.id).length>1).map(doc=>doc.id));
+    if(ambiguous.size){
+      const dependents=new Map();
+      for(const doc of documents){
+        if(!["report","mirror"].includes(doc.kind) || recorded.get(doc.id).length!==1
+          || outgoing.get(doc.id).length!==1)continue;
+        const target=outgoing.get(doc.id)[0].id;
+        if(!dependents.has(target))dependents.set(target,[]);
+        dependents.get(target).push(doc.id);
+      }
+      // Explicit single-source chains inherit the unresolved origin; manual notes,
+      // unrelated fingerprints and original/unknown documents do not propagate it.
+      const queue=[...ambiguous];
+      for(let i=0;i<queue.length;i++)for(const id of dependents.get(queue[i])||[]){
+        if(!ambiguous.has(id)){ambiguous.add(id);queue.push(id);}
+      }
+    }
+    const experimentalPublications=ambiguous.size
+      ? publicationComponents(documents.filter(doc=>!ambiguous.has(doc.id)),edges)
+      : publicationGroups;
+    for(const versions of experimentalPublications){
       const originals=groups.filter(group=>versions.includes(group.id));
       if(!originals.length)continue;
       const [retained,...merged]=originals;
