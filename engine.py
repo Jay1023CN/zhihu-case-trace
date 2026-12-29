@@ -56,8 +56,10 @@ def url_key(url):
         if answer:
             return ("zhihu.com", "/answer/" + answer[1])
     tracking = {"fbclid", "gclid", "spm"}
-    parameters = sorted((k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
-                        if not k.lower().startswith("utm_") and k.lower() not in tracking)
+    parameters = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
+                  if not k.lower().startswith("utm_") and k.lower() not in tracking]
+    # Match URLSearchParams.sort(): sort keys stably, never reorder repeated values.
+    parameters.sort(key=lambda pair: pair[0])
     return host, path + (("?" + urlencode(parameters)) if parameters else "")
 
 
